@@ -281,6 +281,12 @@ body:has(#hub:not([hidden])){background:radial-gradient(ellipse at 52% 28%,#2031
 #cards.store .researchTabs{grid-column:1/-1;display:flex;gap:6px;flex-wrap:wrap}
 #cards.store .researchTabs button{width:auto;flex:1 1 145px;padding:10px 12px}
 #cards.store .researchTabs [aria-pressed=false]{background:#192537;color:#b8cbe0;border-color:#35465a}
+#cards.store .nvgResearch{grid-column:1/-1;display:flex;align-items:center;gap:14px;padding:12px 16px;border:1px solid #387965;border-radius:12px;background:#102b2b}
+.nvgResearch div{display:grid;gap:3px;flex:1}
+.nvgResearch small{color:#74edbd;font:bold 11px monospace}
+.nvgResearch span{color:#c4d9dd;font-size:14px;line-height:1.4}
+#cards.store .nvgResearch button{margin:auto 0;width:auto;white-space:normal}
+@media(max-width:710px){#cards.store .nvgResearch{flex-wrap:wrap}#cards.store .nvgResearch button{width:100%}}
 .techTree{grid-column:1/-1;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px}
 .techLane{display:grid;grid-template-rows:auto repeat(3,1fr);gap:19px}
 #hub .techLane header{padding:9px 12px;margin:0;border:0;border-bottom:2px solid var(--tone);color:var(--tone);display:flex;align-items:center;justify-content:space-between;font-size:17px;background:#121e30;border-radius:8px 8px 0 0}
@@ -554,8 +560,8 @@ body{margin:0;align-items:safe center;overflow-x:hidden}
 </style>
 <main id="play" hidden><header><button id="leave">‹ Menu</button><h1>HEIST <em>HAVOC</em></h1><button class="soundToggle">♫ Sound</button><div><small id="cashTitle">JOB CASH</small><b id="cash"></b></div><div title="Applies to new loot only. Arrested crew keep their cut."><small>NEXT CUT</small><b id="cut"></b></div><div><small id="vaultPay">VAULT</small><b id="hp"></b></div><div><small>WAVE</small><b id="wave"></b></div></header>
 <section><canvas width="960" height="480" id="map"></canvas><div id="report"></div><div class="strip">◆ &nbsp; <b id="whoami" hidden></b><b id="site">UNION BANK</b> <span id="hint"></span><button id="force" hidden title="Start the wave without players who are away">Start without waiting ▶</button><button id="battery" hidden>New battery · $25</button></div></section>
-<footer><nav aria-label="Deployment"><button id="crewTab" class="active" aria-controls="crewPanel">Crew</button><button id="gear" aria-controls="equipment" aria-expanded="false">Specials</button></nav><div id="equipment" hidden><button id="medkit"><canvas></canvas><div>Health kit <b>$75</b><small>+50 HP</small></div></button><button id="platekit"><canvas></canvas><div>Armour kit <b>$100</b><small>+50 armour</small></div></button><button id="mat"><canvas></canvas><div>Slow mat <b>$25</b><small>−60% speed · 5 uses</small></div></button><button id="jam"><canvas></canvas><div>Drone jammer <b>$100</b><small>Blocks marks · 45s</small></div></button><button id="ammo"><canvas></canvas><div>Ammo station <b>$125</b><small>+25% fire rate · 40 shots</small></div></button><button id="aid"><canvas></canvas><div>Medical station <b>$150</b><small>+20 HP · 5 uses</small></div></button><button id="light"><canvas></canvas><div>Floodlight <b>$75</b><small>Lights a 135px radius</small></div></button><button id="sensor"><canvas></canvas><div>Motion sensor <b>$25</b><small>Alerts only · 110px</small></div></button><button id="dummy"><canvas></canvas><div>Fake robber <b>$100</b><small>Draws fire · 60 HP</small></div></button><button id="smoke"><canvas></canvas><div>Smoke generator <b>$75</b><small>Auto trigger · 6s</small></div></button><button id="fort"><canvas></canvas><div>Reinforced barricade <b>$125</b><small>Up to 80% cover</small></div></button><button id="monitor"><canvas></canvas><div>Security monitor <b>$75</b><small>120° camera view</small></div></button><button id="powerbox"><canvas></canvas><div>Portable generator <b>$125</b><small>Local power · 145px</small></div></button><button id="mirror"><canvas></canvas><div>Deployable mirror <b>$25</b><small>60° view · 150px</small></div></button></div>
-<div id="crewPanel"><button id="tech"><canvas></canvas><div>Safecracker<small id="status"></small></div></button><button id="gun"><canvas></canvas><div>Robber <b>$200</b><small>3% crew cut</small><span class="next"></span></div></button><button id="rifle"><canvas></canvas><div>Sniper <b>$450</b><small>6% crew cut</small><span class="next"></span></div></button><button id="smg" hidden><canvas></canvas><div>SMG <b>$350</b><small>5% crew cut</small><span class="next"></span></div></button><button id="heavy" hidden><canvas></canvas><div>Heavy <b>$600</b><small>8% crew cut</small><span class="next"></span></div></button><button id="cam"><canvas></canvas><div>Camera <b>$50</b><small>90° · 45s</small></div></button><button id="door"><span class="toolIcon" aria-hidden="true">▥</span><div>Door barrier <b>$25</b><small>6s delay</small></div></button><button id="bar"><span class="toolIcon" aria-hidden="true">▰</span><div>Barricade <b>$75</b><small>Aim to place</small></div></button><button id="up"><span class="toolIcon" aria-hidden="true">↑</span><div>Upgrade<small id="cost">Select crew</small></div></button><div id="dossier"><div id="file"></div></div></div><div id="actions"><button id="out">Escape</button><button id="go"></button></div></footer></main>
+<footer><nav aria-label="Deployment"><button id="crewTab" class="active" aria-controls="crewPanel">Crew</button><button id="gear" aria-controls="equipment" aria-expanded="false">Specials</button></nav><div id="equipment" hidden><button id="medkit"><canvas></canvas><div>Health kit <b>$75</b><small>+50 HP</small></div></button><button id="platekit"><canvas></canvas><div>Armour kit <b>$100</b><small>+50 armour</small></div></button><button id="mat"><canvas></canvas><div>Slow mat <b>$25</b><small>−60% speed · 5 uses</small></div></button><button id="jam"><canvas></canvas><div>Drone jammer <b>$100</b><small>Blocks marks · 45s</small></div></button><button id="ammo"><canvas></canvas><div>Ammo station <b>$125</b><small>+25% fire rate · 40 shots</small></div></button><button id="aid"><canvas></canvas><div>Medical station <b>$150</b><small>+20 HP · 5 uses</small></div></button><button id="light"><canvas></canvas><div>Floodlight <b>$75</b><small>Lights a 135px radius</small></div></button><button id="sensor"><canvas></canvas><div>Motion sensor <b>$25</b><small>Alerts only · 110px</small></div></button><button id="dummy"><canvas></canvas><div>Fake robber <b>$100</b><small>Draws fire · 60 HP</small></div></button><button id="smoke"><canvas></canvas><div>Smoke generator <b>$75</b><small>Auto trigger · 6s</small></div></button><button id="fort"><canvas></canvas><div>Reinforced barricade <b>$125</b><small>180 HP · Up to 80% cover</small></div></button><button id="monitor"><canvas></canvas><div>Security monitor <b>$75</b><small>120° camera view</small></div></button><button id="powerbox"><canvas></canvas><div>Portable generator <b>$125</b><small>Local power · 145px</small></div></button><button id="mirror"><canvas></canvas><div>Deployable mirror <b>$25</b><small>60° view · 150px</small></div></button></div>
+<div id="crewPanel"><button id="tech"><canvas></canvas><div>Safecracker<small id="status"></small></div></button><button id="gun"><canvas></canvas><div>Robber <b>$200</b><small>3% crew cut</small><span class="next"></span></div></button><button id="rifle"><canvas></canvas><div>Sniper <b>$450</b><small>6% crew cut</small><span class="next"></span></div></button><button id="smg" hidden><canvas></canvas><div>SMG <b>$350</b><small>5% crew cut</small><span class="next"></span></div></button><button id="heavy" hidden><canvas></canvas><div>Heavy <b>$600</b><small>8% crew cut</small><span class="next"></span></div></button><button id="cam"><canvas></canvas><div>Camera <b>$50</b><small>90° · 45s</small></div></button><button id="door"><span class="toolIcon" aria-hidden="true">▥</span><div>Door barrier <b>$25</b><small>6s delay</small></div></button><button id="bar"><span class="toolIcon" aria-hidden="true">▰</span><div>Barricade <b>$75</b><small>90 HP · Aim to place</small></div></button><button id="up"><span class="toolIcon" aria-hidden="true">↑</span><div>Upgrade<small id="cost">Select crew</small></div></button><div id="dossier"><div id="file"></div></div></div><div id="actions"><button id="out">Escape</button><button id="go"></button></div></footer></main>
 <dialog id="results"><h2></h2><p></p><div id="crewReport"></div><button id="again">Back to missions</button></dialog>
 <dialog id="skillTree"><header><h2 id="treeName"></h2><div><small>STASH</small><b id="treeCash"></b></div></header><div class="body"><div id="treeField"></div><div id="skillPanel"><div id="skillInfo" aria-live="polite"></div><button id="buySkill"></button><p class="rule">One branch can go all the way to tier 5 and a second to tier 2. Skills work for everyone in the class. A reset returns the cash you spent, less 25%.</p><button id="respec"></button><button id="closeTree">Done</button></div></div></dialog>
 <dialog id="decision"><h2 id="decisionTitle"></h2><p id="decisionText"></p><button id="acceptDecision">Confirm</button><button id="cancelDecision">Back</button></dialog>
@@ -590,9 +596,10 @@ body{margin:0;align-items:safe center;overflow-x:hidden}
 </style>
 <script>
 // release.ps1 counts this up with every release. Do not change it by hand.
-const buildNumber=64
+const buildNumber=65
 // The Updates tab, newest first. Every release adds a line here for its own build number, in plain words for players.
 const updates=[
+ [65,'Night vision and barricades',['Research NVG after Armoured casing in the Specials tech tree. Powered cameras keep full sight during blackouts.','Police fire wears down barricades. Breachers smash them up close. Check the health bars on barricades and doors.']],
  [64,'Class stats and Sniper',['Classes now show DPS, rate of fire and damage per shot. Open All stats on a class for more.','Stats include your level, skills and fitted attachment.','Snipers are worse up close and better at long range. Hold Shift to see where they get weak.','The helicopter only marks crew who stay inside its circle for 1.5 seconds. The edge of the circle fills as a countdown.','The mark ends as they leave the light. The light moves a third slower.']],
  [63,'Equipment tech tree',['Open Specials or the Hideout workshop to research 12 permanent upgrades.','Choose Fortification, Surveillance, Supplies or Disruption. Each player upgrades the gear they place.']],
  [62,'Clearer votes',['When someone wants to escape, a bright orange bar names them, the escape button flashes and an alert plays.','Ready-ups show a green bar with a tick beside each player, and a chime.','The match upgrades screen flashes when everyone is waiting for you.','Click the middle mouse button on the map to ping a spot. Everyone in your party sees and hears it.','New sounds for a jammed drill, a power cut and the police helicopter.','The helicopter now needs 1.5 seconds to spot your crew, up from 1.']],
@@ -639,7 +646,7 @@ const equipment={
  sensor:{cost:25,r:110,color:'#6fffdc',cap:Infinity,hint:'Pulses when police move nearby · No enemy reveal'},
  dummy:{cost:100,r:155,color:'#ff9464',cap:60,hint:'Draws nearby police fire until destroyed'},
  smoke:{cost:75,r:65,color:'#c2d2ef',cap:Infinity,hint:'Triggers when police approach · Blocks sight for both sides for 6s'},
- fort:{cost:125,r:0,color:'#7fcfff',cap:Infinity,hint:'Up to 80% cover for either side · Click center, then aim'},
+ fort:{cost:125,r:0,color:'#7fcfff',cap:Infinity,hint:'180 HP · Up to 80% cover · Click center, then aim'},
  monitor:{cost:75,r:150,color:'#72dcff',cap:Infinity,hint:'Widens nearby camera views from 90° to 120°'},
  powerbox:{cost:125,r:145,color:'#ffc95a',cap:Infinity,hint:'Powers cameras and jammers without battery drain · Keeps cameras on during outages'},
  mirror:{cost:25,r:150,color:'#aabfff',cap:Infinity,hint:'Place at a corner, then aim · A crew member must see the mirror'},
@@ -780,7 +787,57 @@ function vertices(o,margin){
  for(const x of [o.l+margin,o.r-margin])for(const y of [o.u+margin,o.d-margin])result.push(worldPoint(o,x,y))
  return result
 }
+const barrierHP=box=>box.reinforced?180:90
+function damageBarrier(box,amount){
+ if(!box.life||isGuest())return
+ box.life=Math.max(0,box.life-amount)
+ box.hitUntil=t+.18
+ if(box.life)return
+ const i=barriers.indexOf(box)
+ if(i<0)return
+ // Each barricade contributes six cover points, in placement order.
+ const lost=positions.splice(i*6,6)
+ barriers.splice(i,1);solids.splice(solids.indexOf(box),1)
+ buildGraph();sightVersion++
+ for(const a of cops){
+  if(lost.includes(a.reserve)){
+   a.reserve=a.resume=null;a.path=wayTo(a)
+  }else if(!a.reserve&&!a.via&&a.path?.length){
+   const path=route(a,a.path.at(-1))
+   if(path.length)a.path=path
+  }
+ }
+ effects.push({x:box.x,y:box.y,burst:30,color:'#ffac64',time:.55})
+ note('Barricade destroyed · Route open')
+}
+function smashBarrier(a){
+ if(a.role!=='breacher'&&a.role!=='tactical')return false
+ const box=barriers.find(b=>{
+  const p=localPoint(b,a)
+  return Math.hypot(Math.max(0,Math.abs(p.x)-31),Math.max(0,Math.abs(p.y)-8))<=22&&lineClear(a,b)
+ })
+ if(!box)return false
+ if(a.cd<=0){
+  a.dir=box.x>a.x?1:-1;a.cd=1.25
+  damageBarrier(box,a.role==='tactical'?60:30)
+ }
+ return true
+}
+function durability(x,y,share,hit=false){
+ const color=hit?'#fff':share>.6?mint:share>.3?gold:'#ff755e'
+ rect(x-22,y-3,44,7,ink);rect(x-20,y-1,40,3,'#374457')
+ rect(x-20,y-1,Math.ceil(40*share),3,color)
+}
+function drawBarrierHP(box){
+ const y=box.y-15-Math.abs(box.sin)*24
+ durability(box.x,y,box.life/barrierHP(box),box.hitUntil>t)
+ if(mouse&&dist(mouse,box)<32){
+  rect(box.x-27,y-17,54,13,ink)
+  label(box.life+'/'+barrierHP(box),box.x,y-7,'#fff',10)
+ }
+}
 function barricade(box){
+ box.life??=barrierHP(box)
  barriers.push(box);solids.push(box)
  for(const sign of [-1,1])for(const offset of [-18,0,18])positions.push(worldPoint(box,offset,sign*24))
 }
@@ -797,7 +854,7 @@ function drawBarrier(box,preview=false){
 }
 // The unit footprint extends ten pixels beyond its centre. Only barriers
 // crossing the shot count, and overlapping bonuses never stack.
-function covered(shooter,target){
+function covered(shooter,target,blocker=null){
  if(target.max&&fxMax(shooter.who,'pierce'))return 0
  if(target.k==='tech')return shieldCover(shooter,target)
  if(['cam','drone'].includes(target.k))return 0
@@ -811,7 +868,10 @@ function covered(shooter,target){
   if(gap>=40)continue
   const ax=(-31-p.x)/dx,bx=(31-p.x)/dx,ay=(-8-p.y)/dy,by=(8-p.y)/dy
   if(Math.max(0,Math.min(ax,bx),Math.min(ay,by))<=Math.min(distance,Math.max(ax,bx),Math.max(ay,by)))
-   best=Math.max(best,Math.min(.9,Math.min(o.reinforced?.8:.6,(40-gap)*(o.reinforced?.027:.02))+(target.who?engineerCover(o)+(o.upgraded ? .1 : 0):0)))
+  {
+   const cover=Math.min(.9,Math.min(o.reinforced?.8:.6,(40-gap)*(o.reinforced?.027:.02))+(target.who?engineerCover(o)+(o.upgraded ? .1 : 0):0))
+   if(cover>best){best=cover;if(blocker)blocker.box=o}
+  }
  }
  return best
 }
@@ -874,8 +934,9 @@ function sightDistance(a,dx,dy,limit,tech=false,raised=false,groundCamera=false)
 }
 // Darkness changes what a unit can see, not how far a blast or power supply reaches.
 const darkSight=65
+const nightVision=a=>a.k==='cam'&&a.nvg&&cameraOn(a)
 function inLight(a,b){
- return !backupTime||dist(a,b)<=darkSight||devices.some(d=>d.k==='light'&&onlineGear('light')&&reaches(d,b))
+ return !backupTime||nightVision(a)||dist(a,b)<=darkSight||devices.some(d=>d.k==='light'&&onlineGear('light')&&reaches(d,b))
 }
 function visible(a,b){
  return inLight(a,b)&&(a===base?lineClear(b,base):lineClear(a,b))
@@ -981,7 +1042,10 @@ function supportOfficer(a,b,dt){
 }
 function shoot(a,b){
  if(a.k!=='assassin'&&(!a.max||spotted(a)))sound.shot(a)
- const roll=Math.random(),openChance=accuracy(a,b,0),miss=roll>=openChance*(1-covered(a,b))
+ const blocker=a.max&&barriers.length?{}:null
+ const roll=Math.random(),openChance=accuracy(a,b,0),miss=roll>=openChance*(1-covered(a,b,blocker))
+ // Damage only the barricade that actually stopped a police shot.
+ if(miss&&roll<openChance&&blocker?.box)damageBarrier(blocker.box,a.role==='sniper'?30:15)
  a.dir=b.x>a.x?1:-1
  effects.push({x:a.x,y:a.y,k:a.k,b:{x:b.x,y:b.y,max:b.max},guard:miss&&roll<openChance,miss,time:miss?.33:.105})
  return !miss
@@ -1020,11 +1084,11 @@ function sightPath(a,range=Infinity){
 }
 function visionPath(a){
  const limit=a.k==='light'||a.k==='mirror'?gearRange(a):Infinity
- return sightPath(a,backupTime&&a.k!=='light'?Math.min(limit,darkSight):limit)
+ return sightPath(a,backupTime&&a.k!=='light'&&!nightVision(a)?Math.min(limit,darkSight):limit)
 }
 function showSight(a,camera=false){
  const path=visionPath(a)
- c.fillStyle=camera?'#42c9ff38':'#5effc72b'
+ c.fillStyle=backupTime&&nightVision(a)?'#65ffa74d':camera?'#42c9ff38':'#5effc72b'
  c.strokeStyle=camera?'#62d9ff':'#86ffd6bb'
  c.fill(path);c.stroke(path)
  // Highlight distant lit areas only where this unit has a clear line of sight.
@@ -1327,6 +1391,7 @@ function readResearch(o){
 function readHome(o){
  const home=Object.fromEntries(roomKeys.map(k=>[k,o?.[k]===true]))
  home.research=readResearch(o?.research)
+ home.nvg=home.research.optics>=1&&o?.nvg===true
  home.fit=['scope','mag'].includes(o?.fit)&&home[o.fit]?o.fit:''
  return home
 }
@@ -1571,9 +1636,9 @@ const unlockCost=k=>placementCost(k)*4
 const kits={medkit:{amount:50,what:'HP'},platekit:{amount:50,what:'armour'}},maxKits=3,packHeal=40
 let kitUses={},packs=[]
 // A host runs guest orders too. Stamp bonuses at placement so a disconnect cannot change the gear.
+const placingHome=()=>acting?Object.values(acting.p.team)[0]?.home:profile.home
 function researched(k){
- const info=toolResearch[k]
- const home=acting?Object.values(acting.p.team)[0]?.home:profile.home
+ const info=toolResearch[k],home=placingHome()
  return !!info&&(home?.research?.[info.branch]||0)>=info.rank
 }
 const kitLimit=k=>maxKits+Number(researched(k))
@@ -1586,7 +1651,7 @@ const doorDelay=()=>breachTime+(researched('door')?2:0)
 const upgradedHints={
  medkit:'Heal 50 HP · 4 per job',platekit:'Add 50 armour · 4 per job',
  cam:'75 HP · 90° view · 45s base battery',door:'8s base delay · Install between waves',
- bar:'Up to 70% crew cover',fort:'Up to 90% crew cover',
+ bar:'90 HP · Up to 70% crew cover',fort:'180 HP · Up to 90% crew cover',
  sensor:'Motion alerts · +25% range',light:'Floodlight · +25% range',mirror:'60° view · +25% range',
  powerbox:'Local power · +25% range',monitor:'150° camera view',mat:'−60% speed · 8 uses',
  dummy:'Draws fire · 105 HP',smoke:'Blocks sight for both sides · 9s',jam:'Blocks marks · 60s',
@@ -1594,10 +1659,10 @@ const upgradedHints={
 }
 const kitsLeft=(k,seat=seatOf())=>kitLimit(k)-(kitUses[seat+k]||0)
 const armorFull=a=>Math.max(a.armorTop||newArmor(),a.armor||0,50)
-const specialHint=k=>researched(k)?upgradedHints[k]:equipment[k]?.hint||{
+const specialHint=k=>k==='cam'&&placingHome()?.nvg?'75 HP · NVG keeps full vision with backup or local power':researched(k)?upgradedHints[k]:equipment[k]?.hint||{
  medkit:'Give someone 50 HP at once, even mid-wave. Up to 3 per job.',
  platekit:'Give someone 50 armour at once, even mid-wave. Up to 3 per job.',
- bar:'Place and aim to give crew cover and slow the police.',
+ bar:'90 HP · Blocks police shots and slows movement. Breachers can smash it.',
  cam:'Watch a 90° area for 45 seconds of combat.',
  door:'Hold a door for 6 seconds. Install between waves.'
 }[k]
@@ -1814,7 +1879,7 @@ function kitIcon(v,k){
  c=ctx
 }
 let showResearch=false
-const researchProgress=()=>Object.values(profile.home.research).reduce((a,b)=>a+b,0)+' / '+(Object.keys(equipmentTree).length*techCost.length)
+const researchProgress=()=>Object.values(profile.home.research).reduce((a,b)=>a+b,Number(profile.home.nvg))+' / '+(Object.keys(equipmentTree).length*techCost.length+1)
 function researchTabs(cards){
  const row=document.createElement('div')
  row.className='researchTabs'
@@ -1834,12 +1899,27 @@ function buyResearch(branch,i){
  const button=$('#research-'+branch+'-'+i)
  if(button){button.parentElement.tabIndex=-1;button.parentElement.focus({preventScroll:true})}
 }
+const nvgCost=850
+function cameraResearch(){
+ const card=document.createElement('section'),home=profile.home
+ card.className='nvgResearch'
+ card.innerHTML='<canvas></canvas><div><small>SURVEILLANCE · OPTIONAL</small><strong>Camera night vision (NVG)</strong><span>Full sight during blackouts. Needs Backup generator or a nearby portable generator. EMP still shuts cameras down.</span></div><button></button>'
+ kitIcon(card.querySelector('canvas'),'cam')
+ const b=card.querySelector('button')
+ b.textContent=home.nvg?'✓ Researched':!home.research.optics?'Requires Armoured casing · '+cashText(nvgCost):'Research NVG · '+cashText(nvgCost)
+ b.disabled=home.nvg||!home.research.optics||profile.cash<nvgCost
+ b.onclick=()=>{
+  if(inJob||hubTab!==4||!showResearch||home!==profile.home||home.nvg||!home.research.optics||profile.cash<nvgCost)return
+  profile.cash-=nvgCost;home.nvg=true;save();hub(4,'Camera night vision researched')
+ }
+ return card
+}
 function researchPage(cards){
  $('#heading').textContent='Equipment tech tree'
  $('#intro').textContent='Buy permanent upgrades with stash cash. Start at the top of any branch. Research applies to gear you place. Unlock and equip the gear separately.'
  const tree=document.createElement('section')
  tree.className='techTree'
- cards.append(tree)
+ cards.append(cameraResearch(),tree)
  for(const [id,[name,color,nodes]] of Object.entries(equipmentTree)){
   const level=profile.home.research[id],lane=document.createElement('div')
   lane.className='techLane';lane.style.setProperty('--tone',color)
@@ -1877,10 +1957,10 @@ function specialsShop(cards){
   card.innerHTML='<div><div class="top"><canvas></canvas><div><small>'+cashText(placementCost(k))+' TO PLACE</small><h3>'+specialNames[k]+'</h3></div></div><p>'+specialHint(k)+'</p><button></button></div>'
   const info=toolResearch[k],jump=document.createElement('button')
   jump.className='viewResearch'
-  jump.textContent=(researched(k)?'✓ ':'')+info.title+' · Tier '+info.rank+' ↗'
+  jump.textContent=k==='cam'&&profile.home.research.optics?(profile.home.nvg?'✓ Night vision':'Research NVG')+' ↗':(researched(k)?'✓ ':'')+info.title+' · Tier '+info.rank+' ↗'
   jump.onclick=()=>{
    showResearch=true;hub(4)
-   const node=$('#research-'+info.branch+'-'+(info.rank-1)).parentElement
+   const node=k==='cam'&&profile.home.research.optics?$('.nvgResearch'):$('#research-'+info.branch+'-'+(info.rank-1)).parentElement
    node.scrollIntoView({block:'center'});node.tabIndex=-1;node.focus({preventScroll:true})
   }
   card.querySelector('p').after(jump)
@@ -4014,11 +4094,12 @@ function drawDoors(){
    rect(-6,-8,12,16,ink);rect(-4,-2,8,7,gold);rect(-3,-6,6,5,gold);rect(-1,-5,2,3,ink)
   }else label('+ PLACE',0,3,color,9)
   c.restore()
-  if(d.waiting.length&&d.remaining>0){
+  if(d.remaining>0){
    const y=front?d.y-23:d.y-40
+   if(!d.waiting.length){durability(d.x,y+6,d.remaining/(d.full||breachTime));continue}
    rect(d.x-23,y-9,46,17,ink);label((d.remaining/breachRate(d)).toFixed(1)+'s',d.x,y+1,'#ffbc74',9)
    if(breachRate(d)>1){rect(d.x-26,y-24,52,14,ink);label('BREACH ×2',d.x,y-14,'#ffab61',9)}
-   rect(d.x-21,y+3,Math.ceil(42*d.remaining/(d.full||breachTime)),3,'#ff775f')
+   durability(d.x,y+6,d.remaining/(d.full||breachTime))
   }
  }
 }
@@ -4195,7 +4276,7 @@ if(aim){
  pointPlacement(p)
  if(!cameraSpace(aim))return note('Spot occupied · Right-click to cancel')
  if(money<price.cam)return note('Need more job cash')
- aim.upgraded=researched('cam');aim.life=cameraMax(aim)
+ aim.nvg=!!placingHome()?.nvg;aim.upgraded=researched('cam');aim.life=cameraMax(aim)
  sel=aim;cameras.push(sel);money-=price.cam;aim=mode=null;return
 }
 if(escape){
@@ -4226,7 +4307,7 @@ if(mode==='bar'||mode==='fort'){
 }
 if(mode==='cam'){
  if(!cameraSpace(p))return note('Leave space between cameras and crew')
- aim={x:p.x,y:p.y,k:'cam',lv:0,heading:0,life:camHealth,power:batteryLife};return
+ aim={x:p.x,y:p.y,k:'cam',nvg:!!placingHome()?.nvg,lv:0,heading:0,life:camHealth,power:batteryLife};return
 }else{if(!nextUp(mode))return note('That class is not on this job');if(crewCrowded(p)||[...cameras,...devices].some(a=>dist(a,p)<24))return note('Leave a small gap between crew and equipment')
 
  recruit(mode,p.x,p.y);sel=crew.at(-1);sel.paid=fee}
@@ -4558,6 +4639,7 @@ if(a.role==='sniper')a.laser=null
 if(a.frozenUntil>t){if(a.role==='sniper')a.target=null;continue}
 if(specialPolice[a.role])specialOrders(a)
 if(a.jammedUntil>t)a.cd=Math.max(a.cd,.1)
+if(smashBarrier(a))continue
 const lure=a.k!=='drone'&&station('dummy',a)
 if(lure&&visible(a,lure)){
  a.target=null
@@ -4620,6 +4702,7 @@ for(const b of barriers)drawBarrier(b)
 drawWalls()
 drawVisibility()
 vault()
+for(const box of barriers)drawBarrierHP(box)
 drawSafe()
 drawDoors()
 drawDevices()
@@ -4670,8 +4753,9 @@ for(const cam of cameras){
  rect(cam.x-10,cam.y+11,Math.ceil(20*cam.power/batteryLife),4,cam.power>10?mint:'#ffae46')
  if(cam.life<cameraMax(cam)){rect(cam.x-10,cam.y+17,20,3,ink);rect(cam.x-10,cam.y+17,20*cam.life/cameraMax(cam),3,'#ff7474')}
  if(!cameraOn(cam)){rect(cam.x-11,cam.y-10,22,15,ink);label('OFF',cam.x,cam.y+1,'#ff906a',10)}
- if(station('powerbox',cam))label('PWR',cam.x,cam.y-15,mint,9)
- if(station('monitor',cam))label('120°',cam.x,cam.y+26,'#91ddff',9)
+ if(backupTime&&nightVision(cam))label('NVG',cam.x,cam.y-15,mint,10)
+ else if(station('powerbox',cam))label('PWR',cam.x,cam.y-15,mint,9)
+ if(station('monitor',cam))label(Math.round(cone(cam)*360/Math.PI)+'°',cam.x,cam.y+26,'#91ddff',9)
 }
 drawTactics()
 drawRanges()
@@ -4717,7 +4801,7 @@ for(let [id,v] of Object.entries({
  cashTitle:escape?'SECURED':'YOUR CASH',cash:escape?cashText(bagCash()):cashText(money),
  hp:escape?escape.loaded+' / '+escape.count+' loaded':packedBags()+' / '+bagCount+(countSafe.bags?' + '+countSafe.bags:'')+' · '+cashText(netLoot())+' net',
  status:hp+' HP'+(base.armor?' +'+base.armor:'')+' · '+(base.aboard?'Aboard':incapacitated(base)?'Stunned':escape?(base.bags?'Carrying '+base.bags:'Running'):jammed?'Drill jammed':base.defending?'Defending':overtime?'Overtime':cooling()?'Cooling':!running?'Ready':packedBags()===bagCount?'Guarding':work>=24?'Packing':'Drilling'),wave:String(w),cut:cut()+'%',vaultPay:escape?'LOOT '+cashText(escape.total):'VAULT '+cashText(vaultLimit)+(vaultBoost?' (+15%)':''),
- go:escape?(!base.aboard?escape.waiting?'Haul bags':escape.count?'Loading van':'To the van':actionLabel('drive',crew.length?'Drive off · Leave '+crew.length:'Drive off ▶')):running?'In combat':!w?coop()&&!allFunded?'Waiting for cash':actionLabel('start','Wave 1 · '+cashText(totalCost())+' ▶'):actionLabel('go',(coop()?'Ready for wave ':'Start wave ')+(w+1)+' ▶'),cost:cameraSelected?(sel.lv?'High mount':cashText(raiseCost)+' · Raise'):sel?sel.lv?'Max level':'$200 · +65% DMG':'Select unit',hint:t<until?tip:escape?(sel&&sel.k!=='cam'?'Click the vault'+(escape.safeLeft?' or bonus':'')+' to haul bags, the van to board, or the floor to hold':riders().length&&bagsOutside()?'Click someone above the van to send them back for bags':escape.waiting?'Haul bags sends your crew · Or select one and click the vault · Two bags each':'Send your crew to the van · Only loaded bags pay'):equipment[mode]?(aim?'Aim · Click to place':specialHint(mode))+' · Right-click cancels':mode==='door'?'Click a highlighted entrance · '+cashText(price.door)+' per door · Hold Shift to secure several · Right-click cancels':mode==='bar'?(aim?'Move to rotate · Click to build for $75 · Right-click cancels':'Click the center, then aim · Right-click cancels'):aim?'Aim the blue cone · Click to install · Right-click cancels':mode==='cam'?'Click a camera position, then aim · Right-click cancels':cameraSelected?sel.life+' HP · '+(station('powerbox',sel)?'Local power · R rotates':sel.power?Math.ceil(sel.power)+'s · R rotates · '+(sel.lv?'Sees over barricades':'Raise to see over barricades'):'Offline · Battery empty'):mode?'Click the floor to place · Hold Shift for ranges · Right-click to stop':sel?(mouse&&floor(mouse)?visible(sel,mouse)?Math.round(accuracy(sel,mouse)*100)+'% hit chance'+(covered(sel,mouse)?' · Cover −'+Math.round(100*covered(sel,mouse))+'%':''):!inLight(sel,mouse)?'Too dark to see':'Blocked by cover':'Green shows line of sight')+' · Click floor to move · Hold Shift for ranges':!running&&work>=24?(packedBags()===bagCount?'Vault empty · Escape or keep playing':(packedBags()?'Escape now or start':'Start')+' the next wave to pack more bags'):cooling()?'Drill cooling · Start the next wave to resume cracking the vault':'Guard the safecracker · Point at crew and hold Shift for ranges'})){let el=$('#'+id);if(el.textContent!==v)el.textContent=v}
+ go:escape?(!base.aboard?escape.waiting?'Haul bags':escape.count?'Loading van':'To the van':actionLabel('drive',crew.length?'Drive off · Leave '+crew.length:'Drive off ▶')):running?'In combat':!w?coop()&&!allFunded?'Waiting for cash':actionLabel('start','Wave 1 · '+cashText(totalCost())+' ▶'):actionLabel('go',(coop()?'Ready for wave ':'Start wave ')+(w+1)+' ▶'),cost:cameraSelected?(sel.lv?'High mount':cashText(raiseCost)+' · Raise'):sel?sel.lv?'Max level':'$200 · +65% DMG':'Select unit',hint:t<until?tip:escape?(sel&&sel.k!=='cam'?'Click the vault'+(escape.safeLeft?' or bonus':'')+' to haul bags, the van to board, or the floor to hold':riders().length&&bagsOutside()?'Click someone above the van to send them back for bags':escape.waiting?'Haul bags sends your crew · Or select one and click the vault · Two bags each':'Send your crew to the van · Only loaded bags pay'):equipment[mode]?(aim?'Aim · Click to place':specialHint(mode))+' · Right-click cancels':mode==='door'?'Click a highlighted entrance · '+cashText(price.door)+' per door · Hold Shift to secure several · Right-click cancels':mode==='bar'?(aim?'Move to rotate · Click to build for $75 · Right-click cancels':'Click the center, then aim · Right-click cancels'):aim?'Aim the blue cone · Click to install · Right-click cancels':mode==='cam'?'Click a camera position, then aim · Right-click cancels':cameraSelected?sel.life+' HP · '+(sel.nvg?(backupTime&&!cameraOn(sel)?'NVG offline · ':'NVG · '):'')+(station('powerbox',sel)?'Local power · R rotates':sel.power?Math.ceil(sel.power)+'s · R rotates · '+(sel.lv?'Sees over barricades':'Raise to see over barricades'):'Offline · Battery empty'):mode?'Click the floor to place · Hold Shift for ranges · Right-click to stop':sel?(mouse&&floor(mouse)?visible(sel,mouse)?Math.round(accuracy(sel,mouse)*100)+'% hit chance'+(covered(sel,mouse)?' · Cover −'+Math.round(100*covered(sel,mouse))+'%':''):!inLight(sel,mouse)?'Too dark to see':'Blocked by cover':'Green shows line of sight')+' · Click floor to move · Hold Shift for ranges':!running&&work>=24?(packedBags()===bagCount?'Vault empty · Escape or keep playing':(packedBags()?'Escape now or start':'Start')+' the next wave to pack more bags'):cooling()?'Drill cooling · Start the next wave to resume cracking the vault':'Guard the safecracker · Point at crew and hold Shift for ranges'})){let el=$('#'+id);if(el.textContent!==v)el.textContent=v}
 for(const k in {...price,...equipment}){
  const el=$('#'+k)
  el.classList.toggle('active',k===mode)
@@ -5153,7 +5237,7 @@ function startMission(i,boost=teamLoot(),party=partySize()){
  mission=i;setArea(...mapSize(i));solids.length=0;c=bg.getContext('2d');bankFloor();planTacticalEntry();if(loadout.has('decoy'))block(decoy.x-17,decoy.y-18,34,35,true);c=ctx;fixedCount=solids.length
  techObstacles.splice(0,techObstacles.length-2,...solids);delete base.view
  batteryLife=(loadout.has('cells')?75:45)+(partyHas('workshop')?15:0)
- $('#cam small').textContent='90° · '+batteryLife+'s'+(researched('cam')?' · 75 HP':'')
+ $('#cam small').textContent='90° · '+batteryLife+'s'+(researched('cam')?' · 75 HP':'')+(placingHome()?.nvg?' · NVG':'')
  siteTitle()
  reset();tip=side().task+' · Select crew and click the gold marker during a wave';until=9;if(i===3){tip='Select a crew member, then click the count room safe to crack it';until=9}if(i===4){tip='Bigger map · Some police come through the rooms instead of the main route';until=9}if(i===6){tip='Hold the gaps between carriages · Some police walk round the trains';until=9}if(i===5){tip='Biggest map · Three police routes from every door';until=9}inJob=true;$('#hub').hidden=true;$('#play').hidden=false;smoothMap();draw(0);startStream()
 }
@@ -6065,7 +6149,7 @@ updateBar.lastElementChild.onclick=()=>location.replace(location.pathname+'?buil
 checkUpdate();setInterval(checkUpdate,120000)
 addEventListener('focus',checkUpdate)
 // Raise this when old and new builds cannot play together. Rooms compare it before anything else.
-const netVersion=34
+const netVersion=35
 // The room code is a short alias for the normalized name. Neither is a password.
 const roomBytes=s=>new TextEncoder().encode(s)
 async function roomAlias(name){
@@ -6346,7 +6430,7 @@ const points=path=>path?.map(p=>({x:near(p.x),y:near(p.y)}))||[]
 const some=(a,keys)=>Object.fromEntries(keys.map(k=>[k,a[k]]))
 const crewKeys=['exposure','num','bomb','facing','id','k','lv','life','top','armor','armorTop','dir','blind','gassed','markUntil','bags','toVan','helping','toSafe','cargo']
 const copKeys=['laser','rally','jammedUntil','id','k','role','shield','facing','kits','life','max','dir','slowUntil','frozenUntil','spotUntil','scanTime']
-const camKeys=['upgraded','id','k','lv','heading','life','power','glitch','x','y']
+const camKeys=['nvg','upgraded','id','k','lv','heading','life','power','glitch','x','y']
 const gearKeys=['upgraded','id','k','heading','charge','ready','alert','x','y']
 const baseKeys=['cargo','dir','blind','gassed','armor','markUntil','defending','bags','aboard','toVan','helping']
 const whoKey=m=>(m.seat||1)+m.k
@@ -6381,7 +6465,7 @@ function packState(){
   banner,cache,hazards:hazards.map(h=>some(h,['x','y','kind','radius','delay','life'])),clouds,downed:downed.map(at),
   chopper:chopper&&{...at(chopper),left:chopper.left},
   walls:weakWalls.map(p=>p.open),breach:weakWalls.indexOf(breach),
-  bars:barriers.map(o=>({id:o.id,x:o.x,y:o.y,heading:o.angle,reinforced:o.reinforced,upgraded:o.upgraded})),
+  bars:barriers.map(o=>({id:o.id,x:o.x,y:o.y,heading:o.angle,reinforced:o.reinforced,upgraded:o.upgraded,life:o.life,hitUntil:o.hitUntil})),
   doors:doors.map(d=>[d.remaining,d.waiting.length,breachRate(d)>1,d.full]),
   safe:{work:countSafe.work,open:countSafe.open,threat:countSafe.threat,bags:countSafe.bags,busy:idOf(countSafe.busy)},
   base:{...at(base),...some(base,baseKeys),path:points(base.path)},
@@ -6480,7 +6564,7 @@ function applyState(r,d){
  const drift=d.t-t
  if(Math.abs(drift)>.3){t=d.t;until+=drift}else t+=drift*.15
  if(d.escape&&!escape||d.running&&(mode==='door'||classIds.includes(mode)))dropTool()
- if(batteryLife!==d.batteryLife)$('#cam small').textContent='90° · '+d.batteryLife+'s'+(researched('cam')?' · 75 HP':'')
+ if(batteryLife!==d.batteryLife)$('#cam small').textContent='90° · '+d.batteryLife+'s'+(researched('cam')?' · 75 HP':'')+(placingHome()?.nvg?' · NVG':'')
  ;({batteryLife,empUntil,allFunded,votes,earned,hp,w,running,left,work,bonusLoot,jailed,backupTime,overtime,forecast,waveTime,jammed,banner,cache,hazards,downed}=d)
  packs=d.packs
  if(!held){kitUses=d.kitUses;money=d.money;spares=d.spares;committedCut=d.committedCut}
@@ -6494,6 +6578,10 @@ function applyState(r,d){
   solids.length=fixedCount;barriers.length=positions.length=0
   for(const {id,x,y,heading,reinforced,upgraded} of bars)barricade({...footprint({x,y,heading}),reinforced,upgraded,id})
   buildGraph();sightVersion++
+ }
+ for(let i=0;i<bars.length;i++){
+  barriers[i].life=bars[i].life??barrierHP(barriers[i])
+  barriers[i].hitUntil=bars[i].hitUntil
  }
  d.doors.forEach(([remaining,n,fast,full],i)=>{doors[i].full=full;doors[i].remaining=held&&doors[i].remaining>remaining?doors[i].remaining:remaining;doors[i].waiting=Array.from({length:n},()=>({role:fast?'breacher':''}))})
  // Own crew walk ahead of the host's news, so keep a route that already ends in the same place.
