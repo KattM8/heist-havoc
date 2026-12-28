@@ -692,9 +692,11 @@ body{margin:0;align-items:safe center;overflow-x:hidden}
 </style>
 <script>
 // release.ps1 counts this up with every release. Do not change it by hand.
-const buildNumber=78
+const buildNumber=80
 // The Updates tab, newest first. Every release adds a line here for its own build number, in plain words for players.
 const updates=[
+ [80,'Flashlight',['New in the Hideout armoury: a flashlight for $1,800. Your crew see twice as far in blackouts.','It takes the one attachment slot, so choose between it, the optic and the extended mag.']],
+ [79,'Data Centre start fixed',['Your crew no longer start stuck in a server rack on the Data Centre.']],
  [78,'Data Centre, bags and crew groups',['New endless mission: Data Centre. Guard the hacker. Each wave pays $50 more than the last, 75% is safe at once and escaping keeps the rest.','Union Bank: a hidden vault opens after wave 10. Leave someone beside it to pack.','Take bags sends crew to carry packed bags early, two each. G drops one, Shift+G drops both.','Police now grab bags left alone for 5 seconds. Stop them before they reach a door.','Crew and cameras have a second upgrade level.','Click Next cut to see what each crew member costs. The cut is no longer rounded.','In co-op, click Your cash to give a teammate $25.','Scroll to turn a barrier, or press R for a quarter turn. Green means it fits.','A mirror inside a floodlight’s range throws some light where it points.','Hidden cash stays for 30 seconds, even between waves. Drops never land in walls.','Bigger maps and online games do less work.','Drag a box to select several of your crew. Hold Shift to start a box while someone is selected, or Shift-click to add or remove one person.','Click the floor and the whole group goes there and spreads out.','Press F, then click someone to follow them. Pick Follow, Defensive, Escort or Line. In co-op you can follow a teammate.','Followers show a chain. Unlink them, or give one a move order, to set them free.','The helicopter now marks crew the moment its light touches them, and for 1.5 seconds after.']],
  [77,'Lucky Sevens slots',['From wave 1, select a crew member and click the gold 777 machine on the left of the Casino. Bet $25 to $250 in job cash. Three sevens pay 50×.','The crew member cannot fire during a spin. Moving or escaping settles the bet. In co-op only one player can use the machine at a time.']],
  [76,'Narrower cameras',['Cameras now see a 40° view instead of 90°. Turning one with R moves it 30° at a time.','The Security monitor is gone. Control room, at the end of Surveillance in the tech tree, now gives every camera you place a 120° view.','If you had unlocked the Security monitor, its $300 is back in your stash.']],
@@ -1092,9 +1094,10 @@ function sightDistance(a,dx,dy,limit,tech=false,raised=false,groundCamera=false)
 }
 // Darkness changes what a unit can see, not how far a blast or power supply reaches.
 const darkSight=65
+const nightSight=a=>darkSight*(a.who&&homeOf(a.who)?.fit==='torch'?2:1)
 const nightVision=a=>a.k==='cam'&&a.nvg&&cameraOn(a)
 function inLight(a,b){
- return !backupTime||nightVision(a)||dist(a,b)<=darkSight||devices.some(d=>d.k==='light'&&onlineGear('light')&&reaches(d,b))||inGlow(b)
+ return !backupTime||nightVision(a)||dist(a,b)<=nightSight(a)||devices.some(d=>d.k==='light'&&onlineGear('light')&&reaches(d,b))||inGlow(b)
 }
 // A mirror inside a floodlight's range throws a dimmer beam the way it faces, half as far.
 const lamp=m=>m.k==='mirror'&&onlineGear('light')?devices.find(d=>d.k==='light'&&reaches(d,m)):null
@@ -1271,7 +1274,7 @@ function sightPath(a,range=Infinity){
 }
 function visionPath(a){
  const limit=a.k==='light'||a.k==='mirror'?gearRange(a):Infinity
- return sightPath(a,backupTime&&a.k!=='light'&&!nightVision(a)?Math.min(limit,darkSight):limit)
+ return sightPath(a,backupTime&&a.k!=='light'&&!nightVision(a)?Math.min(limit,nightSight(a)):limit)
 }
 function showSight(a,camera=false){
  const path=visionPath(a)
@@ -1712,7 +1715,7 @@ for(const [k,s] of Object.entries(specialists)){
 const classIds=Object.keys(classNames)
 // Only the owner pays for a room. The van and the camera bench benefit the party.
 const facilities=[
- ['Armoury','armoury','Fit one attachment to all your crew weapons.',[['scope','Optic · +12% aim range',1800],['mag','Extended mag · 8% faster fire',2400]]],
+ ['Armoury','armoury','Fit one attachment to all your crew weapons.',[['scope','Optic · +12% aim range',1800],['mag','Extended mag · 8% faster fire',2400],['torch','Flashlight · 2× blackout sight',1800]]],
  ['Garage','van','Tune the shared getaway van.',[['garage','Extra fuel · +8s at the exit',1800]]],
  ['Training room','loyal','Your classes earn 20% more XP for combat, waves and escapes.',[['training','Hire a trainer',2000]]],
  ['Workshop','cells','Extend every party camera battery by 15 seconds. Stacks with Battery pack.',[['workshop','Fit high-capacity cells',1200]]],
@@ -1757,7 +1760,7 @@ function readHome(o){
  const home=Object.fromEntries(roomKeys.map(k=>[k,o?.[k]===true]))
  home.research=readResearch(o?.research)
  home.nvg=home.research.optics>=1&&o?.nvg===true
- home.fit=['scope','mag'].includes(o?.fit)&&home[o.fit]?o.fit:''
+ home.fit=['scope','mag','torch'].includes(o?.fit)&&home[o.fit]?o.fit:''
  return home
 }
 function readCareer(o){
@@ -2198,6 +2201,7 @@ function moreStats(m){
  return [['DPS if every shot hits',Math.round(g.full)],
   ['DPS at long range · '+steps(longShot),Math.round(g.at(longShot))],
   ['Half of shots hit at',steps(aimRange(a))],
+  ['Sight in a blackout',steps(nightSight(a))],
   ['Triple damage chance',fxMax(m,'crit')&&share(fxMax(m,'crit'))],
   ['Free second shot chance',fxMax(m,'double')&&share(fxMax(m,'double'))],
   ['Also hits',extra.join(', ')],
@@ -3102,7 +3106,7 @@ const dataPlan={
  things:[
   [150,70,26,64,'rack'],[220,70,26,64,'rack'],[290,70,26,64,'rack'],[350,70,26,64,'rack'],[410,70,26,64,'rack'],
   [150,172,26,56,'rack'],[290,172,26,56,'rack'],[350,172,26,56,'rack'],[410,172,26,56,'rack'],
-  [510,70,26,64,'rack'],[744,70,26,64,'rack'],[500,212,70,26,'desk'],[710,212,70,26,'desk'],
+  [488,70,26,64,'rack'],[766,70,26,64,'rack'],[500,212,70,26,'desk'],[710,212,70,26,'desk'],
   [850,70,60,60,'boiler'],[935,70,60,60,'boiler'],[860,185,84,26,'boxes'],[1110,70,26,64,'rack'],[1170,70,26,64,'rack'],[1110,172,26,56,'rack'],[1170,172,26,56,'rack'],
   [160,318,28,28,'pillar'],[330,318,84,26,'boxes'],[556,318,28,28,'pillar'],[696,318,28,28,'pillar'],[866,318,84,26,'boxes'],[1092,318,28,28,'pillar'],
   [80,440,26,64,'rack'],[230,440,26,64,'rack'],[290,440,26,64,'rack'],[460,440,26,64,'rack'],[80,530,26,56,'rack'],[260,535,60,34,'crates'],[460,535,26,50,'rack'],
@@ -4981,7 +4985,8 @@ function reset(){
  const starters=isHost()?[own,...friends().map(starterOf)]:Array(starterCount(own.k)).fill(own)
  starters.forEach((who,i)=>{
   if(!who)return
-  const spot=i<2?{x:area.m+(i?offset:-offset),y}:starterSpot(i%2?1:-1,offset,y)
+  const usual={x:area.m+(i?offset:-offset),y}
+  const spot=i<2&&floor(usual)&&route(usual,vaultFront).length?usual:starterSpot(i%2?1:-1,offset,y)
   recruit(who.k,spot.x,spot.y,who)
  })
  // Everyone starts with their own character selected, ready to move.
@@ -7508,7 +7513,7 @@ updateBar.lastElementChild.onclick=()=>location.replace(location.pathname+'?buil
 checkUpdate();setInterval(checkUpdate,120000)
 addEventListener('focus',checkUpdate)
 // Raise this when old and new builds cannot play together. Rooms compare it before anything else.
-const netVersion=45
+const netVersion=47
 // The room code is a short alias for the normalized name. Neither is a password.
 const roomBytes=s=>new TextEncoder().encode(s)
 async function roomAlias(name){
