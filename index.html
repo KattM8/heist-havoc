@@ -597,7 +597,7 @@ body{margin:0;align-items:safe center;overflow-x:hidden}
  <div class="row"><button id="roll">SPIN</button><button id="repeatSlot" aria-pressed="false">Auto off</button></div>
  <small style="margin-top:6px">Crew cannot shoot while spinning.<br>Moving or leaving settles the bet.<br>Average return ≈ 92.5% · Includes bet</small>
 </div><footer><nav aria-label="Deployment"><button id="crewTab" class="active" aria-controls="crewPanel">Crew</button><button id="gear" aria-controls="equipment" aria-expanded="false">Specials</button></nav><div id="equipment" hidden><button id="medkit"><canvas></canvas><div>Health kit <b>$75</b><small>+50 HP</small></div></button><button id="platekit"><canvas></canvas><div>Armour kit <b>$100</b><small>+50 armour</small></div></button><button id="mat"><canvas></canvas><div>Slow mat <b>$25</b><small>−60% speed · 5 uses</small></div></button><button id="jam"><canvas></canvas><div>Drone jammer <b>$100</b><small>Blocks marks · 45s</small></div></button><button id="ammo"><canvas></canvas><div>Ammo station <b>$125</b><small>+25% fire rate · No limit</small></div></button><button id="aid"><canvas></canvas><div>Medical station <b>$150</b><small>+20 HP · 10 uses</small></div></button><button id="light"><canvas></canvas><div>Floodlight <b>$75</b><small>Lights a 135px radius</small></div></button><button id="sensor"><canvas></canvas><div>Motion sensor <b>$25</b><small>Alerts only · 110px</small></div></button><button id="dummy"><canvas></canvas><div>Fake robber <b>$100</b><small>Draws fire · 60 HP</small></div></button><button id="smoke"><canvas></canvas><div>Smoke generator <b>$75</b><small>Auto trigger · 6s</small></div></button><button id="fort"><canvas></canvas><div>Reinforced barricade <b>$125</b><small>180 HP · Up to 80% cover</small></div></button><button id="powerbox"><canvas></canvas><div>Portable generator <b>$125</b><small>Local power · 145px</small></div></button><button id="mirror"><canvas></canvas><div>Deployable mirror <b>$25</b><small>60° view · 150px</small></div></button></div>
-<div id="crewPanel"><button id="tech"><canvas></canvas><div>Safecracker<small id="status"></small></div></button><button id="gun"><canvas></canvas><div>Robber <b>$200</b><small>3% crew cut</small><span class="next"></span></div></button><button id="rifle"><canvas></canvas><div>Sniper <b>$450</b><small>6% crew cut</small><span class="next"></span></div></button><button id="smg" hidden><canvas></canvas><div>SMG <b>$350</b><small>5% crew cut</small><span class="next"></span></div></button><button id="heavy" hidden><canvas></canvas><div>Heavy <b>$600</b><small>8% crew cut</small><span class="next"></span></div></button><button id="cam"><canvas></canvas><div>Camera <b>$50</b><small>40° · 45s</small></div></button><button id="door"><span class="toolIcon" aria-hidden="true">▥</span><div>Door barrier <b>$25</b><small>Shuts 1 wave</small></div></button><button id="bar"><span class="toolIcon" aria-hidden="true">▰</span><div>Barricade <b>$75</b><small>90 HP · Aim to place</small></div></button><button id="up"><span class="toolIcon" aria-hidden="true">↑</span><div>Upgrade<small id="cost">Select crew</small></div></button><div id="dossier"><div id="squadBox" hidden><div><b id="squadCount"></b><button id="followBtn" title="Then click who to follow">Follow · F</button><button id="unlinkBtn">Unlink</button></div><div id="forms"><button data-form="follow" title="Walk behind the leader">Behind</button><button data-form="guard" title="Surround the leader">Defensive</button><button data-form="escort" title="Walk ahead of and behind the leader">Escort</button><button data-form="line" title="Spread out beside the leader">Line</button></div></div><div id="bagBox" hidden><button id="takeBtn" title="Two bags each"></button><button id="dropBtn" title="Shift drops both"></button></div><div id="file"></div></div></div><div id="actions"><button id="out">Escape</button><button id="go"></button></div></footer></main>
+<div id="crewPanel"><button id="tech"><canvas></canvas><div>Safecracker<small id="status"></small></div></button><button id="gun"><canvas></canvas><div>Robber <b>$200</b><small>3% crew cut</small><span class="next"></span></div></button><button id="rifle"><canvas></canvas><div>Sniper <b>$450</b><small>6% crew cut</small><span class="next"></span></div></button><button id="smg" hidden><canvas></canvas><div>SMG <b>$350</b><small>5% crew cut</small><span class="next"></span></div></button><button id="heavy" hidden><canvas></canvas><div>Heavy <b>$600</b><small>8% crew cut</small><span class="next"></span></div></button><button id="cam"><canvas></canvas><div>Camera <b>$50</b><small>40° · 45s</small></div></button><button id="door"><span class="toolIcon" aria-hidden="true">▥</span><div>Door barrier <b>$100</b><small>Shuts 1 wave</small></div></button><button id="bar"><span class="toolIcon" aria-hidden="true">▰</span><div>Barricade <b>$75</b><small>90 HP · Aim to place</small></div></button><button id="up"><span class="toolIcon" aria-hidden="true">↑</span><div>Upgrade<small id="cost">Select crew</small></div></button><div id="dossier"><div id="squadBox" hidden><div><b id="squadCount"></b><button id="followBtn" title="Then click who to follow">Follow · F</button><button id="unlinkBtn">Unlink</button></div><div id="forms"><button data-form="follow" title="Walk behind the leader">Behind</button><button data-form="guard" title="Surround the leader">Defensive</button><button data-form="escort" title="Walk ahead of and behind the leader">Escort</button><button data-form="line" title="Spread out beside the leader">Line</button></div></div><div id="bagBox" hidden><button id="takeBtn" title="Two bags each"></button><button id="dropBtn" title="Shift drops both"></button></div><div id="file"></div></div></div><div id="actions"><button id="out">Escape</button><button id="go"></button></div></footer></main>
 <dialog id="results"><h2></h2><p></p><div id="crewReport"></div><button id="again">Back to missions</button></dialog>
 <dialog id="skillTree"><header><h2 id="treeName"></h2><div><small>STASH</small><b id="treeCash"></b></div></header><div class="body"><div id="treeField"></div><div id="skillPanel"><div id="skillInfo" aria-live="polite"></div><button id="buySkill"></button><p class="rule">One branch can go all the way to tier 5 and a second to tier 2. Skills work for everyone in the class. A reset returns the cash you spent, less 25%.</p><button id="respec"></button><button id="closeTree">Done</button></div></div></dialog>
 <dialog id="decision"><h2 id="decisionTitle"></h2><p id="decisionText"></p><button id="acceptDecision">Confirm</button><button id="cancelDecision">Back</button></dialog>
@@ -692,9 +692,10 @@ body{margin:0;align-items:safe center;overflow-x:hidden}
 </style>
 <script>
 // release.ps1 counts this up with every release. Do not change it by hand.
-const buildNumber=80
+const buildNumber=81
 // The Updates tab, newest first. Every release adds a line here for its own build number, in plain words for players.
 const updates=[
+ [81,'Van gunner and Head start',['Garage: a Van gunner replaces Extra fuel. During the escape they shoot police who come near the van. It covers the whole party.','Training room: Head start replaces the extra XP. Your free crew start every job with their first upgrade.','If you bought the old ones, you already have the new ones.','Door barriers now cost $100.']],
  [80,'Flashlight',['New in the Hideout armoury: a flashlight for $1,800. Your crew see twice as far in blackouts.','It takes the one attachment slot, so choose between it, the optic and the extended mag.']],
  [79,'Data Centre start fixed',['Your crew no longer start stuck in a server rack on the Data Centre.']],
  [78,'Data Centre, bags and crew groups',['New endless mission: Data Centre. Guard the hacker. Each wave pays $50 more than the last, 75% is safe at once and escaping keeps the rest.','Union Bank: a hidden vault opens after wave 10. Leave someone beside it to pack.','Take bags sends crew to carry packed bags early, two each. G drops one, Shift+G drops both.','Police now grab bags left alone for 5 seconds. Stop them before they reach a door.','Crew and cameras have a second upgrade level.','Click Next cut to see what each crew member costs. The cut is no longer rounded.','In co-op, click Your cash to give a teammate $25.','Scroll to turn a barrier, or press R for a quarter turn. Green means it fits.','A mirror inside a floodlight’s range throws some light where it points.','Hidden cash stays for 30 seconds, even between waves. Drops never land in walls.','Bigger maps and online games do less work.','Drag a box to select several of your crew. Hold Shift to start a box while someone is selected, or Shift-click to add or remove one person.','Click the floor and the whole group goes there and spreads out.','Press F, then click someone to follow them. Pick Follow, Defensive, Escort or Line. In co-op you can follow a teammate.','Followers show a chain. Unlink them, or give one a move order, to set them free.','The helicopter now marks crew the moment its light touches them, and for 1.5 seconds after.']],
@@ -788,7 +789,7 @@ const relativeAngle=(angle,heading)=>Math.atan2(Math.sin(angle-heading),Math.cos
 function pointPlacement(p){
  if(dist(aim,p)>3)aim.heading=Math.atan2(p.y-aim.y,p.x-aim.x)
 }
-const price={medkit:75,platekit:100,door:25,smg:350,heavy:600,bar:75,cam:50,gun:200,rifle:450},dist=(a,b)=>Math.hypot(a.x-b.x,a.y-b.y),base={x:507,y:70,k:'tech'},entries=[[8,245],[952,245],[480,473]]
+const price={medkit:75,platekit:100,door:100,smg:350,heavy:600,bar:75,cam:50,gun:200,rifle:450},dist=(a,b)=>Math.hypot(a.x-b.x,a.y-b.y),base={x:507,y:70,k:'tech'},entries=[[8,245],[952,245],[480,473]]
 // Map size. m is the centre line of the vault and front door, d the height of the side doors.
 // Meridian Trust has two floors side by side in one world, pitch apart. Everywhere else secs is 1.
 const area={w:960,h:480,m:480,d:245,secs:1,pitch:0,span:960}
@@ -1716,8 +1717,8 @@ const classIds=Object.keys(classNames)
 // Only the owner pays for a room. The van and the camera bench benefit the party.
 const facilities=[
  ['Armoury','armoury','Fit one attachment to all your crew weapons.',[['scope','Optic · +12% aim range',1800],['mag','Extended mag · 8% faster fire',2400],['torch','Flashlight · 2× blackout sight',1800]]],
- ['Garage','van','Tune the shared getaway van.',[['garage','Extra fuel · +8s at the exit',1800]]],
- ['Training room','loyal','Your classes earn 20% more XP for combat, waves and escapes.',[['training','Hire a trainer',2000]]],
+ ['Garage','van','Someone in the van shoots police who come near it during the escape. Covers the whole party.',[['garage','Van gunner',1800]]],
+ ['Training room','loyal','Your free crew start every job with their first upgrade. Worth $200 each.',[['training','Head start',2000]]],
  ['Workshop','cells','Extend every party camera battery by 15 seconds. Stacks with Battery pack.',[['workshop','Fit high-capacity cells',1200]]],
  ['Intelligence room','scan','See police numbers, first specialist arrivals and blackout warnings on the Missions tab.',[['briefing','Buy building reports',1000]]],
  ['Trophy room','cup','Secure every bonus bag from a site to put its prize on display.',[]]
@@ -2098,7 +2099,6 @@ function learn(m,a){
 function gainXp(a,n){
  const m=a.who
  if(m.level>=maxLevel)return
- if(homeOf(m)?.training)n=Math.round(n*1.2)
  logFor(m).xp+=n
  m.xp+=n
  while(m.level<maxLevel&&m.xp>=xpFor(m.level)){
@@ -3751,7 +3751,7 @@ function startEscape(){
  clearDoor(doors[side])
  const piles={vault:lootBags.slice(),deep:second.bags.slice(),safe:safeBags.map(value=>({value})),hid:hidden.bags.slice()}
  const waiting=Object.values(piles).reduce((n,p)=>n+p.length,0),count=waiting+loose.length+crew.reduce((n,a)=>n+(a.bags||0),0)+cops.filter(a=>a.life>0&&a.swag!=null).length
- escape={side,zone:exits[side],door:doors[side],early,arrive:early?0:3,left:(partyHas('garage')?8:0)+30+[0,0,0,0,10,20,10,20,20][mission]+Math.max(0,Math.ceil(count/carryMax)-1)*[20,20,20,20,30,40,30,30,30][mission]+Math.ceil(second.bags.length/carryMax)*15,
+ escape={side,zone:exits[side],door:doors[side],early,arrive:early?0:3,gunner:partyHas('garage'),left:30+[0,0,0,0,10,20,10,20,20][mission]+Math.max(0,Math.ceil(count/carryMax)-1)*[20,20,20,20,30,40,30,30,30][mission]+Math.ceil(second.bags.length/carryMax)*15,
   next:early?4:.5,squads:0,total:netLoot(),banked:0,safeLoaded:0,piles,waiting,safeLeft:safeBags.length,deepLeft:second.bags.length,hidLeft:hidden.bags.length,count,loaded:0,lost:0,aboard:[],ground:loose}
  loose=[]
  escape.unspent=money
@@ -3929,6 +3929,17 @@ function chase(a,b,dt){
  }
  advance(a,b,dt)
 }
+// The van gunner sees from the exit and fires from the van. Police cannot hurt them.
+const gunnerRange=240
+function vanGunner(dt){
+ const e=escape
+ if(!e.gunner||(e.reload=(e.reload||0)-dt)>0)return
+ const b=cops.filter(b=>b.life>0&&dist(b,e.zone)<=gunnerRange&&visible(e.zone,b)).sort((u,v)=>dist(u,e.zone)-dist(v,e.zone))[0]
+ if(!b)return
+ e.reload=.6
+ const a={x:e.door.x,y:e.door.y,k:'heavy'}
+ if(shoot(a,b)){hitOfficer(b,a,30);if(b.life<=0)dropCash(base,b)}
+}
 function updateEscape(dt){
  const e=escape
  downed=downed.filter(a=>a.expires>t)
@@ -3953,6 +3964,7 @@ function updateEscape(dt){
   base.recovering=false;sendToVan(base)
  }
  if(e.arrive)return
+ vanGunner(dt)
  for(const a of [...crew,...(base.aboard?[]:[base])])if(a.toVan&&!a.path?.length&&dist(a,e.zone)<30)board(a,true)
  if(e.left<=0||base.aboard&&!crew.length&&e.loaded+e.lost===e.count)driveOff()
 }
@@ -3988,6 +4000,7 @@ function drawEscape(){
   rect(-34,-17,10,5,'#8797ad');rect(24,-17,10,5,'#8797ad');rect(-25,-12,5,4,'#ff5362');rect(20,-12,5,4,'#ff5362')
   for(let i=0;i<Math.min(6,e.loaded);i++)moneyBag(-14+(i%3)*14,-2+Math.floor(i/3)*13)
   c.restore()
+  if(e.gunner)unit({x:e.door.x,y:e.door.y,k:'heavy'})
  }
  const tx=Math.max(48,Math.min(area.w-48,x)),ty=y-40
  rect(tx-38,ty-10,76,15,ink);label(e.arrive?'VAN IN '+Math.ceil(e.arrive)+'s':'VAN '+Math.ceil(Math.max(0,e.left))+'s',tx,ty+1,color,11)
@@ -4988,6 +5001,7 @@ function reset(){
   const usual={x:area.m+(i?offset:-offset),y}
   const spot=i<2&&floor(usual)&&route(usual,vaultFront).length?usual:starterSpot(i%2?1:-1,offset,y)
   recruit(who.k,spot.x,spot.y,who)
+  if(homeOf(who)?.training)crew.at(-1).lv=1
  })
  // Everyone starts with their own character selected, ready to move.
  sel=crew.find(mine)||null
@@ -7513,7 +7527,7 @@ updateBar.lastElementChild.onclick=()=>location.replace(location.pathname+'?buil
 checkUpdate();setInterval(checkUpdate,120000)
 addEventListener('focus',checkUpdate)
 // Raise this when old and new builds cannot play together. Rooms compare it before anything else.
-const netVersion=47
+const netVersion=48
 // The room code is a short alias for the normalized name. Neither is a password.
 const roomBytes=s=>new TextEncoder().encode(s)
 async function roomAlias(name){
@@ -7891,7 +7905,7 @@ function packState(){
   crew:crew.map(a=>({...at(a),...some(a,crewKeys),who:whoKey(a.who),path:points(a.path)})),
   cops:cops.map(a=>({...at(a),...some(a,copKeys),lock:idOf(a.lock)})),
   cams:cameras.map(a=>some(a,camKeys)),gear:devices.map(a=>some(a,gearKeys)),
-  escape:escape&&{...some(escape,['side','arrive','left','total','safeLoaded','banked','waiting','safeLeft','deepLeft','hidLeft','count','loaded']),aboard:escape.aboard.map(a=>({id:a.id,k:a.k,num:a.num,seat:ownerOf(a.who)})),ground:escape.ground.map(b=>({...at(b),value:b.value}))},
+  escape:escape&&{...some(escape,['gunner','side','arrive','left','total','safeLoaded','banked','waiting','safeLeft','deepLeft','hidLeft','count','loaded']),aboard:escape.aboard.map(a=>({id:a.id,k:a.k,num:a.num,seat:ownerOf(a.who)})),ground:escape.ground.map(b=>({...at(b),value:b.value}))},
   shared,voters:voters(),
   paused:halted(),menu:$('#abort').open||$('#mix').open
  }
