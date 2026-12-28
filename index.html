@@ -692,9 +692,10 @@ body{margin:0;align-items:safe center;overflow-x:hidden}
 </style>
 <script>
 // release.ps1 counts this up with every release. Do not change it by hand.
-const buildNumber=82
+const buildNumber=83
 // The Updates tab, newest first. Every release adds a line here for its own build number, in plain words for players.
 const updates=[
+ [83,'Van gunner you can see',['The van gunner now has a mounted gun that turns, flashes and fires bright bullets. A counter shows how many police they have taken down.','They see over furniture, shelves and pillars. Only walls block them. Blackouts do not stop them.','Police the gunner can see now show up for everyone, and the area they cover is lit and outlined.']],
  [82,'Smoother play',['The game does much less work each frame, which helps most on slower computers and in busy waves.','In co-op, characters keep moving smoothly when the connection is uneven.']],
  [81,'Van gunner and Head start',['Garage: a Van gunner replaces Extra fuel. During the escape they shoot police who come near the van. It covers the whole party.','Training room: Head start replaces the extra XP. Your free crew start every job with their first upgrade.','If you bought the old ones, you already have the new ones.','Door barriers now cost $100.']],
  [80,'Flashlight',['New in the Hideout armoury: a flashlight for $1,800. Your crew see twice as far in blackouts.','It takes the one attachment slot, so choose between it, the optic and the extended mag.']],
@@ -1055,7 +1056,8 @@ function advance(a,b,dt){
 }
 // Added to x while one section of a linked map is being built.
 let floorShift=0
-function block(x,y,w,h,low=false){x+=floorShift;solids.push({low,l:x-10,r:x+w+10,u:y-10,d:y+h+10})}
+// `prop` marks anything that is not a building wall. The van gunner sees over those.
+function block(x,y,w,h,low=false,prop=low){x+=floorShift;solids.push({low,prop,l:x-10,r:x+w+10,u:y-10,d:y+h+10})}
 function clear(a,b=a){
  if(area.secs>1&&secAt(a.x)!==secAt(b.x))return false
  for(const o of nearby(solids,a.x)){
@@ -1078,12 +1080,15 @@ function obstacles(tech,x){
  const walls=nearby(tech?techObstacles:solids,x)
  return clouds.length?walls.concat(clouds):walls
 }
+// Level 1 cameras see over low furniture. The van gunner sees over everything but walls.
+const seesOver=a=>a.k==='van'?2:a.k==='cam'&&a.lv?1:0
+const overlooked=(o,raised)=>raised&&(o.low||raised>1&&o.prop)
 // With `any`, it stops at the first thing in the way, which is all a yes or no answer needs.
 function sightDistance(a,dx,dy,limit,tech=false,raised=false,groundCamera=false,any=false){
  const toX=a.x+dx*limit,toY=a.y+dy*limit
  const left=Math.min(a.x,toX)-1,right=Math.max(a.x,toX)+1,top=Math.min(a.y,toY)-1,bottom=Math.max(a.y,toY)+1
  for(const o of obstacles(tech,a.x)){
-  if((o.barrier&&!groundCamera)||(tech&&o.vault)||(raised&&o.low))continue
+  if((o.barrier&&!groundCamera)||(tech&&o.vault)||overlooked(o,raised))continue
   // Skip anything that is not alongside the line at all.
   if(!o.barrier&&(o.l+10>right||o.r-10<left||o.u+10>bottom||o.d-10<top))continue
   const p=localPoint(o,a)
@@ -1101,7 +1106,7 @@ const darkSight=65
 const nightSight=a=>darkSight*(a.who&&homeOf(a.who)?.fit==='torch'?2:1)
 const nightVision=a=>a.k==='cam'&&a.nvg&&cameraOn(a)
 function inLight(a,b){
- return !backupTime||nightVision(a)||dist(a,b)<=nightSight(a)||devices.some(d=>d.k==='light'&&onlineGear('light')&&reaches(d,b))||inGlow(b)
+ return !backupTime||a.k==='van'||nightVision(a)||dist(a,b)<=nightSight(a)||devices.some(d=>d.k==='light'&&onlineGear('light')&&reaches(d,b))||inGlow(b)
 }
 // A mirror inside a floodlight's range throws a dimmer beam the way it faces, half as far.
 const lamp=m=>m.k==='mirror'&&onlineGear('light')?devices.find(d=>d.k==='light'&&reaches(d,m)):null
@@ -1119,7 +1124,7 @@ function visible(a,b){
 function lineClear(a,b){
  if(area.secs>1&&secAt(a.x)!==secAt(b.x))return false
  const d=dist(a,b)||1
- return sightDistance(a,(b.x-a.x)/d,(b.y-a.y)/d,d,b===base,a.k==="cam"&&a.lv,a.k==="cam"&&!a.lv,true)>=d
+ return sightDistance(a,(b.x-a.x)/d,(b.y-a.y)/d,d,b===base,seesOver(a),a.k==="cam"&&!a.lv,true)>=d
 }
 let empUntil=0
 const electronic=k=>['jam','sensor','powerbox','light','smoke'].includes(k)
@@ -1231,14 +1236,14 @@ function spotted(p){
  return seen
 }
 function inSight(p){
- return devices.some(a=>watching(a)&&canSpot(a,p))||cameras.some(a=>cameraOn(a)&&canSpot(a,p))||crew.some(a=>canSpot(a,p))||(hp>0&&canSpot(base,p))
+ return devices.some(a=>watching(a)&&canSpot(a,p))||cameras.some(a=>cameraOn(a)&&canSpot(a,p))||crew.some(a=>canSpot(a,p))||(hp>0&&canSpot(base,p))||gunnerSees(p)
 }
 // The same answers as sightDistance for many directions from one place. Obstacles are measured once and
 // sorted nearest first, so each line can stop as soon as everything left is further away than its first hit.
 function sightLines(a,angles,range,tech,raised,groundCamera){
  const boxes=[]
  for(const o of obstacles(tech,a.x)){
-  if((o.barrier&&!groundCamera)||(tech&&o.vault)||(raised&&o.low))continue
+  if((o.barrier&&!groundCamera)||(tech&&o.vault)||overlooked(o,raised))continue
   const p=localPoint(o,a),l=o.l+10-p.x,r=o.r-10-p.x,u=o.u+10-p.y,d=o.d-10-p.y
   boxes.push({l,r,u,d,turned:o.barrier?o:null,gap:Math.hypot(Math.max(l,-r,0),Math.max(u,-d,0))-.001})
  }
@@ -1278,7 +1283,7 @@ function sightPath(a,range=Infinity){
   for(const v of [-arc,...offsets,arc])angles.push(a.heading+v)
  }
  angles.sort((a,b)=>a-b)
- const reach=sightLines(a,angles,Math.min(range,Math.hypot(map.width,map.height)),a===base,a.k==="cam"&&a.lv,a.k==="cam"&&!a.lv)
+ const reach=sightLines(a,angles,Math.min(range,Math.hypot(map.width,map.height)),a===base,seesOver(a),a.k==="cam"&&!a.lv)
  for(let i=0;i<angles.length;i++)path.lineTo(a.x+Math.cos(angles[i])*reach[i],a.y+Math.sin(angles[i])*reach[i])
  path.closePath()
  a.view={x:a.x,y:a.y,heading:a.heading,arc,range,version:sightVersion,path}
@@ -1311,6 +1316,7 @@ function drawVisibility(){
  for(const a of devices)if(watching(a))views.push(visionPath(a))
  for(const a of crew)if(!incapacitated(a))views.push(visionPath(a))
  if(hp>0&&!base.aboard&&!incapacitated(base))views.push(visionPath(base))
+ if(gunnerOn())views.push(gunnerView())
  const now=[!!backupTime,viewX(),beams.length,...beams,...views],clock=performance.now()
  if(!fogShown||clock-fogAt>1000||now.length!==fogShown.length||now.some((v,i)=>v!==fogShown[i])){
   fogShown=now;fogAt=clock;paintFog(beams,views)
@@ -2512,7 +2518,7 @@ function harborFloor(wall){
   for(let i=0;i<6;i++)rect(467+2*i,y+5+i,27-4*i,2,copper)
  }
  // Tall aquarium separating the two main approaches.
- block(410,212,140,88)
+ block(410,212,140,88,false,true)
  rect(410,212,140,88,ink);rect(413,215,134,82,copper);rect(416,218,128,76,'#132e43')
  for(let j=0;j<9;j++)rect(421,222+j*7,118,7,['#69ecdc','#37cdc4','#27acb4','#1987a6','#156c96','#135884','#114979','#103863','#0c335a'][j])
  for(let i=0;i<32;i++)rect(424+(i*37)%108,225+(i*13)%54,2,2,'#c4ffff88')
@@ -2538,7 +2544,7 @@ function harborFloor(wall){
   label(mirror?'FOREIGN EXCHANGE':'DEPOSITS',x+81,244,ink,9)
   for(let j=0;j<3;j++){
    const q=x-31+j*62
-   block(q,52,59,44)
+   block(q,52,59,44,false,true)
    rect(q,52,59,44,ink);rect(q+3,55,53,23,'#ff9569');rect(q+3,76,53,16,'#277594')
    if(j===1)disk(q+28,68,7,'#ffe08a')
    for(let k=0;k<9;k++)rect(q+5+(k*17)%40,78+(k*7)%12,7,1,'#74d4d3')
@@ -2876,7 +2882,7 @@ for(const [x,start,end] of [[330,26,604],[950,676,1254]]){
  block(x+34,606,end-x-34,22)
 }
 for(const o of officeWalls)block(...o)
-for(const [x,y,w,h,k] of officeThings)block(x,y,w,h,k!=='shelf'&&k!=='rack')
+for(const [x,y,w,h,k] of officeThings)block(x,y,w,h,k!=='shelf'&&k!=='rack',true)
 const items=[...officeWalls,...officeThings].map(([x,y,w,h,k])=>({x,y,w,h,k})).sort((a,b)=>a.y+a.h-b.y-b.h)
 for(const o of items)o.k?thing(o):wall(o)
 plaque('BREAK ROOM',150,590);plaque('MAIL ROOM',360,398);plaque('OPEN OFFICE',1040,592);plaque('LOBBY',640,592)
@@ -2967,7 +2973,7 @@ for(const [x,start,end] of [[250,26,764],[1350,836,1574]]){
 }
 const tall=['shelf','panel','crates']
 for(const o of museumWalls)block(...o)
-for(const [x,y,w,h,k] of museumThings)block(x,y,w,h,!tall.includes(k))
+for(const [x,y,w,h,k] of museumThings)block(x,y,w,h,!tall.includes(k),true)
 const items=[...museumWalls,...museumThings].map(([x,y,w,h,k])=>({x,y,w,h,k})).sort((a,b)=>a.y+a.h-b.y-b.h)
 for(const o of items)o.k?thing(o):wall(o)
 for(const p of [['PAINTINGS',420,268],['ROTUNDA',690,548],['SCULPTURES',1135,508],['STORE ROOM',240,572],['CAFÉ',525,752],['FOYER',862,752],['GIFT SHOP',1055,752],['WORKSHOP',1390,555]])plaque(...p)
@@ -3010,7 +3016,7 @@ function planFloor(plan){
  for(const d of plan.links||[])stairArt(...d)
  if(plan.entryText)plaque(plan.entryText,open.includes('left')?104:W-108,D-34)
  for(const o of walls)block(...o)
- for(const [x,y,w,h,k] of plan.things)block(x,y,w,h,!plan.tall.includes(k))
+ for(const [x,y,w,h,k] of plan.things)block(x,y,w,h,!plan.tall.includes(k),true)
  for(const o of [...walls,...plan.things].map(([x,y,w,h,k])=>({x,y,w,h,k})).sort((a,b)=>a.y+a.h-b.y-b.h))o.k?bankThing(o,glow)||thing(o):wall(o)
  for(const [x,y] of plan.lamps||[])glow(x,y,95,'#ffdf9a',.17)
  for(const p of plan.signs)plaque(...p)
@@ -3186,7 +3192,7 @@ for(let x of [144,657]){
  wall(x-66,44,18,105)
  wall(x+207,44,18,105)
  for(let dx of [-66,207]){
-  let z=x+dx;block(z,189,20,82)
+  let z=x+dx;block(z,189,20,82,false,true)
   rect(z,189,20,82,ink);rect(z+3,192,14,76,'#8094a5')
   for(let y of [192,248]){rect(z+1,y,18,20,'#344659');rect(z+3,y+2,14,15,'#b4c2c3');rect(z+3,y+15,14,2,gold)}
  }
@@ -3208,7 +3214,7 @@ for(let z of [x,x+157]){rect(z-8,242,16,16,ink);rect(z-7,244,14,11,'#b5804b');di
 }
 // Freestanding ATM banks break up both side approaches.
 for(let x of mission===2?[135,755]:[174,716]){
- block(x,223,70,44)
+ block(x,223,70,44,false,true)
  rect(x,223,70,44,ink);rect(x+2,225,66,39,'#23394b')
  for(let i of [4,36]){
   rect(x+i,227,30,35,'#516980');rect(x+i,227,30,3,'#93abbd')
@@ -3220,7 +3226,7 @@ for(let x of mission===2?[135,755]:[174,716]){
 // Stone columns flanking the vault and the main aisle.
 if(mission===2){wall(245,215,175,18);wall(540,215,175,18);wall(452,295,56,20)}
 for(let [x,y] of [[395,145],[533,145],[424,313],[504,313]]){
- block(x,y,32,36)
+ block(x,y,32,36,false,true)
  rect(x,y,32,36,ink);rect(x+2,y+2,28,31,'#36455a')
  rect(x+3,y+4,26,26,'#acb9ba');rect(x+3,y+28,26,3,gold)
  rect(x+6,y+7,20,18,'#65788b');rect(x+8,y+9,16,14,'#8b9eab')
@@ -3954,15 +3960,59 @@ function chase(a,b,dt){
  advance(a,b,dt)
 }
 // The van gunner sees from the exit and fires from the van. Police cannot hurt them.
-const gunnerRange=240
+const gunnerRange=240,lookout={k:'van'},vanGun={aim:0,shotAt:-9}
+const gunnerOn=()=>!!escape?.gunner&&!escape.arrive&&!done
+function gunnerView(){
+ if(lookout.map!==mission){lookout.map=mission;delete lookout.view}
+ lookout.x=escape.zone.x;lookout.y=escape.zone.y
+ return sightPath(lookout,gunnerRange)
+}
+function gunnerSees(p){
+ if(!gunnerOn()||dist(p,escape.zone)>gunnerRange)return false
+ lookout.x=escape.zone.x;lookout.y=escape.zone.y
+ return visible(lookout,p)
+}
+// Straight ahead into the building, until the first target.
+const vanFacing=side=>[0,Math.PI,-Math.PI/2][side]
+function drawVanGunner(e){
+ const {x,y}=e.door,since=performance.now()/1000-vanGun.shotAt
+ if(vanGun.job!==e.side+'/'+mission||since>4){vanGun.job=e.side+'/'+mission;vanGun.aim=vanFacing(e.side)}
+ unit({x,y,k:'gun'})
+ const kick=since<.25?4*Math.abs(Math.sin(since*38)):0
+ c.save();c.translate(x,y);c.rotate(vanGun.aim);c.translate(-kick,0)
+ rect(-6,-5,16,10,ink);rect(-5,-4,14,8,'#ff714d');rect(9,-4,20,8,ink);rect(10,-3,18,2,'#b7c4d2');rect(10,1,18,2,'#718298');rect(27,-5,5,10,ink)
+ c.restore()
+}
+// Three bright rounds fly out one after another, with a flash at the gun and sparks where they land.
+function drawVanShot(a){
+ const total=.36,gone=total-a.time,angle=Math.atan2(a.b.y-a.y,a.b.x-a.x)
+ const ux=Math.cos(angle),uy=Math.sin(angle),mx=a.x+ux*32,my=a.y+uy*32
+ const far=Math.max(10,Math.hypot(a.b.x-mx,a.b.y-my))+(a.miss?26:0)
+ vanGun.aim=angle;if(!a.seen){a.seen=true;vanGun.shotAt=performance.now()/1000}
+ c.save();c.lineCap='round'
+ for(let i=0;i<3;i++){
+  const age=gone-i*.08
+  if(age<0)continue
+  const side=a.miss?(i-1)*9+9:(i-1)*2,head=Math.min(far,age/.12*far),tail=Math.max(0,head-46)
+  const at=d=>[mx+ux*d-uy*side*d/far,my+uy*d+ux*side*d/far]
+  if(age<.12){
+   c.beginPath();c.moveTo(...at(tail));c.lineTo(...at(head))
+   c.lineWidth=6;c.strokeStyle='#ff9a3c88';c.stroke();c.lineWidth=2.5;c.strokeStyle='#fff3b0';c.stroke()
+  }else if(!a.miss&&age<.22)for(let j=0;j<5;j++){const r=4+(age-.12)*110,q=j*1.3+i;rect(a.b.x+Math.cos(q)*r-1,a.b.y+Math.sin(q)*r-1,3,3,'#ffe66d')}
+  if(age<.05){disk(mx,my,9,'#ff9a3caa');disk(mx,my,5,'#fff8d0')}
+ }
+ c.restore()
+}
 function vanGunner(dt){
  const e=escape
- if(!e.gunner||(e.reload=(e.reload||0)-dt)>0)return
- const b=cops.filter(b=>b.life>0&&dist(b,e.zone)<=gunnerRange&&visible(e.zone,b)).sort((u,v)=>dist(u,e.zone)-dist(v,e.zone))[0]
+ if(!gunnerOn()||(e.reload=(e.reload||0)-dt)>0)return
+ const b=cops.filter(b=>b.life>0&&gunnerSees(b)).sort((u,v)=>dist(u,e.zone)-dist(v,e.zone))[0]
  if(!b)return
  e.reload=.6
  const a={x:e.door.x,y:e.door.y,k:'heavy'}
- if(shoot(a,b)){hitOfficer(b,a,30);if(b.life<=0)dropCash(base,b)}
+ const hit=shoot(a,b)
+ Object.assign(effects.at(-1),{k:'van',time:.36})
+ if(hit){hitOfficer(b,a,30);if(b.life<=0){e.downs=(e.downs||0)+1;dropCash(base,b)}}
 }
 function updateEscape(dt){
  const e=escape
@@ -4014,6 +4064,7 @@ function bagTag(a){
 }
 function drawEscape(){
  if(!escape)return
+ if(gunnerOn()){c.save();c.lineWidth=1.5;c.setLineDash([6,6]);c.strokeStyle='#ff9a5c88';c.stroke(gunnerView());c.restore()}
  const e=escape,{x,y}=e.zone,urgent=!e.arrive&&e.left<=10,color=urgent&&Math.sin(t*10)>0?'#ff8a6c':mint
  c.save();c.setLineDash([5,4]);c.lineWidth=2;ring(x,y,28,color);c.restore()
  if(!e.arrive){
@@ -4024,11 +4075,11 @@ function drawEscape(){
   rect(-34,-17,10,5,'#8797ad');rect(24,-17,10,5,'#8797ad');rect(-25,-12,5,4,'#ff5362');rect(20,-12,5,4,'#ff5362')
   for(let i=0;i<Math.min(6,e.loaded);i++)moneyBag(-14+(i%3)*14,-2+Math.floor(i/3)*13)
   c.restore()
-  if(e.gunner)unit({x:e.door.x,y:e.door.y,k:'heavy'})
+  if(e.gunner)drawVanGunner(e)
  }
  const tx=Math.max(48,Math.min(area.w-48,x)),ty=y-40
  rect(tx-38,ty-10,76,15,ink);label(e.arrive?'VAN IN '+Math.ceil(e.arrive)+'s':'VAN '+Math.ceil(Math.max(0,e.left))+'s',tx,ty+1,color,11)
-
+ if(gunnerOn()){rect(tx-38,ty+5,76,14,ink);label('GUNNER '+(e.downs||0)+' ✖',tx,ty+16,'#ffb27d',10)}
  if(!base.aboard){
   if(base.path?.length){
    c.save();c.setLineDash([4,5]);c.beginPath();pathLine(base);c.strokeStyle='#5afce3';c.stroke();c.restore()
@@ -6183,7 +6234,7 @@ for(let a of [...crew,...cops.filter(spotted)]){
 }
 // Health goes on after everybody, so no ring or neighbour covers it.
 for(const a of [...cops.filter(spotted),...crew])healthBar(a.x,a.y,a.life/(a.max||a.top),!!a.max,(a.armor||0)/armorFull(a))
-for(let a of effects){a.time-=dt;if(a.k==='repair'){if(a.time>0)drawRepair(a);continue}if(a.subject&&!spotted(a.subject))continue;if(a.burst){ring(a.x,a.y,a.burst*(1-a.time/.55),a.color);continue}if(a.s)label(a.s,a.x,a.y-48+a.time*17,'#72ffbe',12);else if(spotted(a.b.max?a.b:a)){
+for(let a of effects){a.time-=dt;if(a.k==='repair'){if(a.time>0)drawRepair(a);continue}if(a.subject&&!spotted(a.subject))continue;if(a.burst){ring(a.x,a.y,a.burst*(1-a.time/.55),a.color);continue}if(a.s)label(a.s,a.x,a.y-48+a.time*17,'#72ffbe',12);else if(a.k==='van'){if(a.time>0)drawVanShot(a);if(a.miss)label(a.guard?'COVER':'MISS',a.b.x,a.b.y-17,'#fff1bd',9)}else if(spotted(a.b.max?a.b:a)){
 if(a.miss){label(a.guard?'COVER':'MISS',a.b.x,a.b.y-17,'#fff1bd',9);continue}
 c.beginPath();c.moveTo(a.x,a.y);c.lineTo(a.b.x,a.b.y);c.strokeStyle=a.b.max?'#ffe66d':'#ff7269';c.stroke()}}
 if(coop())for(const a of crew)drawOwner(a)
@@ -6723,7 +6774,7 @@ const sound=(()=>{
   const time=ac.currentTime
   if(time-lastShot>.08){lastShot=time;volley=0}
   if(++volley>4)return
-  const [pitch,len,tone]=({rifle:[142,.42,810],smg:[194,.14,1100],heavy:[115,.29,680],swat:[158,.22,850],cop:[205,.19,1030],drone:[225,.16,1180]})[a.k]||[179,.22,935]
+  const [pitch,len,tone]=({rifle:[142,.42,810],smg:[194,.14,1100],heavy:[115,.29,680],van:[115,.29,680],swat:[158,.22,850],cop:[205,.19,1030],drone:[225,.16,1180]})[a.k]||[179,.22,935]
   const bus=ac.createStereoPanner();bus.pan.value=(a.x/area.m-1)*.72;bus.connect(fx)
   const size=(a.max?.60:1)/volley,freq=pitch*(.95+Math.random()*.1)
   voice(bus,time,len*.82,.29*size,'sine',freq,52,.007)
@@ -7938,7 +7989,7 @@ function packState(){
   crew:crew.map(a=>({...at(a),...some(a,crewKeys),who:whoKey(a.who),path:points(a.path)})),
   cops:cops.map(a=>({...at(a),...some(a,copKeys),lock:idOf(a.lock)})),
   cams:cameras.map(a=>some(a,camKeys)),gear:devices.map(a=>some(a,gearKeys)),
-  escape:escape&&{...some(escape,['gunner','side','arrive','left','total','safeLoaded','banked','waiting','safeLeft','deepLeft','hidLeft','count','loaded']),aboard:escape.aboard.map(a=>({id:a.id,k:a.k,num:a.num,seat:ownerOf(a.who)})),ground:escape.ground.map(b=>({...at(b),value:b.value}))},
+  escape:escape&&{...some(escape,['gunner','downs','side','arrive','left','total','safeLoaded','banked','waiting','safeLeft','deepLeft','hidLeft','count','loaded']),aboard:escape.aboard.map(a=>({id:a.id,k:a.k,num:a.num,seat:ownerOf(a.who)})),ground:escape.ground.map(b=>({...at(b),value:b.value}))},
   shared,voters:voters(),
   paused:halted(),menu:$('#abort').open||$('#mix').open
  }
