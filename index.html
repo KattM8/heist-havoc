@@ -277,6 +277,31 @@ body:has(#hub:not([hidden])){background:radial-gradient(ellipse at 52% 28%,#2031
 .ledger .metrics div{background:#1b2a40;padding:14px;border-radius:8px}
 .ledger .metrics strong{display:block;margin-top:8px;font-size:21px}
 #cards .ledger h3{margin-bottom:14px}
+
+#cards.store .researchTabs{grid-column:1/-1;display:flex;gap:6px;flex-wrap:wrap}
+#cards.store .researchTabs button{width:auto;flex:1 1 145px;padding:10px 12px}
+#cards.store .researchTabs [aria-pressed=false]{background:#192537;color:#b8cbe0;border-color:#35465a}
+.techTree{grid-column:1/-1;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px}
+.techLane{display:grid;grid-template-rows:auto repeat(3,1fr);gap:19px}
+#hub .techLane header{padding:9px 12px;margin:0;border:0;border-bottom:2px solid var(--tone);color:var(--tone);display:flex;align-items:center;justify-content:space-between;font-size:17px;background:#121e30;border-radius:8px 8px 0 0}
+.techLane header span{font:bold 13px monospace}
+.techNode{position:relative;display:flex;flex-direction:column;padding:14px;border:1px solid #34475d;border-radius:11px;background:#121e30}
+.techNode:before{content:'';position:absolute;top:-20px;left:50%;height:19px;width:2px;background:#445569}
+.techNode.ready:before,.techNode.complete:before{background:var(--tone)}
+.techNode.ready{border-color:var(--tone);background:#1b2b40}
+.techNode.complete{background:#112a30}
+.techNode:focus{outline:3px solid var(--tone);outline-offset:3px}
+.techName{display:flex;align-items:center;gap:10px}
+.techName strong{display:block;font-size:16px}
+#cards.store .techName canvas{width:42px;height:42px}
+#cards.store .techName small{font:bold 11px monospace;color:var(--tone)}
+#cards.store .techNode p{font-size:14px;margin:10px 0 12px;line-height:1.4}
+#cards.store button.viewResearch,#cards.store button.needTool{font-size:13px;color:#89d6ff;text-align:left;padding:0;background:none;border:0;box-shadow:none;margin:0 0 12px;white-space:normal}
+#cards.store button.viewResearch:hover,#cards.store button.needTool:hover{text-decoration:underline}
+#cards.store .techBuy:disabled{color:#a4b7ca;background:#101a29;border-color:#314156;box-shadow:none}
+#cards.store .complete .techBuy{color:#70eaba;background:#123534}
+@media(max-width:980px){.techTree{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:540px){.techTree{grid-template-columns:1fr}.techLane{grid-template-rows:auto}}
 </style>
 <dialog id="picker" aria-labelledby="pickTitle">
 <header><h2 id="pickTitle"></h2><button id="cancelSlot">Close</button></header>
@@ -447,6 +472,9 @@ body{margin:0;align-items:safe center;overflow-x:hidden}
 #cards.files h3{font-size:18px;letter-spacing:-.3px;margin:0;line-height:1.15}
 #cards.files .lvl{display:flex;justify-content:space-between;font:13px system-ui;color:#a9bcd2}.lvl b{color:#ffce54}
 #cards.files dd.wide{grid-column:span 3}
+#cards.files .dps{display:flex;align-items:baseline;gap:14px;padding:8px 11px;border-radius:8px;background:#0c1626;font:13px system-ui;color:#a9bcd2}
+#cards.files .dps b{color:#ffce54;margin-right:auto}#cards.files .dps strong{font:800 20px system-ui;color:#7bf1bd}
+#cards.files .all dl{grid-template-columns:1fr auto;padding-top:8px}#cards.files .all dd{text-align:right;max-width:150px}
 #cards.files dl{display:grid;grid-template-columns:auto 1fr auto 1fr;gap:4px 8px;margin:0;font:13px system-ui}
 #cards.files dt{color:#91a6be}#cards.files dd{margin:0;font-weight:700}
 #cards.files summary{color:#96b9dd;font-size:13px;cursor:pointer}
@@ -562,9 +590,11 @@ body{margin:0;align-items:safe center;overflow-x:hidden}
 </style>
 <script>
 // release.ps1 counts this up with every release. Do not change it by hand.
-const buildNumber=62
+const buildNumber=64
 // The Updates tab, newest first. Every release adds a line here for its own build number, in plain words for players.
 const updates=[
+ [64,'Class stats and Sniper',['Classes now show DPS, rate of fire and damage per shot. Open All stats on a class for more.','Stats include your level, skills and fitted attachment.','Snipers are worse up close and better at long range. Hold Shift to see where they get weak.','The helicopter only marks crew who stay inside its circle for 1.5 seconds. The edge of the circle fills as a countdown.','The mark ends as they leave the light. The light moves a third slower.']],
+ [63,'Equipment tech tree',['Open Specials or the Hideout workshop to research 12 permanent upgrades.','Choose Fortification, Surveillance, Supplies or Disruption. Each player upgrades the gear they place.']],
  [62,'Clearer votes',['When someone wants to escape, a bright orange bar names them, the escape button flashes and an alert plays.','Ready-ups show a green bar with a tick beside each player, and a chime.','The match upgrades screen flashes when everyone is waiting for you.','Click the middle mouse button on the map to ping a spot. Everyone in your party sees and hears it.','New sounds for a jammed drill, a power cut and the police helicopter.','The helicopter now needs 1.5 seconds to spot your crew, up from 1.']],
  [61,'Party tab and player cards',['New Party tab with a card for everyone in your party.','Customise your card: picture, background, title and the three stats you show off.','Earn new titles by playing. Open All stats on a card to compare with friends.']],
  [60,'Hideout and career',['Buy permanent upgrades, fit weapon attachments and check personal records.','Every mission has optional loot. Bring all its bonus bags to the van to earn a trophy.','Look out for K9s, snipers, tactical breachers, EMPs and riot commanders. An armoured commander leads every tenth wave.','Helicopters take a second to mark you. Six upgrades cost less. Harbor Trust, Head Office and Grand Museum pay more.']],
@@ -735,7 +765,7 @@ const solids=[],barriers=[],positions=[]
 // All collision, cover and camera checks use the same rotated rectangle.
 function footprint(p){
  const angle=p.heading||0
- return {x:p.x,y:p.y,angle,cos:Math.cos(angle),sin:Math.sin(angle),reinforced:mode==='fort',barrier:true,l:-41,r:41,u:-18,d:18}
+ return {x:p.x,y:p.y,angle,cos:Math.cos(angle),sin:Math.sin(angle),reinforced:mode==='fort',upgraded:researched(mode),barrier:true,l:-41,r:41,u:-18,d:18}
 }
 function localPoint(o,p){
  if(!o.barrier)return p
@@ -781,7 +811,7 @@ function covered(shooter,target){
   if(gap>=40)continue
   const ax=(-31-p.x)/dx,bx=(31-p.x)/dx,ay=(-8-p.y)/dy,by=(8-p.y)/dy
   if(Math.max(0,Math.min(ax,bx),Math.min(ay,by))<=Math.min(distance,Math.max(ax,bx),Math.max(ay,by)))
-   best=Math.max(best,Math.min(.9,Math.min(o.reinforced?.8:.6,(40-gap)*(o.reinforced?.027:.02))+(target.who?engineerCover(o):0)))
+   best=Math.max(best,Math.min(.9,Math.min(o.reinforced?.8:.6,(40-gap)*(o.reinforced?.027:.02))+(target.who?engineerCover(o)+(o.upgraded ? .1 : 0):0)))
  }
  return best
 }
@@ -858,18 +888,29 @@ let empUntil=0
 const electronic=k=>['jam','sensor','monitor','powerbox','light','smoke'].includes(k)
 const onlineGear=k=>!(empUntil>t&&electronic(k))
 function cameraOn(a){return !(empUntil>t)&&!(a.glitch>t)&&(!!station('powerbox',a)||(!outage()&&a.power>0))}
-function cone(a){return a.k==='mirror'?Math.PI/6:a.k==='cam'&&station('monitor',a)?Math.PI/3:halfView}
+function cone(a){
+ if(a.k==='mirror')return Math.PI/6
+ if(a.k==='cam'&&onlineGear('monitor')){
+  let arc=halfView
+  for(const d of devices)if(d.k==='monitor'&&reaches(d,a))arc=Math.max(arc,d.upgraded?5*Math.PI/12:Math.PI/3)
+  return arc
+ }
+ return halfView
+}
 function watching(a){
  return a.k==='light'&&onlineGear('light')||a.k==='mirror'&&(crew.some(p=>!incapacitated(p)&&visible(p,a))||hp>0&&!incapacitated(base)&&visible(base,a))
 }
 function canSpot(a,p){
  if(incapacitated(a))return false
- if((a.k==='mirror'||a.k==='light')&&dist(a,p)>equipment[a.k].r)return false
+ if((a.k==='mirror'||a.k==='light')&&dist(a,p)>gearRange(a))return false
  if((a.k==='cam'||a.k==='mirror')&&Math.abs(relativeAngle(Math.atan2(p.y-a.y,p.x-a.x),a.heading))>cone(a)+1e-9)return false
  return a.k==='light'?lineClear(a,p):visible(a,p)}
 // The distance where half the shots hit someone in the open.
-const aimRange=a=>a.role==='sniper'?580:(specialists[a.k]?.range??(a.k==='rifle'?560:(a.k==='gun'||a.k==='tech')?245:a.k==='heavy'?290:a.k==='smg'?165:185))*(a.lv?1.25:1)*(a.who?(homeOf(a.who)?.fit==="scope"?1.12:1)*accOf(a.who)/70*traitMul(a.who,'aim')*fxMul(a.who,'aim'):1)
-const hitChance=(a,d)=>1/(1+(d/aimRange(a))**1.65)
+const aimRange=a=>a.role==='sniper'?580:(specialists[a.k]?.range??(a.k==='rifle'?620:(a.k==='gun'||a.k==='tech')?245:a.k==='heavy'?290:a.k==='smg'?165:185))*(a.lv?1.25:1)*(a.who?(homeOf(a.who)?.fit==="scope"?1.12:1)*accOf(a.who)/70*traitMul(a.who,'aim')*fxMul(a.who,'aim'):1)
+// Snipers struggle to aim at anyone near them.
+const sniperClose=220
+const closeAim=(a,d)=>a.k==='rifle'?.4+.6*Math.max(0,Math.min(1,(d-50)/(sniperClose-50))):1
+const hitChance=(a,d)=>closeAim(a,d)/(1+(d/aimRange(a))**1.65)
 function accuracy(a,p,bonus=covered(a,p)){
  return (1-bonus)*traitMul(p.who,'dodge')*fxMul(p.who,'dodge')*Math.min(1,spotBonus(a,p)*(p.markUntil>t&&a.max?1.45:1)*hitChance(a,dist(a,p)))
 }
@@ -978,7 +1019,7 @@ function sightPath(a,range=Infinity){
  return path
 }
 function visionPath(a){
- const limit=a.k==='light'||a.k==='mirror'?equipment[a.k].r:Infinity
+ const limit=a.k==='light'||a.k==='mirror'?gearRange(a):Infinity
  return sightPath(a,backupTime&&a.k!=='light'?Math.min(limit,darkSight):limit)
 }
 function showSight(a,camera=false){
@@ -1213,7 +1254,7 @@ const classPrice={gun:0,rifle:0,smg:1600,heavy:3200}
 const classColor={gun:'#ff9a4d',rifle:'#9a7bff',smg:'#7dff9a',heavy:'#ff5d73'}
 const classInfo={
  gun:'A steady all-rounder and the cheapest to hire.',
- rifle:'Slow, powerful shots at long range.',
+ rifle:'Slow, powerful shots at long range. Often misses officers who get close.',
  smg:'Rapid fire for close firefights. Accuracy drops quickly at range.',
  heavy:'A slower automatic weapon with hard-hitting rounds for crowded lanes.'
 }
@@ -1250,8 +1291,42 @@ const facilities=[
  ['Trophy room','cup','Secure every bonus bag from a site to put its prize on display.',[]]
 ]
 const roomKeys=facilities.flatMap(f=>f[3].map(item=>item[0]))
+// Branch order determines prerequisites. Save only the highest tier bought per branch.
+const techCost=[400,850,1500]
+const equipmentTree={
+ defence:['Fortification','#ffbf69',[
+  ['Deadbolts',['door'],'Door barriers hold for 2 extra seconds, even with reinforced doors.'],
+  ['Deep treads',['mat'],'Slow mats last for 8 uses instead of 5.'],
+  ['Steel plates',['bar','fort'],'Crew cover rises by 10 percentage points behind either barricade, up to 90%.']
+ ]],
+ optics:['Surveillance','#76deff',[
+  ['Armoured casing',['cam'],'Cameras withstand 75 damage instead of 45.'],
+  ['Wide coverage',['sensor','light','mirror'],'Sensors, floodlights and mirrors reach 25% farther.'],
+  ['Control room',['monitor','powerbox'],'Monitors give cameras a 150° view. Generators reach 25% farther.']
+ ]],
+ supply:['Supplies','#74edbd',[
+  ['Extra pockets',['medkit','platekit'],'Use 4 health kits and 4 armour kits per job. Each kit still costs job cash.'],
+  ['Ammo crates',['ammo'],'Ammo stations boost 60 shots instead of 40.'],
+  ['Field surgery',['aid'],'Medical stations heal 7 times, every 2 seconds.']
+ ]],
+ disruption:['Disruption','#c1a3ff',[
+  ['Decoy armour',['dummy'],'Fake robbers take 105 damage instead of 60.'],
+  ['Dense smoke',['smoke'],'Smoke blocks sight for 9 seconds for both sides.'],
+  ['Long signal',['jam'],'Jammers run for 60 seconds instead of 45.']
+ ]]
+}
+const toolResearch={}
+for(const [branch,[,,nodes]] of Object.entries(equipmentTree)){
+ nodes.forEach(([title,tools,desc],i)=>{
+  for(const k of tools)toolResearch[k]={branch,rank:i+1,title,desc}
+ })
+}
+function readResearch(o){
+ return Object.fromEntries(Object.keys(equipmentTree).map(k=>[k,Number.isInteger(o?.[k])?Math.max(0,Math.min(techCost.length,o[k])):0]))
+}
 function readHome(o){
  const home=Object.fromEntries(roomKeys.map(k=>[k,o?.[k]===true]))
+ home.research=readResearch(o?.research)
  home.fit=['scope','mag'].includes(o?.fit)&&home[o.fit]?o.fit:''
  return home
 }
@@ -1304,6 +1379,12 @@ function hideoutPage(cards){
     if(fit)home.fit=key
     save();hub(6)
    }
+   controls.append(btn)
+  }
+  if(name==='Workshop'){
+   const btn=document.createElement('button')
+   btn.textContent='Equipment tech tree · '+researchProgress()
+   btn.onclick=()=>{showResearch=true;hub(4);window.scrollTo(0,0)}
    controls.append(btn)
   }
   if(!items.length){
@@ -1489,9 +1570,31 @@ const unlockCost=k=>placementCost(k)*4
 // Kits are used on someone straight away. Each player gets a few per job.
 const kits={medkit:{amount:50,what:'HP'},platekit:{amount:50,what:'armour'}},maxKits=3,packHeal=40
 let kitUses={},packs=[]
-const kitsLeft=(k,seat=seatOf())=>maxKits-(kitUses[seat+k]||0)
+// A host runs guest orders too. Stamp bonuses at placement so a disconnect cannot change the gear.
+function researched(k){
+ const info=toolResearch[k]
+ const home=acting?Object.values(acting.p.team)[0]?.home:profile.home
+ return !!info&&(home?.research?.[info.branch]||0)>=info.rank
+}
+const kitLimit=k=>maxKits+Number(researched(k))
+const extraCharge={dummy:45,mat:3,jam:15,ammo:20,aid:2}
+const gearCap=d=>equipment[d.k].cap+(d.upgraded?extraCharge[d.k]||0:0)
+const boostedRange={sensor:1.25,light:1.25,mirror:1.25,powerbox:1.25}
+const gearRange=d=>equipment[d.k].r*(d.upgraded?boostedRange[d.k]||1:1)
+const cameraMax=a=>camHealth+(a.upgraded?30:0)
+const doorDelay=()=>breachTime+(researched('door')?2:0)
+const upgradedHints={
+ medkit:'Heal 50 HP · 4 per job',platekit:'Add 50 armour · 4 per job',
+ cam:'75 HP · 90° view · 45s base battery',door:'8s base delay · Install between waves',
+ bar:'Up to 70% crew cover',fort:'Up to 90% crew cover',
+ sensor:'Motion alerts · +25% range',light:'Floodlight · +25% range',mirror:'60° view · +25% range',
+ powerbox:'Local power · +25% range',monitor:'150° camera view',mat:'−60% speed · 8 uses',
+ dummy:'Draws fire · 105 HP',smoke:'Blocks sight for both sides · 9s',jam:'Blocks marks · 60s',
+ ammo:'+25% fire rate · 60 shots',aid:'+20 HP every 2s · 7 uses'
+}
+const kitsLeft=(k,seat=seatOf())=>kitLimit(k)-(kitUses[seat+k]||0)
 const armorFull=a=>Math.max(a.armorTop||newArmor(),a.armor||0,50)
-const specialHint=k=>equipment[k]?.hint||{
+const specialHint=k=>researched(k)?upgradedHints[k]:equipment[k]?.hint||{
  medkit:'Give someone 50 HP at once, even mid-wave. Up to 3 per job.',
  platekit:'Give someone 50 armour at once, even mid-wave. Up to 3 per job.',
  bar:'Place and aim to give crew cover and slow the police.',
@@ -1633,13 +1736,46 @@ function drawFile(){
   :'<div class="who"><span>Hover or select a crew member to see their class.</span></div>'
  if(html!==fileShown){fileShown=html;$('#file').innerHTML=html}
 }
+// What a class does with its level, skills and attachment, standing still and firing at one officer in the open.
+const longShot=400
+function gunStats(m){
+ const a={k:m.k,who:m},hit=baseDamage(a)*fxMul(m,'dmg')
+ // The game checks triggers once per frame, so a shot waits for the next one.
+ const rate=1/(Math.ceil(baseDelay(a)*fxMul(m,'fire')*60-1e-6)/60)
+ const full=hit*(1+2*fxMax(m,'crit'))*(1+fxMax(m,'double'))*rate
+ return {hit,rate,full,at:d=>full*Math.min(1,hitChance(a,d))*(d>250?traitMul(m,'far'):1)}
+}
+const dpsHelp='Average damage per second to one officer in the open, with misses counted. Close is '+steps(closeShot)+' away, far is '+steps(farShot)+'.'
+function moreStats(m){
+ const g=gunStats(m),a={k:m.k,who:m},share=n=>Math.round(100*n)+'%',extra=[]
+ if(m.k==='shotgun')extra.push('Up to '+(2+fxSum(m,'pellets'))+' more officers at 75% damage')
+ if(fxMax(m,'storm'))extra.push('Up to 5 close officers at 60% damage')
+ else if(fxMax(m,'extra'))extra.push('1 more officer at 60% damage')
+ if(fxMax(m,'splash'))extra.push('Beside the target, '+share(fxMax(m,'splash'))+' damage')
+ const taken=traitMul(m,'hurt')*fxMul(m,'hurt'),dodge=traitMul(m,'dodge')*fxMul(m,'dodge')
+ return [['DPS if every shot hits',Math.round(g.full)],
+  ['DPS at long range · '+steps(longShot),Math.round(g.at(longShot))],
+  ['Half of shots hit at',steps(aimRange(a))],
+  ['Triple damage chance',fxMax(m,'crit')&&share(fxMax(m,'crit'))],
+  ['Free second shot chance',fxMax(m,'double')&&share(fxMax(m,'double'))],
+  ['Also hits',extra.join(', ')],
+  ['Damage to drones',traitMul(m,'drone')>1&&share(traitMul(m,'drone'))],
+  ['Walking speed',(94*skillSpeed(m)/15).toFixed(1)+' steps a second'],
+  ['Damage taken',taken<1&&share(taken)],
+  ['Police aim against them',dodge<1&&share(dodge)],
+  ['Healing',fxMax(m,'regen')&&fxMax(m,'regen')+' HP a second'],
+  ['Takedowns',m.takedowns],['Long-range takedowns',m.longshots],['Drones shot down',m.drones],
+  ['Jobs',m.jobs],['Arrests',m.arrests]].filter(([name,v])=>v!==''&&v!==false&&!(v===0&&/chance|Healing/.test(name)))
+}
 function classCards(cards){
  for(const k of classIds){
-  const m=profile.classes[k],mineNow=owns(k),card=document.createElement('article')
+  const m=profile.classes[k],mineNow=owns(k),card=document.createElement('article'),gun=gunStats(m)
   card.innerHTML='<div><div class="top"><canvas></canvas><div><small>'+(mineNow?'UNLOCKED':'LOCKED')+'</small><h3>'+classNames[k]+'</h3></div></div>'
    +'<div class="lvl"><b>Level '+m.level+'</b><span>'+(m.level>=maxLevel?'Max level':m.xp+' / '+xpFor(m.level)+' XP')+'</span></div>'+xpBar(m)
    +'<p>'+classInfo[k]+'</p><small>'+cashText(price[k])+' TO DEPLOY</small>'
-   +'<dl><dt title="'+hitHelp+'">Hit chance</dt><dd class="wide">'+hitText(m)+'</dd><dt>Health</dt><dd>'+healthOf(m)+'</dd><dt>Takedowns</dt><dd>'+m.takedowns+'</dd><dt>Cut each</dt><dd>'+cutText(m).replace(' cut','')+'</dd></dl>'
+   +'<div class="dps" title="'+dpsHelp+'"><b>DPS</b><span><strong>'+Math.round(gun.at(closeShot))+'</strong> close</span><span><strong>'+Math.round(gun.at(farShot))+'</strong> far</span></div>'
+   +'<dl><dt title="'+hitHelp+'">Hit chance</dt><dd class="wide">'+hitText(m)+'</dd><dt>Rate of fire</dt><dd class="wide">'+gun.rate.toFixed(1)+' shots a second</dd><dt>Damage</dt><dd>'+Math.round(gun.hit)+'</dd><dt>Health</dt><dd>'+healthOf(m)+'</dd><dt>Armour</dt><dd>'+skillArmor(m)+'</dd><dt>Cut each</dt><dd>'+cutText(m).replace(' cut','')+'</dd></dl>'
+   +'<details class="all"><summary>All stats</summary><dl>'+moreStats(m).map(([name,v])=>'<dt>'+name+'</dt><dd>'+v+'</dd>').join('')+'</dl></details>'
    +'<div class="act"><button class="treeBtn"></button><button></button></div>'
    +'<details><summary>Career effects</summary><ul>'+Object.entries(traits).map(([id,e])=>{
      const got=m.traits.includes(id)
@@ -1677,13 +1813,79 @@ function kitIcon(v,k){
  else unit({x:15,y:19,k,who:profile.classes[k]})
  c=ctx
 }
+let showResearch=false
+const researchProgress=()=>Object.values(profile.home.research).reduce((a,b)=>a+b,0)+' / '+(Object.keys(equipmentTree).length*techCost.length)
+function researchTabs(cards){
+ const row=document.createElement('div')
+ row.className='researchTabs'
+ for(const [i,text] of ['Equipment shop','Tech tree · '+researchProgress()].entries()){
+  const b=document.createElement('button')
+  b.textContent=text;b.setAttribute('aria-pressed',String(showResearch===!!i))
+  b.onclick=()=>{showResearch=!!i;hub(4)}
+  row.append(b)
+ }
+ cards.append(row)
+}
+function buyResearch(branch,i){
+ const level=profile.home.research,cost=techCost[i]
+ if(inJob||hubTab!==4||!showResearch||!Object.hasOwn(equipmentTree,branch)||level[branch]!==i||!cost||profile.cash<cost)return
+ profile.cash-=cost;level[branch]++;save()
+ hub(4,equipmentTree[branch][2][i][0]+' researched')
+ const button=$('#research-'+branch+'-'+i)
+ if(button){button.parentElement.tabIndex=-1;button.parentElement.focus({preventScroll:true})}
+}
+function researchPage(cards){
+ $('#heading').textContent='Equipment tech tree'
+ $('#intro').textContent='Buy permanent upgrades with stash cash. Start at the top of any branch. Research applies to gear you place. Unlock and equip the gear separately.'
+ const tree=document.createElement('section')
+ tree.className='techTree'
+ cards.append(tree)
+ for(const [id,[name,color,nodes]] of Object.entries(equipmentTree)){
+  const level=profile.home.research[id],lane=document.createElement('div')
+  lane.className='techLane';lane.style.setProperty('--tone',color)
+  lane.innerHTML='<header><strong>'+name+'</strong><span>'+level+' / '+nodes.length+'</span></header>'
+  nodes.forEach(([title,tools,desc],i)=>{
+   const cost=techCost[i],owned=i<level,ready=i===level
+   const el=document.createElement('div')
+   el.className='techNode '+(owned?'complete':ready?'ready':'locked')
+   el.innerHTML='<div class="techName"><canvas></canvas><div><small>TIER '+(i+1)+'</small><strong>'+title+'</strong></div></div><p>'+desc+'</p>'
+   kitIcon(el.querySelector('canvas'),tools[0])
+   const missing=tools.filter(k=>!profile.specials.includes(k))
+   if(missing.length){
+    const link=document.createElement('button')
+    link.className='needTool';link.textContent='Shop · '+missing.map(k=>specialNames[k]).join(' / ')
+    link.onclick=()=>{showResearch=false;hub(4);$('#shop-'+missing[0]).scrollIntoView({block:'center'});$('#shop-'+missing[0]+' button').focus({preventScroll:true})}
+    el.append(link)
+   }
+   const b=document.createElement('button')
+   b.id='research-'+id+'-'+i;b.className='techBuy'
+   b.textContent=owned?'✓ Researched':!ready?'Requires tier '+i+' · '+cashText(cost):profile.cash<cost?'Need '+cashText(cost-profile.cash)+' more · '+cashText(cost):'Research · '+cashText(cost)
+   b.disabled=!ready||profile.cash<cost
+   b.onclick=()=>buyResearch(id,i)
+   el.append(b);lane.append(el)
+  })
+  tree.append(lane)
+ }
+}
 function specialsShop(cards){
+ researchTabs(cards)
+ if(showResearch)return researchPage(cards)
  for(const k of specialIds){
   const owned=profile.specials.includes(k),cost=unlockCost(k),card=document.createElement('article')
+  card.id='shop-'+k
   card.classList.toggle('owned',owned)
   card.innerHTML='<div><div class="top"><canvas></canvas><div><small>'+cashText(placementCost(k))+' TO PLACE</small><h3>'+specialNames[k]+'</h3></div></div><p>'+specialHint(k)+'</p><button></button></div>'
+  const info=toolResearch[k],jump=document.createElement('button')
+  jump.className='viewResearch'
+  jump.textContent=(researched(k)?'✓ ':'')+info.title+' · Tier '+info.rank+' ↗'
+  jump.onclick=()=>{
+   showResearch=true;hub(4)
+   const node=$('#research-'+info.branch+'-'+(info.rank-1)).parentElement
+   node.scrollIntoView({block:'center'});node.tabIndex=-1;node.focus({preventScroll:true})
+  }
+  card.querySelector('p').after(jump)
   kitIcon(card.querySelector('canvas'),k)
-  const b=card.querySelector('button')
+  const b=card.querySelector('button:last-child')
   b.textContent=owned?(packedTools().includes(k)?'✓ Equipped':'✓ Unlocked'):'Unlock '+cashText(cost)
   b.disabled=owned||profile.cash<cost
   b.onclick=()=>{
@@ -2499,6 +2701,7 @@ function coordinatedAdvance(a,b,mark,dt){
 }
 
 // Random events. Each fires at most once per job, and only when it can matter.
+const lightSize=62
 let jammed=0,cache=null,chopper=null,schedule=[],seen=new Set(),banner=null
 const announce=(title,text,good)=>{banner={title,text,good,until:t+3.2}}
 const eventList={
@@ -2568,11 +2771,12 @@ function updateEvents(dt){
   }else if((cache.left-=dt)<=0)cache=null
  }
  if(chopper){
-  chopper.left-=dt;chopper.phase+=dt
+  // The light moves slowly enough for the 1.5 second countdown to matter.
+  chopper.left-=dt;chopper.phase+=dt/1.5
   chopper.x=area.m+(area.m-130)*Math.sin(chopper.phase*.55);chopper.y=area.h/2+25+(area.h/2-115)*Math.sin(chopper.phase*.83)
   for(const p of crew){
-   p.exposure=dist(p,chopper)<62&&!protectedByJammer(p)?Math.min(1,(p.exposure||0)+dt/1.5):0
-   if(p.exposure>=1-1e-8)p.markUntil=Math.max(p.markUntil||0,t+.8*fxMul(p.who,'mark'))
+   p.exposure=dist(p,chopper)<lightSize&&!protectedByJammer(p)?Math.min(1,(p.exposure||0)+dt/1.5):0
+   if(p.exposure>=1-1e-8)p.markUntil=Math.max(p.markUntil||0,t+.2*fxMul(p.who,'mark'))
   }
   if(chopper.left<=0){chopper=null;for(const p of crew||[])p.exposure=0}
  }
@@ -2592,7 +2796,7 @@ function heal(a,amount){
 }
 function useKit(p){
  const k=mode,a=(acting&&crew.find(a=>a.id===acting.hit))||crew.find(a=>dist(a,p)<18)||(dist(base,p)<22?base:null)
- if(kitsLeft(k)<1)return note('You have used all '+maxKits+' of these on this job')
+ if(kitsLeft(k)<1)return note('You have used all '+kitLimit(k)+' of these on this job')
  if(money<price[k])return note('Need '+cashText(price[k])+' in job cash')
  if(!a)return note('Click a crew member or the safecracker')
  if(k==='medkit'){
@@ -2637,7 +2841,15 @@ function drawEvents(){
  }
  if(chopper){
   const {x,y}=chopper
-  disk(x,y,62,'#fff7c938');disk(x,y,44,'#fff7c92c');ring(x,y,62,'#fff3b0')
+  disk(x,y,lightSize,'#fff7c938');disk(x,y,44,'#fff7c92c');ring(x,y,lightSize,'#fff3b0')
+  // The edge fills while someone stays inside, then turns red.
+  const seenFor=Math.max(0,...crew.filter(p=>dist(p,chopper)<lightSize).map(p=>p.exposure||0))
+  if(seenFor>0){
+   const caught=seenFor>=1-1e-8,color=caught?'#ff5c5c':'#ffb02e',words=caught?'SPOTTED':((1-seenFor)*1.5).toFixed(1)+'s'
+   c.save();c.lineWidth=6;c.strokeStyle=color;c.beginPath();c.arc(x,y,lightSize,-Math.PI/2,-Math.PI/2+Math.PI*2*seenFor);c.stroke();c.restore()
+   const top=y+lightSize+18>area.h?y-lightSize-20:y+lightSize+5,wide=words.length*9+12
+   rect(x-wide/2,top,wide,17,ink);label(words,x,top+13,color,14)
+  }
   // Rotor shadow passing over the skylights.
   c.save();c.translate(x-46,y-74);rect(-6,-14,12,28,'#04081488');rect(-2,14,4,20,'#04081488')
   c.rotate(t*19);rect(-30,-2,60,4,'#04081477');rect(-2,-30,4,60,'#04081477');c.restore()
@@ -3097,6 +3309,7 @@ function rangesOf(a){
  if(a===base)return [[125,'FIRES BACK',mint]]
  const add=(r,text,shade=color)=>list.push([r,text,shade])
  if(a.k==='assassin')add(spotRange(a),'SPOTTED WITHIN','#ff5c7a')
+ if(a.k==='rifle')add(sniperClose,'WEAK INSIDE','#ff5c7a')
  if(a.k==='shotgun')add(165+fxSum(m,'reach'),'SPREAD')
  if(a.k==='medic')add(125,'HEALS')
  if(a.k==='engineer')add(125,'REPAIRS')
@@ -3169,10 +3382,10 @@ function repairGear(a){
  for(const d of [...cameras,...devices]){
   if(!inReach(a,d,125))continue
   if(d.k==='cam'){
-   if(d.life>=camHealth&&d.power>=batteryLife&&!d.glitch)continue
-   d.life=Math.min(camHealth,d.life+15*amount);d.power=Math.min(batteryLife,d.power+8*amount);d.glitch=0
+   if(d.life>=cameraMax(d)&&d.power>=batteryLife&&!d.glitch)continue
+   d.life=Math.min(cameraMax(d),d.life+15*amount);d.power=Math.min(batteryLife,d.power+8*amount);d.glitch=0
   }else{
-   const cap=equipment[d.k].cap
+   const cap=gearCap(d)
    if(!Number.isFinite(cap)||d.charge>=cap||d.charge<=0)continue
    d.charge=Math.min(cap,d.charge+Math.ceil(cap*.2)*amount)
   }
@@ -3255,6 +3468,7 @@ function spotBonus(a,p){
  if(!p.max||a.max)return 1
  return p.spotUntil>t||crew.some(s=>fxMax(s.who,'command')&&!incapacitated(s)&&visible(s,p))?1.25:1
 }
+const baseDelay=a=>(specialists[a.k]?.delay??({gun:.53,smg:.16,heavy:.42,rifle:1.2})[a.k])/(homeOf(a.who)?.fit==="mag"?1.08:1)
 const baseDamage=a=>(specialists[a.k]?.damage??({gun:21,smg:11,heavy:38,rifle:68})[a.k])*(a.lv?1.65:1)
 function strike(a,o,amount,bypass=false){
  if(o.life<=0)return
@@ -3564,7 +3778,7 @@ function placeBarrier(p){
  }
  cops.forEach((a,i)=>{a.path=policePaths[i];a.reserve=a.resume=null})
  movers.forEach((a,i)=>a.path=crewPaths[i])
- money-=box.reinforced?equipment.fort.cost:price.bar;aim=mode=null;note(box.reinforced?'Reinforced · Up to 80% cover':'Barricade placed · Closer gives more cover, up to 60%')
+ money-=box.reinforced?equipment.fort.cost:price.bar;aim=mode=null;note(box.upgraded?upgradedHints[box.reinforced?'fort':'bar']:box.reinforced?'Reinforced · Up to 80% cover':'Barricade placed · Closer gives more cover, up to 60%')
  sightVersion++
 }
 $('#bar').onclick=()=>{aim=sel=null;until=0;mode=mode==='bar'?null:'bar'}
@@ -3645,11 +3859,12 @@ function placeDevice(p){
  }
  if(!deviceSpace(p))return note('Choose open floor away from crew and other equipment')
  if(mode==='mirror'&&!aim){aim={...p,k:mode,heading:0};return}
- devices.push({...p,k:mode,charge:spec.cap,ready:0})
+ const device={...p,k:mode,upgraded:researched(mode),ready:0}
+ device.charge=gearCap(device);devices.push(device)
  money-=spec.cost;mode=aim=null
 }
 function reaches(d,p){
- return dist(d,p)<=equipment[d.k].r&&lineClear(d,p)
+ return dist(d,p)<=gearRange(d)&&lineClear(d,p)
 }
 function station(k,p){return onlineGear(k)&&devices.find(d=>d.k===k&&d.charge>0&&reaches(d,p))}
 function protectedByJammer(p){return !!station('jam',p)}
@@ -3669,14 +3884,14 @@ function updateDevices(dt){
  if(clouds.length)updateClouds(dt)
  for(const d of devices){
   if(d.charge<=0||!onlineGear(d.k))continue
-  if(d.k==='sensor'&&cops.some(a=>a.moving&&dist(d,a)<=equipment.sensor.r)){
+  if(d.k==='sensor'&&cops.some(a=>a.moving&&dist(d,a)<=gearRange(d))){
    if(!(d.alert>t))note('Motion detected · Check the pulsing sensor')
    d.alert=t+1.4
   }
   if(d.k==='smoke'&&cops.some(a=>reaches(d,a))){
    d.charge=0
-   clouds.push({x:d.x,y:d.y,l:d.x-75,r:d.x+75,u:d.y-75,d:d.y+75,life:6})
-   sightVersion++;note('Smoke active · Both sides lose sight for 6 seconds')
+   clouds.push({x:d.x,y:d.y,l:d.x-75,r:d.x+75,u:d.y-75,d:d.y+75,life:d.upgraded?9:6})
+   sightVersion++;note('Smoke active · Both sides lose sight for '+(d.upgraded?9:6)+' seconds')
   }
   if(d.k==='jam'){
    for(const p of [base,...crew])if(reaches(d,p))p.markUntil=0
@@ -3692,7 +3907,7 @@ function updateDevices(dt){
    const p=[base,...crew].filter(p=>health(p)<=(p===base?100:p.top)-20&&reaches(d,p)).sort((a,b)=>health(a)-health(b))[0]
    if(p){
     if(p===base)hp+=20;else p.life+=20
-    d.ready=t+3;d.charge--
+    d.ready=t+(d.upgraded?2:3);d.charge--
     effects.push({x:p.x,y:p.y,s:'+20 HP',time:.85})
    }
   }
@@ -3703,18 +3918,18 @@ function drawDevices(){
  if(mode==='mirror'&&aim&&mouse)pointPlacement(mouse)
  const preview=equipment[mode]&&mode!=='fort'&&mouse?(aim||{...mouse,k:mode,heading:0}):null
  const hover=!mode&&(!sel||shiftHeld)&&mouse&&devices.find(d=>dist(d,mouse)<16)
- const p=preview||hover
+ const p=preview?{...preview,upgraded:researched(mode)}:hover
  if(p){
   const spec=equipment[p.k],color=preview&&!deviceSpace(p)?'#ff5362':spec.color
-  c.save();if(p.k!=='sensor')c.clip(sightPath(p));disk(p.x,p.y,spec.r,color+'22')
-  c.setLineDash([5,4]);ring(p.x,p.y,spec.r,color);c.restore()
+  c.save();if(p.k!=='sensor')c.clip(sightPath(p));disk(p.x,p.y,gearRange(p),color+'22')
+  c.setLineDash([5,4]);ring(p.x,p.y,gearRange(p),color);c.restore()
   if(hover){
-   const text=p.k==='jam'?Math.ceil(p.charge)+'s':p.k==='mirror'?(watching(p)?'LIVE':'IDLE'):Number.isFinite(p.charge)?p.charge+' / '+spec.cap:'READY'
+   const text=p.k==='jam'?Math.ceil(p.charge)+'s':p.k==='mirror'?(watching(p)?'LIVE':'IDLE'):Number.isFinite(p.charge)?p.charge+' / '+gearCap(p):'READY'
    rect(p.x-21,p.y-32,42,14,ink);label(text,p.x,p.y-22,color,10)
   }
  }
  for(const d of devices){
-  if(d.k==='light'&&onlineGear(d.k)){c.save();c.clip(sightPath(d));disk(d.x,d.y,equipment.light.r,'#ffe16a25');c.restore()}
+  if(d.k==='light'&&onlineGear(d.k)){c.save();c.clip(sightPath(d));disk(d.x,d.y,gearRange(d),'#ffe16a25');c.restore()}
   if(d.alert>t&&running){ring(d.x,d.y,18+(t*40)%18,'#ff8966');label('MOTION',d.x,d.y-26,'#ffac76',10)}
   deviceIcon(d)
  }
@@ -3777,8 +3992,8 @@ function installDoor(p){
  if(!d)return note('Click a highlighted entrance · Right-click cancels')
  if(d.remaining)return note('That door is already secured')
  if(money<price.door)return note('Need '+cashText(price.door)+' in job cash')
- d.remaining=breachTime;money-=price.door;mode=null
- note(d.name+' door secured · '+breachTime+' seconds from first contact')
+ d.remaining=d.full=doorDelay();money-=price.door;mode=null
+ note(d.name+' door secured · '+d.full+' seconds from first contact')
 }
 function drawDoors(){
  for(const d of doors){
@@ -3803,7 +4018,7 @@ function drawDoors(){
    const y=front?d.y-23:d.y-40
    rect(d.x-23,y-9,46,17,ink);label((d.remaining/breachRate(d)).toFixed(1)+'s',d.x,y+1,'#ffbc74',9)
    if(breachRate(d)>1){rect(d.x-26,y-24,52,14,ink);label('BREACH ×2',d.x,y-14,'#ffab61',9)}
-   rect(d.x-21,y+3,Math.ceil(42*d.remaining/breachTime),3,'#ff775f')
+   rect(d.x-21,y+3,Math.ceil(42*d.remaining/(d.full||breachTime)),3,'#ff775f')
   }
  }
 }
@@ -3833,7 +4048,7 @@ function reset(){
  spares=loadout.has('spares')?3:0
  pings=[];backupTime=overtime=0;forecast=previewWave(1);base.armor=newArmor()
  breachTime=loadout.has('doors')?12:6
- $('#door small').textContent=breachTime+'s delay'
+ $('#door small').textContent=doorDelay()+'s delay'
  doors.forEach(clearDoor);base.defending=false;base.cd=0;barriers.length=positions.length=0;solids.length=fixedCount;buildGraph();aim=null;cameras=[];crew=[];jobLog=new Map();cops=[];effects=[];money=stake;hp=100;w=t=until=jailed=work=bonusLoot=0;running=done=false;sel=mode=null;if(isGuest())return;
  // Each player's free starter.
  const offset=mission===0?22:98,y=mission===0?155:112,own=nextUp(starterClass())
@@ -3980,6 +4195,7 @@ if(aim){
  pointPlacement(p)
  if(!cameraSpace(aim))return note('Spot occupied · Right-click to cancel')
  if(money<price.cam)return note('Need more job cash')
+ aim.upgraded=researched('cam');aim.life=cameraMax(aim)
  sel=aim;cameras.push(sel);money-=price.cam;aim=mode=null;return
 }
 if(escape){
@@ -4328,7 +4544,7 @@ for(let a of crew){
 a.cd-=dt;if(incapacitated(a)||a===countSafe.busy)continue;const focus=a.k==='shotgun'?a:base
 const b=cops.filter(b=>b.life>0&&visible(a,b)).sort((u,v)=>dist(u,focus)-dist(v,focus))[0]
 if(b&&a.cd<=0){
- a.cd=firingDelay(a,(specialists[a.k]?.delay??({gun:.53,smg:.16,heavy:.42,rifle:1.2})[a.k])*skillPace(a)/(homeOf(a.who)?.fit==="mag"?1.08:1))
+ a.cd=firingDelay(a,baseDelay(a)*skillPace(a))
  fireAt(a,b)
  if(Math.random()<fxMax(a.who,'double'))fireAt(a,b)
  extraFire(a,b)
@@ -4452,7 +4668,7 @@ for(const cam of cameras){
  cameraIcon(cam)
  rect(cam.x-11,cam.y+10,22,6,ink);rect(cam.x+11,cam.y+12,2,2,ink)
  rect(cam.x-10,cam.y+11,Math.ceil(20*cam.power/batteryLife),4,cam.power>10?mint:'#ffae46')
- if(cam.life<camHealth){rect(cam.x-10,cam.y+17,20,3,ink);rect(cam.x-10,cam.y+17,20*cam.life/camHealth,3,'#ff7474')}
+ if(cam.life<cameraMax(cam)){rect(cam.x-10,cam.y+17,20,3,ink);rect(cam.x-10,cam.y+17,20*cam.life/cameraMax(cam),3,'#ff7474')}
  if(!cameraOn(cam)){rect(cam.x-11,cam.y-10,22,15,ink);label('OFF',cam.x,cam.y+1,'#ff906a',10)}
  if(station('powerbox',cam))label('PWR',cam.x,cam.y-15,mint,9)
  if(station('monitor',cam))label('120°',cam.x,cam.y+26,'#91ddff',9)
@@ -4501,7 +4717,7 @@ for(let [id,v] of Object.entries({
  cashTitle:escape?'SECURED':'YOUR CASH',cash:escape?cashText(bagCash()):cashText(money),
  hp:escape?escape.loaded+' / '+escape.count+' loaded':packedBags()+' / '+bagCount+(countSafe.bags?' + '+countSafe.bags:'')+' · '+cashText(netLoot())+' net',
  status:hp+' HP'+(base.armor?' +'+base.armor:'')+' · '+(base.aboard?'Aboard':incapacitated(base)?'Stunned':escape?(base.bags?'Carrying '+base.bags:'Running'):jammed?'Drill jammed':base.defending?'Defending':overtime?'Overtime':cooling()?'Cooling':!running?'Ready':packedBags()===bagCount?'Guarding':work>=24?'Packing':'Drilling'),wave:String(w),cut:cut()+'%',vaultPay:escape?'LOOT '+cashText(escape.total):'VAULT '+cashText(vaultLimit)+(vaultBoost?' (+15%)':''),
- go:escape?(!base.aboard?escape.waiting?'Haul bags':escape.count?'Loading van':'To the van':actionLabel('drive',crew.length?'Drive off · Leave '+crew.length:'Drive off ▶')):running?'In combat':!w?coop()&&!allFunded?'Waiting for cash':actionLabel('start','Wave 1 · '+cashText(totalCost())+' ▶'):actionLabel('go',(coop()?'Ready for wave ':'Start wave ')+(w+1)+' ▶'),cost:cameraSelected?(sel.lv?'High mount':cashText(raiseCost)+' · Raise'):sel?sel.lv?'Max level':'$200 · +65% DMG':'Select unit',hint:t<until?tip:escape?(sel&&sel.k!=='cam'?'Click the vault'+(escape.safeLeft?' or bonus':'')+' to haul bags, the van to board, or the floor to hold':riders().length&&bagsOutside()?'Click someone above the van to send them back for bags':escape.waiting?'Haul bags sends your crew · Or select one and click the vault · Two bags each':'Send your crew to the van · Only loaded bags pay'):equipment[mode]?(aim?'Aim · Click to place':equipment[mode].hint)+' · Right-click cancels':mode==='door'?'Click a highlighted entrance · '+cashText(price.door)+' per door · Hold Shift to secure several · Right-click cancels':mode==='bar'?(aim?'Move to rotate · Click to build for $75 · Right-click cancels':'Click the center, then aim · Right-click cancels'):aim?'Aim the blue cone · Click to install · Right-click cancels':mode==='cam'?'Click a camera position, then aim · Right-click cancels':cameraSelected?sel.life+' HP · '+(station('powerbox',sel)?'Local power · R rotates':sel.power?Math.ceil(sel.power)+'s · R rotates · '+(sel.lv?'Sees over barricades':'Raise to see over barricades'):'Offline · Battery empty'):mode?'Click the floor to place · Hold Shift for ranges · Right-click to stop':sel?(mouse&&floor(mouse)?visible(sel,mouse)?Math.round(accuracy(sel,mouse)*100)+'% hit chance'+(covered(sel,mouse)?' · Cover −'+Math.round(100*covered(sel,mouse))+'%':''):!inLight(sel,mouse)?'Too dark to see':'Blocked by cover':'Green shows line of sight')+' · Click floor to move · Hold Shift for ranges':!running&&work>=24?(packedBags()===bagCount?'Vault empty · Escape or keep playing':(packedBags()?'Escape now or start':'Start')+' the next wave to pack more bags'):cooling()?'Drill cooling · Start the next wave to resume cracking the vault':'Guard the safecracker · Point at crew and hold Shift for ranges'})){let el=$('#'+id);if(el.textContent!==v)el.textContent=v}
+ go:escape?(!base.aboard?escape.waiting?'Haul bags':escape.count?'Loading van':'To the van':actionLabel('drive',crew.length?'Drive off · Leave '+crew.length:'Drive off ▶')):running?'In combat':!w?coop()&&!allFunded?'Waiting for cash':actionLabel('start','Wave 1 · '+cashText(totalCost())+' ▶'):actionLabel('go',(coop()?'Ready for wave ':'Start wave ')+(w+1)+' ▶'),cost:cameraSelected?(sel.lv?'High mount':cashText(raiseCost)+' · Raise'):sel?sel.lv?'Max level':'$200 · +65% DMG':'Select unit',hint:t<until?tip:escape?(sel&&sel.k!=='cam'?'Click the vault'+(escape.safeLeft?' or bonus':'')+' to haul bags, the van to board, or the floor to hold':riders().length&&bagsOutside()?'Click someone above the van to send them back for bags':escape.waiting?'Haul bags sends your crew · Or select one and click the vault · Two bags each':'Send your crew to the van · Only loaded bags pay'):equipment[mode]?(aim?'Aim · Click to place':specialHint(mode))+' · Right-click cancels':mode==='door'?'Click a highlighted entrance · '+cashText(price.door)+' per door · Hold Shift to secure several · Right-click cancels':mode==='bar'?(aim?'Move to rotate · Click to build for $75 · Right-click cancels':'Click the center, then aim · Right-click cancels'):aim?'Aim the blue cone · Click to install · Right-click cancels':mode==='cam'?'Click a camera position, then aim · Right-click cancels':cameraSelected?sel.life+' HP · '+(station('powerbox',sel)?'Local power · R rotates':sel.power?Math.ceil(sel.power)+'s · R rotates · '+(sel.lv?'Sees over barricades':'Raise to see over barricades'):'Offline · Battery empty'):mode?'Click the floor to place · Hold Shift for ranges · Right-click to stop':sel?(mouse&&floor(mouse)?visible(sel,mouse)?Math.round(accuracy(sel,mouse)*100)+'% hit chance'+(covered(sel,mouse)?' · Cover −'+Math.round(100*covered(sel,mouse))+'%':''):!inLight(sel,mouse)?'Too dark to see':'Blocked by cover':'Green shows line of sight')+' · Click floor to move · Hold Shift for ranges':!running&&work>=24?(packedBags()===bagCount?'Vault empty · Escape or keep playing':(packedBags()?'Escape now or start':'Start')+' the next wave to pack more bags'):cooling()?'Drill cooling · Start the next wave to resume cracking the vault':'Guard the safecracker · Point at crew and hold Shift for ranges'})){let el=$('#'+id);if(el.textContent!==v)el.textContent=v}
 for(const k in {...price,...equipment}){
  const el=$('#'+k)
  el.classList.toggle('active',k===mode)
@@ -4749,6 +4965,7 @@ function updateList(cards){
  }))
 }
 function hub(tab=0,msg='',editing=false){
+ if(tab!==4)showResearch=false
  if(tab===0&&seesPlan())tab=1
  else if(tab===1&&room?.ready&&!room.host&&!room.plan)tab=0
  hubTab=tab
@@ -4865,6 +5082,12 @@ for(const k of specialIds){
  button.title=specialHint(k)
 }
 function setupKit(){
+ for(const k of specialIds){
+  const b=$('#'+k),small=b.querySelector('small')
+  small.dataset.base??=small.textContent
+  small.textContent=researched(k)?upgradedHints[k]:small.dataset.base
+  b.title=specialHint(k)
+ }
  const tools=jobTools()
  $('#gear').disabled=!tools.length
  $('#gear').title=tools.length?'Your equipped specials':'Equip specials in Crew before the job'
@@ -4930,7 +5153,7 @@ function startMission(i,boost=teamLoot(),party=partySize()){
  mission=i;setArea(...mapSize(i));solids.length=0;c=bg.getContext('2d');bankFloor();planTacticalEntry();if(loadout.has('decoy'))block(decoy.x-17,decoy.y-18,34,35,true);c=ctx;fixedCount=solids.length
  techObstacles.splice(0,techObstacles.length-2,...solids);delete base.view
  batteryLife=(loadout.has('cells')?75:45)+(partyHas('workshop')?15:0)
- $('#cam small').textContent='90° · '+batteryLife+'s'
+ $('#cam small').textContent='90° · '+batteryLife+'s'+(researched('cam')?' · 75 HP':'')
  siteTitle()
  reset();tip=side().task+' · Select crew and click the gold marker during a wave';until=9;if(i===3){tip='Select a crew member, then click the count room safe to crack it';until=9}if(i===4){tip='Bigger map · Some police come through the rooms instead of the main route';until=9}if(i===6){tip='Hold the gaps between carriages · Some police walk round the trains';until=9}if(i===5){tip='Biggest map · Three police routes from every door';until=9}inJob=true;$('#hub').hidden=true;$('#play').hidden=false;smoothMap();draw(0);startStream()
 }
@@ -5842,7 +6065,7 @@ updateBar.lastElementChild.onclick=()=>location.replace(location.pathname+'?buil
 checkUpdate();setInterval(checkUpdate,120000)
 addEventListener('focus',checkUpdate)
 // Raise this when old and new builds cannot play together. Rooms compare it before anything else.
-const netVersion=33
+const netVersion=34
 // The room code is a short alias for the normalized name. Neither is a password.
 const roomBytes=s=>new TextEncoder().encode(s)
 async function roomAlias(name){
@@ -6123,8 +6346,8 @@ const points=path=>path?.map(p=>({x:near(p.x),y:near(p.y)}))||[]
 const some=(a,keys)=>Object.fromEntries(keys.map(k=>[k,a[k]]))
 const crewKeys=['exposure','num','bomb','facing','id','k','lv','life','top','armor','armorTop','dir','blind','gassed','markUntil','bags','toVan','helping','toSafe','cargo']
 const copKeys=['laser','rally','jammedUntil','id','k','role','shield','facing','kits','life','max','dir','slowUntil','frozenUntil','spotUntil','scanTime']
-const camKeys=['id','k','lv','heading','life','power','glitch','x','y']
-const gearKeys=['id','k','heading','charge','ready','alert','x','y']
+const camKeys=['upgraded','id','k','lv','heading','life','power','glitch','x','y']
+const gearKeys=['upgraded','id','k','heading','charge','ready','alert','x','y']
 const baseKeys=['cargo','dir','blind','gassed','armor','markUntil','defending','bags','aboard','toVan','helping']
 const whoKey=m=>(m.seat||1)+m.k
 // What only this guest needs. Crew files go out only when something in them changes.
@@ -6158,8 +6381,8 @@ function packState(){
   banner,cache,hazards:hazards.map(h=>some(h,['x','y','kind','radius','delay','life'])),clouds,downed:downed.map(at),
   chopper:chopper&&{...at(chopper),left:chopper.left},
   walls:weakWalls.map(p=>p.open),breach:weakWalls.indexOf(breach),
-  bars:barriers.map(o=>({id:o.id,x:o.x,y:o.y,heading:o.angle,reinforced:o.reinforced})),
-  doors:doors.map(d=>[d.remaining,d.waiting.length,breachRate(d)>1]),
+  bars:barriers.map(o=>({id:o.id,x:o.x,y:o.y,heading:o.angle,reinforced:o.reinforced,upgraded:o.upgraded})),
+  doors:doors.map(d=>[d.remaining,d.waiting.length,breachRate(d)>1,d.full]),
   safe:{work:countSafe.work,open:countSafe.open,threat:countSafe.threat,bags:countSafe.bags,busy:idOf(countSafe.busy)},
   base:{...at(base),...some(base,baseKeys),path:points(base.path)},
   crew:crew.map(a=>({...at(a),...some(a,crewKeys),who:whoKey(a.who),path:points(a.path)})),
@@ -6257,7 +6480,7 @@ function applyState(r,d){
  const drift=d.t-t
  if(Math.abs(drift)>.3){t=d.t;until+=drift}else t+=drift*.15
  if(d.escape&&!escape||d.running&&(mode==='door'||classIds.includes(mode)))dropTool()
- if(batteryLife!==d.batteryLife)$('#cam small').textContent='90° · '+d.batteryLife+'s'
+ if(batteryLife!==d.batteryLife)$('#cam small').textContent='90° · '+d.batteryLife+'s'+(researched('cam')?' · 75 HP':'')
  ;({batteryLife,empUntil,allFunded,votes,earned,hp,w,running,left,work,bonusLoot,jailed,backupTime,overtime,forecast,waveTime,jammed,banner,cache,hazards,downed}=d)
  packs=d.packs
  if(!held){kitUses=d.kitUses;money=d.money;spares=d.spares;committedCut=d.committedCut}
@@ -6269,10 +6492,10 @@ function applyState(r,d){
  const bars=held?d.bars.concat(barriers.filter(o=>!d.bars.some(b=>b.id===o.id)&&unanswered(o.id,d.did)).map(o=>({...o,heading:o.angle}))):d.bars
  if(bars.map(o=>o.id).join()!==barriers.map(o=>o.id).join()){
   solids.length=fixedCount;barriers.length=positions.length=0
-  for(const {id,x,y,heading,reinforced} of bars)barricade({...footprint({x,y,heading}),reinforced,id})
+  for(const {id,x,y,heading,reinforced,upgraded} of bars)barricade({...footprint({x,y,heading}),reinforced,upgraded,id})
   buildGraph();sightVersion++
  }
- d.doors.forEach(([remaining,n,fast],i)=>{doors[i].remaining=held&&doors[i].remaining>remaining?doors[i].remaining:remaining;doors[i].waiting=Array.from({length:n},()=>({role:fast?'breacher':''}))})
+ d.doors.forEach(([remaining,n,fast,full],i)=>{doors[i].full=full;doors[i].remaining=held&&doors[i].remaining>remaining?doors[i].remaining:remaining;doors[i].waiting=Array.from({length:n},()=>({role:fast?'breacher':''}))})
  // Own crew walk ahead of the host's news, so keep a route that already ends in the same place.
  const sameEnd=(a,d)=>a.path&&leads(a)&&d.path.length&&dist(d.path.at(-1),a.path.at(-1)||a)<2
  const orders=(a,d)=>{if(!held||!a.path){if(!sameEnd(a,d))a.path=d.path;a.toVan=d.toVan;a.helping=d.helping;a.toSafe=d.toSafe}}
