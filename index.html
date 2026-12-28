@@ -265,6 +265,18 @@ body:has(#hub:not([hidden])){background:radial-gradient(ellipse at 52% 28%,#2031
 }
 @media(max-width:900px){.slotRow{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:540px){#cards .slotRow button{padding:8px;gap:6px;flex-direction:column;text-align:center;font-size:14px}#hub nav{gap:10px}#hub nav button{font-size:12px}}
+#hub nav{flex-wrap:wrap;row-gap:0}
+#cards .hq canvas{width:100%;height:88px;object-fit:contain;background:#0c1626;image-rendering:pixelated}
+#cards .hq small,.ledger small{color:#75e4d0;font:bold 12px monospace;letter-spacing:1px}
+#cards .hq button{width:100%;margin-top:6px}
+#cards .hq button:disabled{color:#acc5da}
+.ledger{grid-column:1/-1;background:#111d2d;border:1px solid #34455c;border-radius:12px;padding:18px}
+.ledger .line{display:flex;align-items:center;justify-content:space-between;gap:10px;border-top:1px solid #2d4054;padding:10px 0;color:#b6cde2}
+.ledger strong{font:bold 18px monospace;color:#ffce63}
+.ledger .metrics{display:grid;grid-template-columns:repeat(auto-fit,minmax(165px,1fr));gap:10px}
+.ledger .metrics div{background:#1b2a40;padding:14px;border-radius:8px}
+.ledger .metrics strong{display:block;margin-top:8px;font-size:21px}
+#cards .ledger h3{margin-bottom:14px}
 </style>
 <dialog id="picker" aria-labelledby="pickTitle">
 <header><h2 id="pickTitle"></h2><button id="cancelSlot">Close</button></header>
@@ -275,7 +287,7 @@ body:has(#hub:not([hidden])){background:radial-gradient(ellipse at 52% 28%,#2031
 <header><h1>HEIST <em>HAVOC</em></h1><input class="myName" aria-label="Your name" title="Your name in co-op" maxlength="12" placeholder="Your name" autocomplete="off" spellcheck="false"><button id="account" hidden>Log in</button><button id="friendsBtn" hidden>Friends</button><button id="online">Online co-op</button><button id="openSaves" title="Move your progress to another browser">Move save</button><button class="soundToggle">♫ Sound</button><div><small>STASH</small><b id="stash"></b></div></header>
 <div id="alerts" role="status"></div>
 <div id="update" role="status" hidden><span></span><button>Refresh</button></div>
-<nav><button>Missions</button><button>Classes</button><button>Specials</button><button>Crew</button><button>Updates</button></nav>
+<nav><button>Missions</button><button>Classes</button><button>Specials</button><button>Crew</button><button>Party</button><button>Hideout</button><button>Career</button><button>Updates</button></nav>
 <h2 id="heading"></h2><p id="intro"></p><section id="budget" hidden>
  <div><label for="stake">BRING FROM STASH</label><div class="cashField">$<input type="number" min="0" step="1" id="stake" value="0"></div></div>
  <div class="presets"><button data-funds="0">Clear</button><button data-funds="250">+$250</button><button data-funds="500">+$500</button><button data-funds="all">All</button></div>
@@ -391,6 +403,38 @@ body{margin:0;align-items:safe center;overflow-x:hidden}
 #file .who b{display:block;font-size:14px!important;white-space:normal!important}
 #file .who span,#file .stats{font:500 11.5px/1.35 system-ui;color:#b1c5dd}
 
+#cards.party{display:block;margin-top:14px}
+.pals{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px;align-items:start}
+@media(max-width:1000px){.pals{grid-template-columns:repeat(2,minmax(0,1fr))}}@media(max-width:540px){.pals{grid-template-columns:minmax(0,1fr)}#cards .pal.open{min-height:110px}#cards .pal.open:not(:has(button)){display:none}}
+#cards .pal{display:block;border-radius:13px;overflow:hidden;border:2px solid var(--seat,#34455c);background:#142131}
+#cards .pal .face{display:flex;flex-direction:row;align-items:center;gap:12px;padding:15px;min-height:104px}
+#cards .pal .face canvas{width:68px;height:68px;flex:none;border-radius:11px;background:#0a1321b0;border:0}
+#cards .pal .face div{min-width:0}
+#cards .pal h3{margin:0;font:bold 19px system-ui;letter-spacing:0;overflow-wrap:anywhere;color:#fff}
+#cards .pal .face span{display:block;margin-top:4px;font:bold 13px system-ui;color:#ffe08a}
+#cards .pal .body{display:block;padding:13px 15px}
+#cards .pal .lead{display:flex;justify-content:space-between;gap:8px;font:13px system-ui;color:#a9bcd2;margin:0 0 11px}
+#cards .pal .big{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px;margin:0}
+#cards .pal .big div{background:#1b2a40;border-radius:8px;padding:9px 6px;text-align:center;display:flex;flex-direction:column-reverse;justify-content:flex-end}
+#cards .pal .big dt{font:11px/1.25 system-ui;color:#a9bcd2}
+#cards .pal .big dd{margin:0 0 3px;font:bold 16px monospace;color:#ffce63}
+#cards .pal details{margin-top:11px;font:13px system-ui}
+#cards .pal summary{cursor:pointer;color:#96b9dd}
+#cards .pal .all{display:grid;grid-template-columns:1fr auto;gap:6px 10px;margin:9px 0 0}
+#cards .pal .all dt{color:#a9bcd2}#cards .pal .all dd{margin:0;font-weight:700}
+#cards .pal.open{display:grid;place-items:center;align-content:center;gap:10px;min-height:208px;border:2px dashed #405674;background:#101c2b;color:#9db4cc;font:14px system-ui;text-align:center;padding:16px}
+#cards .pal.open button{width:auto;font-size:14px;padding:9px 15px}
+#cards .design{margin-top:18px;padding:17px 19px 20px}
+#cards .design h3{margin:0;font:bold 19px system-ui;letter-spacing:0}
+#cards .design h4{margin:17px 0 8px;font:bold 14px system-ui;color:#d7e3ed}
+#cards .design .opts{display:flex;flex-wrap:wrap;gap:8px}
+#cards .design button{width:auto;margin:0;padding:8px 13px;font-size:14px;background:#162739;color:#cfe0f2;border:2px solid #3c566f;border-radius:9px;display:block;text-align:left}
+#cards .design button:hover{border-color:#ffce54;background:#21354a}
+#cards .design button[aria-pressed=true]{border-color:#79e6c5;color:#79e6c5}
+#cards .design button:disabled{opacity:1;background:#121d2b;color:#9fb2c8;border-color:#2b3a4e}
+#cards .design button small{display:block;margin:3px 0 0;font:12px system-ui;letter-spacing:0;color:#a9bcd2}
+#cards .design .pic{padding:4px}#cards .design .pic canvas{width:52px;height:52px;display:block;background:#0c1626;border-radius:6px;cursor:inherit}
+#cards .design .swatch{width:74px;height:42px;padding:0}#cards .design .swatch:hover{background:var(--bg)}#cards .design .swatch{background:var(--bg)}
 #cards.log{grid-template-columns:minmax(0,820px)!important;gap:12px}
 #cards.log article{display:block;padding:15px 18px}
 #cards.log h3{margin:0;font:bold 18px system-ui;letter-spacing:0}
@@ -502,9 +546,12 @@ body{margin:0;align-items:safe center;overflow-x:hidden}
 </style>
 <script>
 // release.ps1 counts this up with every release. Do not change it by hand.
-const buildNumber=58
+const buildNumber=61
 // The Updates tab, newest first. Every release adds a line here for its own build number, in plain words for players.
 const updates=[
+ [61,'Party tab and player cards',['New Party tab with a card for everyone in your party.','Customise your card: picture, background, title and the three stats you show off.','Earn new titles by playing. Open All stats on a card to compare with friends.']],
+ [60,'Hideout and career',['Buy permanent upgrades, fit weapon attachments and check personal records.','Every mission has optional loot. Bring all its bonus bags to the van to earn a trophy.','Look out for K9s, snipers, tactical breachers, EMPs and riot commanders. An armoured commander leads every tenth wave.','Helicopters take a second to mark you. Six upgrades cost less. Harbor Trust, Head Office and Grand Museum pay more.']],
+ [59,'Cleaner party list',['The party list shows usernames without “(you)” after yours.']],
  [58,'Updates tab',['See what changed in each build on the new Updates tab.']],
  [57,'Ready to move',['Your starting character is already selected when a map loads.']],
  [56,'Friends and invites',['Add friends by username and see who is online.','Invite a friend to your party with one button, or ask to join theirs. No room name or password needed.']],
@@ -627,6 +674,7 @@ function unit(a){
 let {x,y,k}=a;x=Math.round(x);y=Math.round(y)
 let police=k==='cop'||k==='swat',dark='#09101b',col=k==='smg'?'#93f885':k==='heavy'?'#ff714d':k==='tech'?'#5afce3':police?k==='cop'?'#589eff':'#818eb3':k==='rifle'?'#af82ff':'#ffc64a'
 if(a.who&&specialists[k])col=classColor[k]
+if(police&&specialPolice[a.role])col=specialPolice[a.role][1]
 rect(x-9,y+5,19,5,'#0a132288')
 if(k==='drone'){rect(x-10,y-5,21,4,dark);for(let i of [-9,6]){rect(x+i,y-8,4,9,'#799bba');rect(x+i-3,y-9,10,2,'#b3f4ff')}rect(x-5,y-8,11,10,dark);rect(x-3,y-5,7,3,'#ff5367');return}
 rect(x-6,y-3,13,11,dark);rect(x-4,y-2,9,6,col);rect(x-1,y+5,3,4,'#344357')
@@ -638,6 +686,19 @@ if(k==='tech'&&!a.defending){rect(x-12,y-3,10,5,'#273447');rect(x-16,y-2,6,2,a.h
 rect(x+(dir===1?3:-n-3),y-2,n,4,dark);rect(x+(dir===1?4:-n-2),y-2,n-2,1,'#91a1ae');rect(x+dir*5-1,y,3,3,col)
 if(a.who&&specialists[k])specialistArt(a,x,y,dir,col)
 if(a.lv)label('★',x,y-18,'#ffe270',10)
+if(specialPolice[a.role]){
+ label(specialPolice[a.role][0].toUpperCase(),x,y-20,col,9)
+ if(a.role==='k9'){
+  const u=x+dir*14
+  rect(u-6,y+2,12,6,'#b47742');rect(u+dir*5-3,y-2,6,7,'#f6c57c')
+  rect(u+dir*5-2,y-4,3,4,dark);rect(u-5,y+7,3,3,dark);rect(u+3,y+7,3,3,dark)
+ }else if(a.role==='boss'){
+  for(const d of [-1,1])rect(x+d*9-3,y-5,7,11,col)
+  rect(x-6,y-10,13,2,'#ff534e')
+ }else if(a.role==='sniper')rect(x+(dir>0?5:-22),y-2,18,3,col)
+ else if(a.role==='riot')ring(x,y,18,'#90c5ff')
+ else if(a.role==='emp')rect(x-4,y-11,9,3,mint)
+}
 if(a.role==='elite'){label('ELITE',x,y-19,'#ff9679',8)}else if(a.role==='medic'){
  rect(x-6,y-17,13,9,'#137966');rect(x-1,y-16,3,7,'white');rect(x-3,y-14,7,3,'white')
 }else if(a.role==='breacher'){
@@ -767,7 +828,7 @@ function sightDistance(a,dx,dy,limit,tech=false,raised=false,groundCamera=false)
 // Darkness changes what a unit can see, not how far a blast or power supply reaches.
 const darkSight=65
 function inLight(a,b){
- return !backupTime||dist(a,b)<=darkSight||devices.some(d=>d.k==='light'&&reaches(d,b))
+ return !backupTime||dist(a,b)<=darkSight||devices.some(d=>d.k==='light'&&onlineGear('light')&&reaches(d,b))
 }
 function visible(a,b){
  return inLight(a,b)&&(a===base?lineClear(b,base):lineClear(a,b))
@@ -776,10 +837,13 @@ function lineClear(a,b){
  const d=dist(a,b)||1
  return sightDistance(a,(b.x-a.x)/d,(b.y-a.y)/d,d,b===base,a.k==="cam"&&a.lv,a.k==="cam"&&!a.lv)>=d
 }
-function cameraOn(a){return !(a.glitch>t)&&(!!station('powerbox',a)||(!outage()&&a.power>0))}
+let empUntil=0
+const electronic=k=>['jam','sensor','monitor','powerbox','light','smoke'].includes(k)
+const onlineGear=k=>!(empUntil>t&&electronic(k))
+function cameraOn(a){return !(empUntil>t)&&!(a.glitch>t)&&(!!station('powerbox',a)||(!outage()&&a.power>0))}
 function cone(a){return a.k==='mirror'?Math.PI/6:a.k==='cam'&&station('monitor',a)?Math.PI/3:halfView}
 function watching(a){
- return a.k==='light'||a.k==='mirror'&&(crew.some(p=>!incapacitated(p)&&visible(p,a))||hp>0&&!incapacitated(base)&&visible(base,a))
+ return a.k==='light'&&onlineGear('light')||a.k==='mirror'&&(crew.some(p=>!incapacitated(p)&&visible(p,a))||hp>0&&!incapacitated(base)&&visible(base,a))
 }
 function canSpot(a,p){
  if(incapacitated(a))return false
@@ -787,7 +851,7 @@ function canSpot(a,p){
  if((a.k==='cam'||a.k==='mirror')&&Math.abs(relativeAngle(Math.atan2(p.y-a.y,p.x-a.x),a.heading))>cone(a)+1e-9)return false
  return a.k==='light'?lineClear(a,p):visible(a,p)}
 // The distance where half the shots hit someone in the open.
-const aimRange=a=>(specialists[a.k]?.range??(a.k==='rifle'?560:(a.k==='gun'||a.k==='tech')?245:a.k==='heavy'?290:a.k==='smg'?165:185))*(a.lv?1.25:1)*(a.who?accOf(a.who)/70*traitMul(a.who,'aim')*fxMul(a.who,'aim'):1)
+const aimRange=a=>a.role==='sniper'?580:(specialists[a.k]?.range??(a.k==='rifle'?560:(a.k==='gun'||a.k==='tech')?245:a.k==='heavy'?290:a.k==='smg'?165:185))*(a.lv?1.25:1)*(a.who?(homeOf(a.who)?.fit==="scope"?1.12:1)*accOf(a.who)/70*traitMul(a.who,'aim')*fxMul(a.who,'aim'):1)
 const hitChance=(a,d)=>1/(1+(d/aimRange(a))**1.65)
 function accuracy(a,p,bonus=covered(a,p)){
  return (1-bonus)*traitMul(p.who,'dodge')*fxMul(p.who,'dodge')*Math.min(1,spotBonus(a,p)*(p.markUntil>t&&a.max?1.45:1)*hitChance(a,dist(a,p)))
@@ -811,6 +875,34 @@ function hitOfficer(a,from,amount){
   if(!a.shield)effects.push({x:a.x,y:a.y,s:'SHIELD BROKEN',time:.8,subject:a})
  }
  a.life-=amount
+}
+function specialOrders(a){
+ if(a.role==='riot'||a.role==='boss'){
+  for(const p of cops)if(p!==a&&dist(a,p)<135&&lineClear(a,p))p.rally=t+.25
+ }
+ if(a.role==='k9'){
+  for(const p of crew)if(p.k==='assassin'&&dist(p,a)<180&&!protectedByJammer(p))
+   p.markUntil=Math.max(p.markUntil||0,t+1.5*fxMul(p.who,'mark'))
+ }
+ if(a.role==='emp'&&!a.pulsed&&(cameras.some(p=>dist(a,p)<200)||devices.some(p=>electronic(p.k)&&dist(a,p)<200))){
+  a.pulsed=true;empUntil=t+5;announce('EMP','Electronics down for 5 seconds')
+ }
+}
+function aimLaser(a,b,dt){
+ if(!visible(a,b)||a.cd>0){a.target=null;return false}
+ if(a.target!==b){a.target=b;a.aimTime=0}
+ a.aimTime+=dt
+ if(a.aimTime>=1.5){a.target=null;return false}
+ a.laser={x:b.x,y:b.y,progress:a.aimTime/1.5}
+ return true
+}
+function drawLasers(){
+ for(const a of cops)if(a.laser){
+  const {x,y,progress}=a.laser
+  c.save();c.strokeStyle='#ff525e';c.lineWidth=1+progress*1.5
+  c.beginPath();c.moveTo(a.x,a.y);c.lineTo(x,y);c.stroke();c.restore()
+  ring(x,y,18-progress*10,'#ff6363')
+ }
 }
 function supportOfficer(a,b,dt){
  if(revive(a))return
@@ -878,7 +970,7 @@ function showSight(a,camera=false){
  c.strokeStyle=camera?'#62d9ff':'#86ffd6bb'
  c.fill(path);c.stroke(path)
  // Highlight distant lit areas only where this unit has a clear line of sight.
- if(backupTime)for(const light of devices)if(light.k==='light'){
+ if(backupTime&&onlineGear('light'))for(const light of devices)if(light.k==='light'){
   c.save();c.clip(visionPath(light));c.fill(sightPath(a));c.restore()
  }
 }
@@ -936,29 +1028,29 @@ function walk(a,speed){
 }
 const jobs=[
  ['Union Bank','Easy','Slower first two waves. Bring Robbers for a fresh start with an empty stash.',2000,'#65f2bc'],
- ['Harbor Trust','Challenging','Guard both sides of the aquarium. All three doors open on wave one.',3000,'#ffcc62'],
+ ['Harbor Trust','Challenging','Guard both sides of the aquarium. All three doors open on wave one.',3500,'#ffcc62'],
  ['Crown Reserve','Hard','Divided lanes funnel a heavier police response toward the vault.',4500,'#ff8e97'],
  ['Lucky Sevens Casino','Challenging','Slot machines split the floor into lanes. Send someone to crack the count room safe for extra cash.',3500,'#ff8fd0'],
- ['Head Office','Hard','A bigger building of hallways and rooms. Some police take the back way in, so watch both routes.',4500,'#7fd4ff'],
- ['Grand Museum','Very hard','The biggest map. Police pick one of three routes from every door, so hold the rooms they share.',5500,'#e6c27a'],
+ ['Head Office','Hard','A bigger building of hallways and rooms. Some police take the back way in, so watch both routes.',5000,'#7fd4ff'],
+ ['Grand Museum','Very hard','The biggest map. Police pick one of three routes from every door, so hold the rooms they share.',6500,'#e6c27a'],
  ['Metro Terminal','Challenging','Two parked trains make three long platforms. Hold the gaps between the carriages.',4000,'#ffd257']
 ]
 const heat=()=>[0,1,2,1,2,2,1][mission]
 const perks=[
  ['bags','Bigger bags','Every bag holds twice as much cash. Everyone gets the upgrade.',250,'Double capacity'],
- ['tools','Vault tools','Open the vault in 18 seconds. Stacks with the industrial drill.',250,'6 seconds saved'],
- ['drill','Industrial drill','Open the vault faster.',350,'+40% drill speed'],
+ ['tools','Vault tools','Open the vault in 18 seconds. Stacks with the industrial drill.',200,'6 seconds saved'],
+ ['drill','Industrial drill','Open the vault faster.',300,'+40% drill speed'],
  ['cool','Liquid cooling','Drill for three extra seconds after each wave before overheating.',100,'3s overtime'],
- ['loyal','Professional crew','Halve the crew cut on vault and bonus earnings.',450,'Half crew cut'],
- ['scan','Police scanner','See entry counts and which door the breacher targets.',250,'Entry counts'],
- ['intel','Insider information','Preview the next wave’s police counts by role.',300,'Squad preview'],
+ ['loyal','Professional crew','Halve the crew cut on vault and bonus earnings.',300,'Half crew cut'],
+ ['scan','Police scanner','See entry counts and which door the breacher targets.',100,'Entry counts'],
+ ['intel','Insider information','Preview the next wave’s police counts by role.',150,'Squad preview'],
  ['cells','Battery pack','Extend camera life from 45 to 75 seconds of combat.',100,'+30 seconds'],
  ['spares','Spare batteries','Replace three camera batteries for free. Select a camera to use one.',50,'3 free swaps'],
  ['power','Backup generator','Keep cameras online during blackouts, including every odd wave from wave 3.',150,'Outage protection'],
  ['doors','Reinforced doors','Double the delay of every door barrier you buy.',250,'12s per door'],
  ['vest','Bulletproof vests','Give every recruit and the safecracker armor that absorbs damage first.',400,'+25 armor'],
  ['med','Medical supplies','Heal the safecracker between waves, up to 100 HP.',200,'+30 HP per wave'],
- ['van','Getaway vehicle','The van waits 10 seconds longer when you escape.',300,'+10s escape'],
+ ['van','Getaway vehicle','The van waits 10 seconds longer when you escape.',200,'+10s escape'],
  ['decoy','Decoy vault','A fake vault near the front door draws nearby officers’ fire for three seconds each.',400,'Diversion']
 ]
 let group=0,spares=0,backupTime=0,overtime=0,forecast=''
@@ -1001,6 +1093,19 @@ function entryDelay(n){
  const initial=1.65-Math.min(n,5)*.16-heat()*.09-(mission===5?.28:mission===6?.18:0)
  return Math.max(.4,initial-Math.max(0,n-5)*.025)/pace
 }
+const specialPolice={
+ sniper:['Sniper','#ff727d',90],k9:['K9','#ffbc7d',85],riot:['Riot','#94baff',160],
+ emp:['EMP','#73ffed',110],tactical:['Breach','#ff995b',105],boss:['Commander','#ffd56a',480]
+}
+function policeRole(n,rank){
+ if(n>=4&&rank===4)return 'tactical'
+ if(n>=4&&rank===9)return 'k9'
+ if(n>=5&&rank===10)return 'sniper'
+ if(n>=6&&rank===12)return 'riot'
+ if(n>=7&&rank===13)return 'emp'
+ if(n%10===0&&rank===14)return 'boss'
+ return ''
+}
 function officerFor(n,i){
  const harbor=mission===1
  const rank=waveSize(n)-i
@@ -1010,25 +1115,30 @@ function officerFor(n,i){
  }
  const flank=n>=4&&(rank===4||rank===5)
  const escort=n>=3&&rank===2||n>=5&&rank===8
- const role=n>=2&&rank===0||flank&&rank===4?'breacher':n>=3&&(rank===1||n>=5&&rank===7)?'shield':n>=4&&rank===3?'medic':''
- const k=role==='shield'||escort||flank&&rank===5?'swat':role?'cop':n>=(harbor?3:4)&&(rank===6||rank===11)?'drone':n>=(harbor?2:3)&&i%3===0?'swat':'cop'
- const life=(k==='swat'?155:k==='drone'?55:65)
+ const role=policeRole(n,rank)||(n>=2&&rank===0?'breacher':n>=3&&(rank===1||n>=5&&rank===7)?'shield':n>=4&&rank===3?'medic':'')
+ const k=role==='boss'||role==='riot'||role==='shield'||escort||flank&&rank===5?'swat':role?'cop':n>=(harbor?3:4)&&(rank===6||rank===11)?'drone':n>=(harbor?2:3)&&i%3===0?'swat':'cop'
+ const life=specialPolice[role]?.[2]??(k==='swat'?155:k==='drone'?55:65)
  const door=flank?3:(i+n+(escort?1:0))%(n===1&&!harbor?2:3),[x,y]=entries[door]||[0,0]
  return {i,k,life,x,y,harbor,door,role,escort}
 }
 function previewWave(n){
  const counts=[0,0,0,0],types={cop:0,swat:0,drone:0,breacher:0,shield:0,medic:0,elite:0},rows=[]
  for(let i=1;i<=waveSize(n);i++){
-  const o=officerFor(n,i);counts[o.door]++;types[o.role||o.k]++
+  const o=officerFor(n,i);counts[o.door]++;const key=o.role||o.k;types[key]=(types[key]||0)+1
  }
+ if(n%10===0)rows.push('Armoured commander · 480 HP')
+ if(n===4)rows.push('K9 tracks hidden crew')
+ if(n===5)rows.push('Sniper · Break the red laser')
+ if(n===6)rows.push('Riot commander speeds up nearby police')
+ if(n===7)rows.push('EMP disables electronics for 5s')
  if(eliteWave(n))rows.push('Elite squad · '+eliteCount(n)+' heavy SWAT')
  if(n===2)rows.push('Breacher · Double door damage · Leave orange gas zones')
  if(n===3)rows.push('Flank shield teams · Dodge blue flashbang rings')
  if(n===4)rows.push('Weak wall breach · Medics revive officers')
  if(n===5)rows.push('Second wall breach · Drones direct pursuit · Use jammers')
- if(n>5)rows.push(waveSize(n)+' police · Flank from the '+(flankWall(n).x<area.m?'left':'right')+' wall')
+ if(n>5)rows.push(waveSize(n)+' police · '+(n===6?'Tactical breach in the south wall':'Flank from the '+(flankWall(n).x<area.m?'left':'right')+' wall and tactical entry'))
  if(loadout.has('scan'))rows.push('Left '+counts[0]+' / Right '+counts[1]+' / Front '+counts[2]+(counts[3]?' / Wall '+counts[3]:'')+(n>=2?' · Breacher at '+doors[officerFor(n,waveSize(n)).door].name:''))
- if(loadout.has('intel'))rows.push(Object.entries(types).filter(([,v])=>v).map(([k,v])=>v+' '+({cop:'patrol',swat:'SWAT'}[k]||k)).join(' / '))
+ if(loadout.has('intel')||mission===1&&countSafe.open)rows.push(Object.entries(types).filter(([,v])=>v).map(([k,v])=>v+' '+(specialPolice[k]?.[0]||{cop:'patrol',swat:'SWAT'}[k]||k)).join(' / '))
  if(blackoutWave(n))rows.push(loadout.has('power')?'6s blackout · Cameras backed up':'6s blackout')
  return rows.length?'Wave '+n+'  ·  '+rows.join('  ·  '):''
 }
@@ -1061,6 +1171,7 @@ function nameParty(r){
 }
 function showNames(r){
  if(r.host?r.open:r.ready)showParty(r)
+ refreshParty()
  if(inJob)siteTitle()
 }
 function setName(text){
@@ -1069,7 +1180,7 @@ function setName(text){
  for(const box of document.querySelectorAll('.myName'))box.value=name
  if(name===old)return
  profile.name=name;save()
- if(!room)return
+ if(!room)return refreshParty()
  if(room.host){nameParty(room);send({type:'names',names:room.names});showNames(room)}
  else if(room.ready)send({type:'name',name})
 }
@@ -1112,6 +1223,82 @@ for(const [k,s] of Object.entries(specialists)){
  classNames[k]=s.name;classCut[k]=s.cut;classPrice[k]=s.cost;classColor[k]=s.color;classInfo[k]=s.info;price[k]=s.deploy
 }
 const classIds=Object.keys(classNames)
+// Only the owner pays for a room. The van and the camera bench benefit the party.
+const facilities=[
+ ['Armoury','armoury','Fit one attachment to all your crew weapons.',[['scope','Optic · +12% aim range',1800],['mag','Extended mag · 8% faster fire',2400]]],
+ ['Garage','van','Tune the shared getaway van. Stacks with Getaway vehicle.',[['garage','Extra fuel · +8s at the exit',1800]]],
+ ['Training room','loyal','Your classes earn 20% more XP for combat, waves and escapes.',[['training','Hire a trainer',2000]]],
+ ['Workshop','cells','Extend every party camera battery by 15 seconds. Stacks with Battery pack.',[['workshop','Fit high-capacity cells',1200]]],
+ ['Intelligence room','scan','See police numbers, first specialist arrivals and blackout warnings on mission cards.',[['briefing','Buy building reports',1000]]],
+ ['Trophy room','cup','Secure every bonus bag from a site to put its prize on display.',[]]
+]
+const roomKeys=facilities.flatMap(f=>f[3].map(item=>item[0]))
+function readHome(o){
+ const home=Object.fromEntries(roomKeys.map(k=>[k,o?.[k]===true]))
+ home.fit=['scope','mag'].includes(o?.fit)&&home[o.fit]?o.fit:''
+ return home
+}
+function readCareer(o){
+ const count=v=>Number.isSafeInteger(v)&&v>=0?v:0
+ const money=v=>Number.isSafeInteger(v)?v:0
+ return {stolen:count(o?.stolen),profit:money(o?.profit),wins:count(o?.wins),losses:count(o?.losses),wave:count(o?.wave),coop:count(o?.coop),
+  prizes:jobs.map((_,i)=>!!o?.prizes?.[i]),records:jobs.map((_,i)=>o?.records?.[i]==null?null:money(o.records[i])),
+  uses:Object.fromEntries(classIds.map(k=>[k,count(o?.uses?.[k])]))}
+}
+profile.home=readHome(profile.home);profile.career=readCareer(profile.career)
+const homeOf=m=>m?.seat?m.home:profile.home
+const partyHas=k=>profile.home[k]||friends().some(p=>Object.values(p.team).some(m=>m.home?.[k]))
+const profitText=n=>(n<0?'−':'')+cashText(Math.abs(n))
+const jobProfit=(o,pay)=>pay+o.returned+o.refund-o.stake-o.upgrades
+function recordJob(o,pay,site){
+ const r=profile.career
+ if(!o){if(paidIn){r.losses++;r.profit-=totalCost();r.wave=Math.max(r.wave,w-((escape?escape.early:running)?1:0))}return}
+ const profit=jobProfit(o,pay)
+ r.stolen+=pay;r.profit+=profit
+ r.records[site]=Math.max(profit,r.records[site]??profit)
+ if(o.title===1)r.losses++
+ else{r.wins++;if(jobParty>1)r.coop++}
+ if(Number.isSafeInteger(o.cleared))r.wave=Math.max(r.wave,o.cleared)
+ if(o.prize===true)r.prizes[site]=true
+ for(const k of classIds)if(o.used?.[k]>0&&Number.isSafeInteger(o.used[k]))r.uses[k]+=o.used[k]
+}
+const line=(name,value)=>'<div class="line"><span>'+name+'</span><strong>'+value+'</strong></div>'
+function careerPage(cards){
+ const r=profile.career,top=classIds.slice().sort((a,b)=>r.uses[b]-r.uses[a])[0]
+ const sum=k=>classIds.reduce((v,id)=>v+(profile.classes[id]?.[k]||0),0)
+ const stats=[['Money stolen',cashText(r.stolen)],['Net profit',profitText(r.profit)],['Escapes',r.wins],['Failed heists',r.losses],['Highest wave cleared',r.wave],['Crew arrests',sum('arrests')],['Favourite class',r.uses[top]?classNames[top]:'—'],['Police takedowns',sum('takedowns')],['Co-op wins',r.coop]]
+ cards.innerHTML='<section class="ledger"><div class="metrics">'+stats.map(([k,v])=>'<div><small>'+k+'</small><strong>'+v+'</strong></div>').join('')+'</div></section><section class="ledger"><h3>Best profit per mission</h3>'+jobs.map(([name],i)=>line(name,r.records[i]==null?'—':profitText(r.records[i]))).join('')+'</section>'
+}
+function hideoutPage(cards){
+ const home=profile.home,r=profile.career
+ for(const [name,art,desc,items] of facilities){
+  const card=document.createElement('article')
+  card.className='hq'
+  card.innerHTML='<canvas></canvas><div><small>'+(items.length?items.filter(([key])=>home[key]).length+' / '+items.length+' UNLOCKED':r.prizes.filter(Boolean).length+' / '+jobs.length+' PRIZES')+'</small><h3>'+name+'</h3><p>'+desc+'</p><section style="margin-top:auto"></section></div>'
+  cards.append(card);itemArt(card.querySelector('canvas'),art)
+  const controls=card.querySelector('section')
+  for(const [key,title,cost] of items){
+   const fit=name==='Armoury',owned=home[key],active=fit&&home.fit===key
+   const btn=document.createElement('button')
+   btn.textContent=title+' · '+(!owned?cashText(cost):fit?active?'Fitted':'Fit':'Installed')
+   btn.disabled=owned?!fit||active:profile.cash<cost
+   btn.onclick=()=>{
+    if(!home[key]){if(profile.cash<cost)return;profile.cash-=cost;home[key]=true}
+    if(fit)home.fit=key
+    save();hub(6)
+   }
+   controls.append(btn)
+  }
+  if(!items.length){
+   const btn=document.createElement('button');btn.textContent='View collection'
+   btn.onclick=()=>cards.lastElementChild.scrollIntoView({block:'start'})
+   controls.append(btn)
+  }
+ }
+ const badges=[['First getaway',r.wins],['Partners in crime',r.coop],['Survive wave 10',r.wave>=10],['Steal $50,000',r.stolen>=50000],['Complete collection',r.prizes.every(Boolean)]]
+ cards.insertAdjacentHTML('beforeend','<section class="ledger"><h3>Trophy room</h3>'+badges.map(([name,ok])=>line(name,ok?'★ Earned':'Locked')).join('')+'<h3>Stolen valuables</h3>'+jobs.map(([name],i)=>line(name,r.prizes[i]?sideJobs[i].prize:'—')).join('')+'</section>')
+}
+
 const maxLevel=10,maxBring=4,xpFor=level=>200*level
 // Class effects: earned by what happens on jobs, kept for good, and active from the next job.
 // count: the career total to reach · fire: delay · aim: range · stun: flashbang length
@@ -1128,6 +1315,152 @@ const oneOf=list=>list[Math.floor(Math.random()*list.length)]
 const between=(a,b)=>a+Math.floor(Math.random()*(b-a+1))
 const newClass=k=>({k,level:1,xp:0,jobs:0,takedowns:0,arrests:0,streak:0,longshots:0,drones:0,flashed:0,scares:0,traits:[],next:[],skills:{power:0,move:0,guard:0}})
 for(const k of classIds)profile.classes[k]={...newClass(k),...profile.classes[k]}
+// ---- Player cards ----
+// Every stat comes from progress the save already keeps, so cards are right from the first day.
+const mineOnly=f=>classIds.filter(owns).map(k=>f(profile.classes[k]))
+const total=key=>mineOnly(m=>m[key]||0).reduce((a,b)=>a+b,0)
+const cardStats={
+ takedowns:['Takedowns',()=>total('takedowns')],
+ longshots:['Long-range takedowns',()=>total('longshots')],
+ drones:['Drones shot down',()=>total('drones')],
+ best:['Best payout',()=>Math.max(0,...profile.best.map(n=>n||0))],
+ maps:['Maps paid out',()=>profile.best.filter(n=>n>0).length],
+ levels:['Crew level',()=>total('level')],
+ top:['Highest class level',()=>Math.max(...mineOnly(m=>m.level))],
+ classes:['Classes unlocked',()=>mineOnly(()=>1).length],
+ arrests:['Crew arrests',()=>total('arrests')],
+ flashed:['Times flashed',()=>total('flashed')],
+ // Career totals started in Build 60.
+ stolen:['Money stolen',()=>profile.career?.stolen||0],
+ wins:['Escapes',()=>profile.career?.wins||0],
+ coop:['Co-op escapes',()=>profile.career?.coop||0],
+ wave:['Highest wave cleared',()=>profile.career?.wave||0]
+}
+const statText=(key,n)=>key==='best'||key==='stolen'?cashText(n):key==='maps'?n+' / '+jobs.length:key==='classes'?n+' / '+classIds.length:n.toLocaleString('en-US')
+// Titles are earned: which stat, how much of it, and how to say it.
+const titles={
+ rookie:['Rookie'],
+ regular:['Regular','levels',20,'Reach crew level 20'],
+ enforcer:['Enforcer','takedowns',250,'Take down 250 police'],
+ marksman:['Marksman','longshots',50,'50 long-range takedowns'],
+ skies:['Sky Clearer','drones',25,'Shoot down 25 drones'],
+ roller:['High Roller','best',5000,'Earn $5,000 on one job'],
+ worldtour:['World Tour','maps',jobs.length,'Get paid on every map'],
+ wanted:['Most Wanted','arrests',25,'Have 25 crew arrested'],
+ recruiter:['Full Roster','classes',classIds.length,'Unlock every class'],
+ mastermind:['Mastermind','top',10,'Get a class to level 10']
+}
+const earned_=(id,stats)=>!titles[id][1]||stats[titles[id][1]]>=titles[id][2]
+const backdrops=[['Midnight','#1d3357','#0f1b30'],['Crimson','#7a2438','#2c0f1c'],['Emerald','#1d6b55','#0d2a2a'],['Gold','#8a6420','#33230f'],['Violet','#56378f','#1f1440'],['Ice','#3c7c9c','#132f45'],['Sunset','#a2502f','#431a3c'],['Steel','#56657a','#1f2835']]
+const backdrop=i=>'linear-gradient(135deg,'+backdrops[i][1]+','+backdrops[i][2]+')'
+// Cards come from saves and from other computers, so only known choices get through.
+function readCard(o){
+ const show=Array.isArray(o?.show)?[...new Set(o.show)].filter(k=>typeof k==='string'&&Object.hasOwn(cardStats,k)).slice(0,3):['takedowns','best','maps']
+ return {pic:classIds.includes(o?.pic)?o.pic:'gun',bg:backdrops[o?.bg]&&Number.isInteger(o.bg)?o.bg:0,
+  title:typeof o?.title==='string'&&Object.hasOwn(titles,o.title)?o.title:'rookie',show}
+}
+function myCard(){
+ const card=readCard(profile.card)
+ if(!owns(card.pic))card.pic='gun'
+ const jobsOf=k=>profile.classes[k].jobs||0
+ return {...card,fav:classIds.filter(owns).reduce((a,b)=>jobsOf(b)>jobsOf(a)?b:a),stats:Object.fromEntries(Object.entries(cardStats).map(([k,s])=>[k,s[1]()]))}
+}
+function takeCard(o){
+ if(!o||typeof o!=='object')return null
+ const card=readCard(o)
+ card.stats=Object.fromEntries(Object.keys(cardStats).map(k=>{const n=o.stats?.[k];return [k,Number.isSafeInteger(n)&&n>=0?Math.min(n,1e9):0]}))
+ card.fav=classIds.includes(o.fav)?o.fav:'gun'
+ if(!earned_(card.title,card.stats))card.title='rookie'
+ return card
+}
+// The host passes everyone's card on. Guests send theirs with their crew.
+function shareCards(again){
+ const r=room
+ if(!r?.host||!r.players)return
+ r.cards={1:myCard()}
+ for(const p of r.players)r.cards[p.seat]=p.card||null
+ const text=JSON.stringify(r.cards)
+ if(again||text!==r.cardText){r.cardText=text;send({type:'cards',cards:r.cards})}
+ refreshParty()
+}
+function takeCards(r,list){
+ r.cards=Object.fromEntries([1,2,3,4].map(n=>[n,takeCard(list?.[n])]))
+ refreshParty()
+}
+function refreshParty(){if(!inJob&&hubTab===8&&!$('#hub').hidden)partyPage($('#cards'))}
+function changeCard(change){
+ profile.card={...readCard(profile.card),...change};save()
+ if(room?.ready&&!room.host)shareTeam()
+ if(room?.host)shareCards();else refreshParty()
+}
+const make=(tag,cls,text)=>{const el=document.createElement(tag);if(cls)el.className=cls;if(text!=null)el.textContent=text;return el}
+const statRows=(cls,card,keys)=>{
+ const dl=make('dl',cls)
+ for(const k of keys){
+  const pair=[make('dt','',cardStats[k][0]),make('dd','',statText(k,card.stats[k]))]
+  if(cls==='big'){const box=make('div');box.append(...pair);dl.append(box)}else dl.append(...pair)
+ }
+ return dl
+}
+let statsOpen=new Set()
+function playerCard(seat,name,card){
+ const el=make('article','pal'),face=make('div','face'),body=make('div','body'),words=make('div')
+ if(room?.ready)el.style.setProperty('--seat',seatColor[seat])
+ words.append(make('h3','',name))
+ el.append(face,body)
+ if(!card){
+  face.append(words);body.append(make('p','','Their card shows up once they update the game.'));return el
+ }
+ const pic=make('canvas')
+ kitIcon(pic,card.pic);face.style.background=backdrop(card.bg);words.append(make('span','',titles[card.title][0]));face.append(pic,words)
+ const lead=make('p','lead');lead.append(make('span','','Crew level '+card.stats.levels),make('span','','Favourite: '+classNames[card.fav]))
+ const more=make('details'),rest=Object.keys(cardStats)
+ more.open=statsOpen.has(seat);more.ontoggle=()=>statsOpen[more.open?'add':'delete'](seat)
+ more.append(make('summary','','All stats'),statRows('all',card,rest))
+ body.append(lead);if(card.show.length)body.append(statRows('big',card,card.show));body.append(more)
+ return el
+}
+function partyPage(cards){
+ const held=cards.contains(document.activeElement)?document.activeElement.dataset.pick:null
+ const seat=mySeat(),me=myCard(),live=!!room?.ready,pals=make('div','pals')
+ $('#heading').textContent=live?'Your party':'Your player card'
+ $('#intro').textContent=live?'Everyone in the party sees these cards.':'Friends see this card when you play together.'
+ const seats=live?[...room.party].sort():[1]
+ for(const n of seats)pals.append(playerCard(n,live?playerName(n):cleanName(profile.name)||'No name yet',n===seat?me:room?.cards?.[n]))
+ for(let n=seats.length;n<maxParty;n++){
+  const el=make('div','pal open'),first=n===seats.length
+  el.append(make('span','','Open spot'))
+  if(first&&(!live||room.host)){
+   const friends=!!acct&&(!room||!!room.open),b=make('button','',friends?'Invite friends':room?'Show party details':'Create or join a party')
+   b.onclick=()=>friends?showFriends():$('#online').click();b.dataset.pick='invite';el.append(b)
+  }
+  pals.append(el)
+ }
+ const design=make('section','design');design.append(make('h3','','Customise your card'))
+ const row=(label,buttons)=>{const box=make('div','opts');box.append(...buttons);design.append(make('h4','',label),box)}
+ const option=(id,on,pick,text,cls)=>{const b=make('button',cls,text);b.dataset.pick=id;b.setAttribute('aria-pressed',on);b.onclick=pick;return b}
+ row('Picture',classIds.filter(owns).map(k=>{
+  const b=option('pic-'+k,me.pic===k,()=>changeCard({pic:k}),null,'pic'),v=make('canvas')
+  b.title=classNames[k];b.setAttribute('aria-label',classNames[k]);kitIcon(v,k);b.append(v);return b
+ }))
+ row('Background',backdrops.map(([name],i)=>{
+  const b=option('bg-'+i,me.bg===i,()=>changeCard({bg:i}),null,'swatch')
+  b.title=name;b.setAttribute('aria-label',name);b.style.setProperty('--bg',backdrop(i));return b
+ }))
+ const now=earned_(me.title,me.stats)?me.title:'rookie'
+ row('Title',Object.entries(titles).map(([id,[name,key,need,how]])=>{
+  const got=earned_(id,me.stats),b=option('title-'+id,now===id,()=>changeCard({title:id}),name)
+  b.disabled=!got
+  if(!got)b.append(make('small','',how+' · '+statText(key,me.stats[key]).split(' / ')[0]+' so far'))
+  return b
+ }))
+ row('Stats to show off · Pick up to 3',Object.entries(cardStats).map(([k,[name]])=>{
+  const on=me.show.includes(k),b=option('show-'+k,on,()=>changeCard({show:on?me.show.filter(x=>x!==k):[...me.show,k]}),name)
+  b.disabled=!on&&me.show.length>=3;return b
+ }))
+ cards.replaceChildren(pals,design)
+ if(held)cards.querySelector('[data-pick="'+held+'"]')?.focus({preventScroll:true})
+}
 // Effects earned on the last job start working now.
 function settleEffects(){
  for(const k of classIds){const m=profile.classes[k];m.traits.push(...m.next.filter(id=>!m.traits.includes(id)));m.next=[]}
@@ -1201,6 +1534,7 @@ function learn(m,a){
 function gainXp(a,n){
  const m=a.who
  if(m.level>=maxLevel)return
+ if(homeOf(m)?.training)n=Math.round(n*1.2)
  logFor(m).xp+=n
  m.xp+=n
  while(m.level<maxLevel&&m.xp>=xpFor(m.level)){
@@ -1995,15 +2329,33 @@ if(work<24&&(running||overtime)&&!base.defending&&!jammed&&!escape)for(let i=0;i
 c.restore();for(const [x,y] of [[27,area.d-30],[area.w-34,area.d-30],[area.m-38,area.h-31],[area.m+32,area.h-31]])rect(x,y,7,5,running&&Math.sin(10*t)>0?'#56beff':'#ff5362')
 }
 let hazards=[],downed=[],waveTime=0,planned=[],weakWalls=[],breach=null,nextThrow=2.2
+// A third entry on wave six. Leave the original wall solid until the charge goes off.
+function planTacticalEntry(){
+ const x=[105,295,105,110,165,495,175][mission],y=area.h-34
+ const block=solids.find(b=>b.u===y-10&&b.l+44<x&&b.r-44>x)
+ const counter=mission===3?solids.find(b=>b.low&&b.l<x&&x<b.r&&b.d>y):null
+ weakWalls.push({x,y:y-23,block,counter,tactical:true,open:false})
+}
 function prepareAssault(){
  waveTime=0;hazards=[];downed=[];nextThrow=2.2;planEvents()
  planned=w===2?['gas']:w===3?['flash']:w===4?['gas','flash']:w>=5?(w%2?['flash','gas','flash']:['gas','flash','gas']):[]
- const available=weakWalls.filter(p=>!p.open)
+ const available=weakWalls.filter(p=>!p.open&&(!p.tactical||w>=6))
  breach=w<4?null:available.length?oneOf(available):flankWall(w)
 }
 function openWall(){
  const panel=breach
+ if(panel.open)return
  panel.open=true
+ if(panel.tactical){
+  const wall=panel.block
+  for(const list of [solids,techObstacles]){
+   if(panel.counter&&list.includes(panel.counter))list.splice(list.indexOf(panel.counter),1)
+   list.splice(list.indexOf(wall),1,{...wall,r:panel.x-24},{...wall,l:panel.x+24})
+  }
+  fixedCount+=panel.counter?0:1
+  sightVersion++;buildGraph()
+  return note('Tactical breach · A third wall is open')
+ }
  for(const list of [solids,techObstacles]){
   const index=list.indexOf(panel.block)
   if(index>=0)list.splice(index,1)
@@ -2014,6 +2366,8 @@ function openWall(){
 function drawWalls(){
  for(const p of weakWalls){
   const x=p.x,b=area.h-34,warning=p===breach&&!p.open
+  if(p.tactical&&!p.open&&!warning)continue
+  if(p.counter&&p.open)rect(p.counter.l+10,p.counter.u+10,p.counter.r-p.counter.l-20,28,'#353747')
   if(p.open){
    rect(x-34,b,68,34,'#233444');label('▲ BREACH',x,b+16,'#ff9c75',10)
   }else{
@@ -2156,10 +2510,12 @@ const eventList={
  }},
  chopper:{from:3,ready:()=>crew.length>0,run(){
   chopper={left:15,x:area.m,y:area.h/2+20,phase:Math.random()*6}
-  announce('POLICE HELICOPTER','Keep crew out of the searchlight')
+  announce('POLICE HELICOPTER','Leave the light within 1 second to avoid a mark')
  }}
 }
 function clearEvents(){
+ empUntil=0
+ for(const p of crew||[])p.exposure=0
  jammed=0;cache=chopper=null;schedule=[]
  for(const cam of cameras)cam.glitch=0
 }
@@ -2197,8 +2553,11 @@ function updateEvents(dt){
  if(chopper){
   chopper.left-=dt;chopper.phase+=dt
   chopper.x=area.m+(area.m-130)*Math.sin(chopper.phase*.55);chopper.y=area.h/2+25+(area.h/2-115)*Math.sin(chopper.phase*.83)
-  for(const p of crew)if(dist(p,chopper)<62&&!protectedByJammer(p))p.markUntil=Math.max(p.markUntil||0,t+.8*fxMul(p.who,'mark'))
-  if(chopper.left<=0)chopper=null
+  for(const p of crew){
+   p.exposure=dist(p,chopper)<62&&!protectedByJammer(p)?Math.min(1,(p.exposure||0)+dt):0
+   if(p.exposure>=1-1e-8)p.markUntil=Math.max(p.markUntil||0,t+.8*fxMul(p.who,'mark'))
+  }
+  if(chopper.left<=0){chopper=null;for(const p of crew||[])p.exposure=0}
  }
 }
 // Medic officers always leave a health pack. Others do now and then. The first hurt crew member to reach it is healed.
@@ -2243,6 +2602,7 @@ function hitDrill(){
 }
 function eventMessages(){
  const list=[]
+ if(empUntil>t)list.push('EMP · Electronics offline for '+Math.ceil(empUntil-t)+'s')
  if(jammed)list.push('Drill jammed · Click it to knock it loose · '+Math.ceil(jammed)+'s')
  if(cache)list.push('Hidden cash '+cashText(cache.cash)+' · '+Math.ceil(cache.left)+'s')
  if(chopper)list.push('Helicopter searchlight · '+Math.ceil(chopper.left)+'s')
@@ -2288,8 +2648,8 @@ function startEscape(){
  for(const d of doors)d.waiting=[]
  clearDoor(doors[side])
  const count=lootBags.length+safeBags.length
- escape={side,zone:exits[side],door:doors[side],early,arrive:early?0:3,left:(loadout.has('van')?40:30)+[0,0,0,0,10,20,10][mission]+Math.max(0,Math.ceil(count/carryMax)-1)*[20,20,20,20,30,40,30][mission],
-  next:early?4:.5,squads:0,total:netLoot(),banked:0,piles:{vault:lootBags.slice(),safe:safeBags.slice()},waiting:count,safeLeft:safeBags.length,count,loaded:0,aboard:[],ground:[]}
+ escape={side,zone:exits[side],door:doors[side],early,arrive:early?0:3,left:(partyHas('garage')?8:0)+(loadout.has('van')?40:30)+[0,0,0,0,10,20,10][mission]+Math.max(0,Math.ceil(count/carryMax)-1)*[20,20,20,20,30,40,30][mission],
+  next:early?4:.5,squads:0,total:netLoot(),banked:0,safeLoaded:0,piles:{vault:lootBags.slice(),safe:safeBags.map(value=>({value}))},waiting:count,safeLeft:safeBags.length,count,loaded:0,aboard:[],ground:[]}
  escape.unspent=money
  for(const p of friends()){p.unspent=p.money;p.money=0}
  money=0;running=true;timer=0
@@ -2362,7 +2722,11 @@ function everyoneToVan(){
  mode=null;note(coop()?'Your crew is heading for the van':'Everyone is heading for the van')
 }
 function board(a,repeat=false){
- escape.banked+=a.cargo.reduce((sum,n)=>sum+n,0);a.cargo=[]
+ for(const bag of a.cargo){
+  if(typeof bag==='object')escape.safeLoaded++
+  escape.banked+=bag.value??bag
+ }
+ a.cargo=[]
  escape.loaded+=a.bags||0;a.bags=0
  if(repeat&&a.helping&&escape.waiting){
   effects.push({x:a.x,y:a.y,s:'LOADED',time:.8})
@@ -2384,8 +2748,9 @@ function bagHit(){
  if(!escape||!base.bags||t<base.dropAt||Math.random()>.35)return
  base.dropAt=t+1.5;dropBags(base,1);note('Bag dropped · Send someone to pick it up')
 }
-const bagPace=a=>a.bags&&!fxMax(a.who,'carry')?1-.12*a.bags:1
-const runnerSpeed=()=>58-5*base.bags
+const goldPace=a=>mission===2&&a.bags&&a.cargo?.some(n=>typeof n==='object') ? .75 : 1
+const bagPace=a=>goldPace(a)*(a.bags&&!fxMax(a.who,'carry')?1-.12*a.bags:1)
+const runnerSpeed=()=>goldPace(base)*(58-5*base.bags)
 // Bags wait in two places: the main vault and the casino's count room safe.
 const leftAt=k=>k==='safe'?escape.safeLeft:escape.waiting-escape.safeLeft
 const bagSpot=k=>k==='safe'?safeSpot:vaultFront
@@ -2487,7 +2852,7 @@ function driveOff(){
 }
 function escapeMessage(){
  const e=escape
- return (e.arrive?'Van arrives in '+Math.ceil(e.arrive):'Van leaves in '+Math.ceil(Math.max(0,e.left)))+'s  ·  Vault '+leftAt('vault')+(countSafe.bags?'  ·  Safe '+e.safeLeft:'')+'  ·  Loaded '+e.loaded+' / '+e.count+'  ·  Aboard '+boarded()+' / '+(boarded()+crew.length+(base.aboard?0:1))
+ return (e.arrive?'Van arrives in '+Math.ceil(e.arrive):'Van leaves in '+Math.ceil(Math.max(0,e.left)))+'s  ·  Vault '+leftAt('vault')+(countSafe.bags?'  ·  '+side().tag+' '+e.safeLeft:'')+'  ·  Loaded '+e.loaded+' / '+e.count+'  ·  Aboard '+boarded()+' / '+(boarded()+crew.length+(base.aboard?0:1))
 }
 function moneyBag(x,y){
  rect(x-5,y-4,11,10,ink);rect(x-4,y-3,9,8,'#3f9a6d');rect(x-2,y-6,5,3,'#8fe0b0');rect(x,y-1,1,4,'#eaffd8')
@@ -3010,12 +3375,58 @@ treeBox.onclose=()=>{if(!inJob)hub(2)}
 // Count room safe at the casino. Anyone can crack it, but they stop guarding while they work.
 // Cracking trips an alarm: every second officer from the right door goes for the count room.
 const safeSpot={x:868,y:62},raidPoint={x:760,y:110},vaultFront={x:507,y:120}
-const safePay=2500,safeTime=40
+// Each side job has its own pickup. The van pays only for delivered bags.
+const sideJobs=[
+ ['Boxes','Loot safety deposit boxes','Diamond brooch',145,85,750,18],
+ ['Files','Steal confidential documents','Secret dossier',808,138,1000,16],
+ ['Gold','Transport heavy gold bars','Gold ingot',140,190,1500,22],
+ ['Safe','Crack the count room safe','Casino chips',868,62,2500,40],
+ ['Hack','Hack executive computers','Encrypted drive',1035,112,1500,24],
+ ['Art','Steal valuable paintings','Gallery masterpiece',335,180,2000,30],
+ ['Freight','Intercept a valuable shipment','Rare cargo',1090,315,1250,20]
+].map(([tag,task,prize,x,y,pay,time])=>({tag,task,prize,x,y,pay,time}))
+let safePay,safeTime
+const side=()=>sideJobs[mission]
+const sideValue=()=>Math.round(safePay*payScale(jobParty)*bestOnJob('loot'))
+function sideBrief(i){
+ const o=sideJobs[i]
+ const detail=['3 boxes · Pack one at a time','Files reveal later squads','Slower haul','Expect a police raid','Hacker works twice as fast','2 paintings · Pack one at a time','Freight arrives on wave 2'][i]
+ const report=profile.home.briefing?'<br>Intel · '+(6+[0,2,4,2,4,6,2][i])+' police on wave 1 · '+(i===1?'3 doors':'2 doors')+' · Blackouts from wave 3 · K9 on wave 4':''
+ return '<p style="color:#ffcf76">Optional · '+o.task+'<br>+'+cashText(o.pay*payScale(partySize()))+' · '+o.time+'s'+'<br>'+detail+report+'</p>'
+}
+function drawSideJob(){
+ const {x,y,tag}=side(),s=countSafe
+ const left=escape?escape.safeLeft:s.bags
+ if((s.open||escape)&&!left)return
+ const fill=s.threat?'#ff806b':s.open?mint:gold
+ c.save();c.translate(x,y)
+ ring(0,0,17,fill);disk(0,0,14,ink)
+ if(mission===0){
+  for(const i of [-9,1])for(const j of [-8,1]){rect(i,j,8,7,'#97b4cc');rect(i+3,j+2,2,3,ink)}
+ }else if(mission===1){
+  rect(-7,-9,12,15,'#fff2cb');rect(-10,-3,8,9,gold);rect(-10,-1,20,9,'#d18a39')
+  for(let j=-7;j<0;j+=3)rect(-5,j,8,1,ink)
+ }else if(mission===2){
+  for(const i of [-6,5,0]){const j=i?2:-5;rect(i-5,j,10,6,'#d58b2e');rect(i-4,j,8,3,gold)}
+ }else if(mission===4){
+  rect(-10,-8,20,14,'#769bbb');rect(-8,-6,16,10,ink);rect(-6,-4,8,2,mint);rect(-6,0,4,2,mint);rect(-6,7,12,2,'#769bbb')
+ }else if(mission===5){
+  rect(-10,-8,20,16,gold);rect(-8,-6,16,12,'#5793c4');disk(4,-3,2,'#fff7c5');rect(-8,2,16,4,'#57bb89');rect(-5,-1,6,5,'#226f65')
+ }else{
+  rect(-10,-8,20,16,'#c4874c');for(const i of [-8,5])rect(i,-8,3,16,'#754736');rect(-3,-5,6,5,'#fff4cc')
+ }
+ const text=escape||s.open?left+' BAGS':mission===6&&w<2?'FREIGHT W2':s.threat?'DANGER':s.work?tag+' '+Math.floor(s.work/safeTime*100)+'%':tag+' '+cashText(sideValue())
+ rect(-40,-39,80,16,ink);label(text.toUpperCase(),0,-28,fill,10)
+ if(!s.open&&!escape)rect(-40,-24,80*s.work/safeTime,2,fill)
+ c.restore()
+}
 let countSafe={}
 // Safe bags stay in the count room until someone carries them to the van.
 let safeBags=[]
-function resetSafe(){safeBags=[];countSafe={work:0,bags:0,open:mission!==3,busy:null,threat:false,raids:0,alarm:false}}
-const atSafe=()=>mission===3?crew.find(a=>!a.path?.length&&dist(a,safeSpot)<16):null
+function resetSafe(){
+ const o=side();safeSpot.x=o.x;safeSpot.y=o.y;safePay=o.pay;safeTime=o.time
+ safeBags=[];countSafe={work:0,parts:0,bags:0,open:false,busy:null,threat:false,raids:0,alarm:false}}
+const atSafe=()=>crew.find(a=>(mission===3||a.toSafe)&&!a.path?.length&&dist(a,safeSpot)<16)
 const headFor=a=>a.raid?raidPoint:vaultFront
 // Bigger maps have other ways in from each door: left, right, front. Officers sent that way pass the points in order.
 const backWays={
@@ -3045,17 +3456,17 @@ function wayTo(a,from=a){
  return last.length?path.concat(last):[]
 }
 function sendToSafe(a){
- if(countSafe.open)return note(escape||!countSafe.bags?'The safe is already empty':'Safe cracked · Carry its bags out when you escape')
+ if(countSafe.open)return note('Bonus packed · Haul it when you escape')
  if(escape)return note('No time for the safe · Get to the van')
- if(crew.some(o=>o!==a&&(o.toSafe||dist(o,safeSpot)<16)))return note('Someone is already on the safe')
+ if(crew.some(o=>o!==a&&(o.toSafe||dist(o,safeSpot)<16)))return note('Someone is already working here')
  const path=dist(a,safeSpot)<2?[]:route(a,safeSpot)
- if(!path.length&&dist(a,safeSpot)>=2)return note('No route to the safe')
+ if(!path.length&&dist(a,safeSpot)>=2)return note('No route to the objective')
  a.path=path;a.toSafe=true;sel=null
- note(nameOf(a)+(running?' is going to crack the safe':' will crack the safe when the wave starts'))
+ note(mission===6&&w<2?'Shipment arrives on wave 2 · Crew will wait here':side().task+' · '+safeTime+'s during waves · Keep police away')
 }
 function crackSafe(dt){
  countSafe.busy=null;countSafe.threat=false
- if(mission!==3||countSafe.open||escape)return
+ if(countSafe.open||escape||mission===6&&w<2)return
  // Whoever was chased off by gas goes back to work.
  for(const a of crew)if(a.toSafe&&!a.path?.length&&!incapacitated(a)&&!hazards.length&&dist(a,safeSpot)>=16){
   a.path=route(a,safeSpot);if(!a.path.length)a.toSafe=false
@@ -3064,11 +3475,21 @@ function crackSafe(dt){
  if(!a||incapacitated(a))return
  countSafe.threat=cops.some(p=>p.life>0&&dist(a,p)<200&&visible(a,p))
  if(countSafe.threat)return
- countSafe.busy=a;countSafe.work+=dt
- if(!countSafe.alarm){countSafe.alarm=true;announce('SILENT ALARM','Some police from the right door are going for the count room')}
- if(countSafe.work<safeTime)return
+ countSafe.busy=a
+ countSafe.work+=dt*(mission===4&&a.k==='hacker'?2:1)
+ if(mission===3&&!countSafe.alarm){countSafe.alarm=true;announce('SILENT ALARM','Some police from the right door are going for the count room')}
+ const parts=mission===0?3:mission===5?2:1
+ while(countSafe.parts<parts&&countSafe.work+1e-8>=safeTime*(countSafe.parts+1)/parts){
+  countSafe.parts++
+  const target=Math.round(sideValue()*countSafe.parts/parts)
+  collect(Math.max(0,target-bonusLoot),safeSpot.x,safeSpot.y)
+  countSafe.bags=safeBags.length
+  if(countSafe.parts<parts)note(side().tag+' · '+countSafe.parts+' / '+parts+' packed · Haul these bags on escape')
+ }
+ if(countSafe.parts<parts)return
  countSafe.open=true;countSafe.wave=w;countSafe.busy=null;a.toSafe=false
- collect(safePay*payScale(jobParty),840,135);countSafe.bags=safeBags.length;announce('SAFE CRACKED',countSafe.bags+' bags are waiting in the count room · Carry them out when you escape',true)
+ if(mission!==3)return announce('BONUS READY',side().tag+' · '+countSafe.bags+' bags · Haul them to the van during escape',true)
+ announce('SAFE CRACKED',countSafe.bags+' bags are waiting in the count room · Carry them out when you escape',true)
 }
 function endRaids(){
  for(const a of cops)if(a.raid&&(countSafe.open||!atSafe()&&!crew.some(o=>o.toSafe&&dist(o,safeSpot)<120))){
@@ -3076,7 +3497,7 @@ function endRaids(){
  }
 }
 function drawSafe(){
- if(mission!==3)return
+ if(mission!==3)return drawSideJob()
  const {work,open}=countSafe,busy=running&&countSafe.busy,threat=running&&countSafe.threat,x=868,y=24
  if(open){
   disk(x,y,17,ink);disk(x,y,14,'#0a1019');rect(x-9,y+3,18,2,'#59677c');rect(x-9,y-4,18,2,'#59677c')
@@ -3088,7 +3509,7 @@ function drawSafe(){
  if(busy)for(let i=0;i<4;i++)rect(x-3+Math.sin(t*19+i)*7,y+16-(t*40+i*5)%13,2,2,gold)
  if(escape&&!open)return
  const waiting=!running&&atSafe()&&!open
- const text=open?left?left+(escape?' TO PICK UP':' BAGS'):'EMPTY':threat?'UNDER ATTACK':busy?'CRACKING '+Math.floor(work/safeTime*100)+'%':waiting?'NEXT WAVE':work?'SAFE '+Math.floor(work/safeTime*100)+'%':'SAFE '+cashText(safePay)
+ const text=open?left?left+(escape?' TO PICK UP':' BAGS'):'EMPTY':threat?'UNDER ATTACK':busy?'CRACKING '+Math.floor(work/safeTime*100)+'%':waiting?'NEXT WAVE':work?'SAFE '+Math.floor(work/safeTime*100)+'%':'SAFE '+cashText(sideValue())
  rect(808,79,78,18,ink);label(text,847,89,open?left?mint:'#8ea3ba':threat?'#ff8a6c':busy?mint:gold,9)
  if(!open){rect(812,92,70,2,'#43546a');rect(812,92,Math.floor(70*work/safeTime),2,mint)}
 }
@@ -3105,7 +3526,7 @@ function fits(box){
          local.every(p=>p.y<a.u+8)||local.every(p=>p.y>a.d-8)
  }
  if(solids.some(o=>!separated(o,points)&&!separated(box,vertices(o,10))))return false
- return ![...crew,...cops,...cameras,...devices,vaultFront].some(p=>{
+ return ![...crew,...cops,...cameras,...devices,vaultFront,safeSpot,...weakWalls].some(p=>{
   const q=localPoint(box,p)
   return Math.abs(q.x)<=42&&Math.abs(q.y)<=19
  })
@@ -3120,7 +3541,7 @@ function placeBarrier(p){
  const policePaths=cops.map(a=>wayTo(a))
  const movers=crew.filter(a=>a.path?.length)
  const crewPaths=movers.map(a=>route(a,a.path.at(-1)))
- if(entries.some(([x,y])=>!route({x,y},goal).length)||mission===3&&!route(safeSpot,goal).length||[...policePaths,...crewPaths].some(path=>!path.length)){
+ if(entries.some(([x,y])=>!route({x,y},goal).length)||!route(safeSpot,goal).length||[...policePaths,...crewPaths].some(path=>!path.length)){
   solids.pop();barriers.pop();positions.length-=6;buildGraph()
   return note('Blocked route · Keep a path open for every entrance and moving unit')
  }
@@ -3213,7 +3634,7 @@ function placeDevice(p){
 function reaches(d,p){
  return dist(d,p)<=equipment[d.k].r&&lineClear(d,p)
 }
-function station(k,p){return devices.find(d=>d.k===k&&d.charge>0&&reaches(d,p))}
+function station(k,p){return onlineGear(k)&&devices.find(d=>d.k===k&&d.charge>0&&reaches(d,p))}
 function protectedByJammer(p){return !!station('jam',p)}
 function firingDelay(a,delay){
  const supply=station('ammo',a)
@@ -3230,7 +3651,7 @@ function updateClouds(dt){
 function updateDevices(dt){
  if(clouds.length)updateClouds(dt)
  for(const d of devices){
-  if(d.charge<=0)continue
+  if(d.charge<=0||!onlineGear(d.k))continue
   if(d.k==='sensor'&&cops.some(a=>a.moving&&dist(d,a)<=equipment.sensor.r)){
    if(!(d.alert>t))note('Motion detected · Check the pulsing sensor')
    d.alert=t+1.4
@@ -3276,7 +3697,7 @@ function drawDevices(){
   }
  }
  for(const d of devices){
-  if(d.k==='light'){c.save();c.clip(sightPath(d));disk(d.x,d.y,equipment.light.r,'#ffe16a25');c.restore()}
+  if(d.k==='light'&&onlineGear(d.k)){c.save();c.clip(sightPath(d));disk(d.x,d.y,equipment.light.r,'#ffe16a25');c.restore()}
   if(d.alert>t&&running){ring(d.x,d.y,18+(t*40)%18,'#ff8966');label('MOTION',d.x,d.y-26,'#ffac76',10)}
   deviceIcon(d)
  }
@@ -3309,8 +3730,14 @@ function drawNumber(a,x=a.x+18,y=a.y-9){
 }
 // Each deployment locks in a share for the whole job, even after arrest or boarding.
 let committedCut=0,allFunded=false
+let deployments={}
+function deployed(m){
+ const counts=deployments[ownerOf(m)]??={}
+ counts[m.k]=(counts[m.k]||0)+1
+}
 function recruit(k,x,y,who=nextUp(k)){
  if(!who)return
+ deployed(who)
  committedCut+=memberCut(who)
  const top=healthOf(who)
  crew.push({x,y,k,who,num:freeNumber(ownerOf(who)),cd:0,lv:0,top,life:top,armor:newArmor()+skillArmor(who),armorTop:newArmor()+skillArmor(who)})
@@ -3379,6 +3806,7 @@ function updateDoors(dt){
  }
 }
 function reset(){
+ deployments={}
  for(const p of friends()){p.stake=p.money=p.unspent=0;p.funded=false}
  committedCut=0;allFunded=false;lootBags=[];earned=0;votes={};paidIn=false
  resetSafe();kitUses={};packs=[]
@@ -3501,15 +3929,15 @@ if(escape){
  if(sel&&sel.k!=='cam'&&leftAt('vault')&&Math.hypot(p.x-area.m,p.y-56)<55){
   fetchBags(sel,'vault');note('Collecting bags at the vault');return
  }
- if(sel&&sel.k!=='cam'&&escape.safeLeft&&Math.hypot(p.x-868,p.y-40)<34){
-  fetchBags(sel,'safe');note('Collecting bags at the count room safe');return
+ if(sel&&sel.k!=='cam'&&escape.safeLeft&&(dist(p,safeSpot)<23||dist(p,{x:safeSpot.x,y:safeSpot.y-30})<24)){
+  fetchBags(sel,'safe');note('Collecting bonus bags');return
  }
  if(!base.aboard&&(acting?acting.hit==='b':dist(p,base)<18)){sel=base;return}
 }else if(dist(p,base)<18){mode=sel=null;return $('#tech').click()}
-if(mission===3&&!mode){
- const near=Math.hypot(p.x-868,p.y-28)<28
- if(sel?.who&&(near||dist(p,safeSpot)<20))return sendToSafe(sel)
- if(near&&!crew.some(a=>dist(a,p)<15)){if(!countSafe.open)note('Select a crew member first, then click the safe');return}
+if(!escape&&!mode&&!countSafe.open){
+ const near=dist(p,{x:safeSpot.x,y:safeSpot.y-30})<22||dist(p,safeSpot)<17
+ if(sel?.who&&(near||dist(p,safeSpot)<20)&&!crew.some(a=>a!==sel&&dist(a,p)<14))return sendToSafe(sel)
+ if(near&&!crew.some(a=>dist(a,p)<15)){if(!countSafe.open)note('Choose a crew member, then click the bonus');return}
 }
 if((mode||sel?.k==='cam')&&!floor(p))return note('Blocked · Choose clear floor inside the bank')
 if(mode){
@@ -3571,7 +3999,7 @@ function chooseAction(kind){
  if(decision.open||done)return
  if(coop()&&votes[seatOf()]===kind)return act('cancel')
  const outside=kind==='drive'?crew.filter(a=>dist(a,escape.zone)>=40):[]
- const leftBehind=kind==='escape'?vaultLimit-vaultGross():kind==='drive'?escape.total-bagCash()-crew.filter(a=>!outside.includes(a)).reduce((sum,a)=>sum+(a.cargo||[]).reduce((v,n)=>v+n,0),0):0
+ const leftBehind=kind==='escape'?vaultLimit-vaultGross():kind==='drive'?escape.total-bagCash()-crew.filter(a=>!outside.includes(a)).reduce((sum,a)=>sum+(a.cargo||[]).reduce((v,n)=>v+(n.value??n),0),0):0
  if(leftBehind>0||kind==='drive'&&outside.length){
   pendingDecision=kind
   $('#decisionTitle').textContent=kind==='drive'?'Drive off now?':'Leave the vault?'
@@ -3625,7 +4053,9 @@ function nextWave(){if(escape||running)return
  votes={};running=true;for(const a of crew)a.fought=true
  left=waveSize(++w);backupTime=blackoutWave(w)?6:0;prepareAssault()
  timer=0;aim=mode=null
+ if(w%10===0)return tell("Armoured commander · 480 HP · Focus your fire")
  if(eliteWave(w))return tell('Elite squad · '+['Two','Three','Four'][eliteCount(w)-2]+' heavy SWAT at the '+doors[officerFor(w,1).door].name+' door · Watch the '+(breach.x<area.m?'left':'right')+' wall')
+ if(w===6)return tell('Tactical team · Watch the third wall')
  if(w>5)return tell('Wave '+w+' · Watch the '+(breach.x<area.m?'left':'right')+' wall')
 
  tell(mission===1?['','All three entrances active','SWAT entering the lobby','Recon drones incoming','SWAT reinforcements'][w]:['','Safecracker working · Cover both side entrances','Watch the main entrance too!','Armoured SWAT incoming','Drones mark exposed crew · Break line of sight'][w])
@@ -3643,8 +4073,9 @@ function finish(bust){
  const gross=bagCash()
  const pay=gross-friends().length*friendShare(gross)
  const returned=!bust&&escape?escape.unspent:0,refund=!bust&&escape?crewRefund(1):0
- profile.cash+=pay+returned+refund;profile.best[mission]=Math.max(pay,profile.best[mission]);closeJob(bust?'bust':clearedFive?'clear':'cash')
- const end={title:bust?1:escape&&!jailed&&escape.loaded===escape.count?2:clearedFive?3:4,wave:w,jailed,stake,returned,refund,upgrades:upgradeCost(),vaultGross:vaultGross(),bonusLoot,net:netLoot(),gross,bags:!!escape,loaded:escape?.loaded||0,count:escape?.count||0}
+ profile.cash+=pay+returned+refund;profile.best[mission]=Math.max(pay,profile.best[mission])
+ const end={used:deployments[1],cleared:Math.max(0,w-((escape?escape.early:running)?1:0)),prize:countSafe.open&&!!countSafe.bags&&escape?.safeLoaded===countSafe.bags,title:bust?1:escape&&!jailed&&escape.loaded===escape.count?2:clearedFive?3:4,wave:w,jailed,stake,returned,refund,upgrades:upgradeCost(),vaultGross:vaultGross(),bonusLoot,net:netLoot(),gross,bags:!!escape,loaded:escape?.loaded||0,count:escape?.count||0}
+ recordJob(end,pay,mission);closeJob(bust?'bust':clearedFive?'clear':'cash')
  settleRoom(gross,end);showResults(end,pay)
 }
 dlg.oncancel=e=>e.preventDefault()
@@ -3676,7 +4107,8 @@ function sendOfficer(){
  const officer=officerFor(w,left--)
  if(officer.door===3){
   // Later waves alternate between the two open walls.
-  enterOfficer({...officer,x:breach.x,y:entries[2][1]})
+  const entry=officer.role==='tactical'&&weakWalls[2].open?weakWalls[2]:breach
+  enterOfficer({...officer,x:entry.x,y:entries[2][1]})
  }else{
  const door=doors[officer.door]
  if(door.remaining||door.waiting.length)door.waiting.push(officer)
@@ -3718,9 +4150,15 @@ function packLoot(gross,pile=lootBags){
   gross-=amount
  }
 }
-function collect(gross,x,y){
- const n=Math.round(gross*bestOnJob('loot'))
- bonusLoot+=n;packLoot(n,safeBags);effects.push({x,y,s:'+$'+n+' loot',time:1.4})
+function collect(n,x,y){
+ // Multiple boxes or paintings can share the same larger bag.
+ const partial=bonusLoot%capacity(),fill=partial?Math.min(n,capacity()-partial):0
+ if(fill){
+  const before=netLoot()
+  earned+=fill*(200-2*cut())
+  safeBags[safeBags.length-1]+=netLoot()-before
+ }
+ bonusLoot+=n;packLoot(n-fill,safeBags);effects.push({x,y,s:'+$'+n+' loot',time:1.4})
 }
 function drillFor(dt,drillOnly=false){
  const before=packedBags()
@@ -3758,7 +4196,7 @@ if(escape){updateEscape(dt);if(done)return}
 else if(policeEvents(dt))return
 backupTime=Math.max(0,backupTime-dt)
 for(const cam of cameras){
-  if(station('powerbox',cam)||outage()||cam.power<=0)continue
+  if(empUntil>t||station('powerbox',cam)||outage()||cam.power<=0)continue
  cam.power=Math.max(0,cam.power-dt)
  if(!cam.power)note('Camera offline · Select it to replace the battery')
 }
@@ -3790,7 +4228,7 @@ for(let a of crew){
 a.cd-=dt;if(incapacitated(a)||a===countSafe.busy)continue;const focus=a.k==='shotgun'?a:base
 const b=cops.filter(b=>b.life>0&&visible(a,b)).sort((u,v)=>dist(u,focus)-dist(v,focus))[0]
 if(b&&a.cd<=0){
- a.cd=firingDelay(a,(specialists[a.k]?.delay??({gun:.53,smg:.16,heavy:.42,rifle:1.2})[a.k])*skillPace(a))
+ a.cd=firingDelay(a,(specialists[a.k]?.delay??({gun:.53,smg:.16,heavy:.42,rifle:1.2})[a.k])*skillPace(a)/(homeOf(a.who)?.fit==="mag"?1.08:1))
  fireAt(a,b)
  if(Math.random()<fxMax(a.who,'double'))fireAt(a,b)
  extraFire(a,b)
@@ -3799,14 +4237,19 @@ recordDowned()
 for(let a of cops){
 a.cd-=dt
 a.moving=false
-if(a.frozenUntil>t)continue
+if(a.life<=0)continue
+if(a.role==='sniper')a.laser=null
+if(a.frozenUntil>t){if(a.role==='sniper')a.target=null;continue}
+if(specialPolice[a.role])specialOrders(a)
 if(a.jammedUntil>t)a.cd=Math.max(a.cd,.1)
 const lure=a.k!=='drone'&&station('dummy',a)
 if(lure&&visible(a,lure)){
+ a.target=null
  if(a.cd<=0){if(shoot(a,lure))lure.charge=Math.max(0,lure.charge-15);a.cd=1.25}
  continue
 }
 if(loadout.has('decoy')&&a.k!=='drone'&&(a.distracted||0)<3&&dist(a,decoy)<165&&seesDecoy(a)){
+ a.target=null
  a.distracted=(a.distracted||0)+dt
  if(a.cd<=0){shoot(a,decoy);a.cd=1.25}
  continue
@@ -3821,10 +4264,12 @@ if(a.shield){
 }
 supportOfficer(a,b,dt)
 seekCover(a,b)
+if(a.role==='sniper'&&aimLaser(a,b,dt))continue
 if(a.cd<=0&&visible(a,b)){
- a.cd=a.role==='elite'?.75:1.25
+ const scoped=a.role==='sniper'
+ a.cd=(scoped?2:a.role==='boss'?.62:a.role==='elite'?.75:1.25)*(a.rally>t?.85:1)
  if(shoot(a,b)){
-  if(b===base){damage(base,base.markUntil>t?10:5);bagHit()}
+  if(b===base){damage(base,scoped?12:base.markUntil>t?10:5);bagHit()}
   else if(b.k==='cam'){
    b.life-=15
    if(b.life<=0){
@@ -3834,12 +4279,12 @@ if(a.cd<=0&&visible(a,b)){
    }
   }
   else if(combatRoll(b));
-  else if(hurtCrew(b,15*traitMul(b.who,'hurt'))){crew.splice(crew.indexOf(b),1);if(sel===b)sel=null;jailed++;arrested(b)}
+  else if(hurtCrew(b,(scoped?28:15)*traitMul(b.who,'hurt'))){crew.splice(crew.indexOf(b),1);if(sel===b)sel=null;jailed++;arrested(b)}
   else if(b.life<=b.top*.25)b.closeCall=true
  }
 }
 const xBefore=a.x,yBefore=a.y
-coordinatedAdvance(a,b,mark,dt)
+coordinatedAdvance(a,b,mark,dt*(a.rally>t?1.18:1))
 if(a.via&&dist(a,a.via[0])<30){a.via.shift();if(!a.via.length)a.via=null}
 a.moving=a.x!==xBefore||a.y!==yBefore
 }
@@ -3869,7 +4314,7 @@ if(loadout.has('decoy')){
 }
 const messages=[]
 if(backupTime)messages.push((outage()?'BLACKOUT · Limited vision · Use floodlights':'BLACKOUT · Limited vision · Cameras backed up')+' · '+Math.ceil(backupTime)+'s')
-if(breach&&!breach.open)messages.push((breach.x<area.m?'Southwest':'Southeast')+' wall breach in '+Math.ceil(3-waveTime)+'s')
+if(breach&&!breach.open)messages.push((breach.x<area.m?'Southwest':'Southeast')+' tactical breach in '+Math.ceil(3-waveTime)+'s')
 if(hazards.some(h=>h.delay>0))messages.push(hazards[0].kind==='gas'?'Tear gas · Leave the orange ring':'Flashbang · Break sight or leave the blue ring')
 if(escape)messages.unshift(escapeMessage())
 messages.push(...eventMessages())
@@ -3916,7 +4361,9 @@ drawTactics()
 drawRanges()
 drawEvents()
 drawEscape()
+if(running)drawLasers()
 if(running)for(const p of [base,...crew]){
+ if(p.exposure>0&&p.exposure<1){rect(p.x-14,p.y-26,28,4,ink);rect(p.x-14,p.y-26,28*p.exposure,4,gold)}
  if(p.markUntil>t){
   const x=p.x,y=p.y-27
   rect(x-22,y-9,44,13,ink);label('MARKED',x,y,'#ff876c',10)
@@ -3953,7 +4400,7 @@ for(let [id,v] of Object.entries({
  cashTitle:escape?'SECURED':'YOUR CASH',cash:escape?cashText(bagCash()):cashText(money),
  hp:escape?escape.loaded+' / '+escape.count+' loaded':packedBags()+' / '+bagCount+(countSafe.bags?' + '+countSafe.bags:'')+' · '+cashText(netLoot())+' net',
  status:hp+' HP'+(base.armor?' +'+base.armor:'')+' · '+(base.aboard?'Aboard':incapacitated(base)?'Stunned':escape?(base.bags?'Carrying '+base.bags:'Running'):jammed?'Drill jammed':base.defending?'Defending':overtime?'Overtime':cooling()?'Cooling':!running?'Ready':packedBags()===bagCount?'Guarding':work>=24?'Packing':'Drilling'),wave:String(w),cut:cut()+'%',vaultPay:escape?'LOOT '+cashText(escape.total):'VAULT '+cashText(vaultLimit)+(vaultBoost?' (+15%)':''),
- go:escape?(!base.aboard?escape.waiting?'Haul bags':escape.count?'Loading van':'To the van':actionLabel('drive',crew.length?'Drive off · Leave '+crew.length:'Drive off ▶')):running?'In combat':!w?coop()&&!allFunded?'Waiting for cash':actionLabel('start','Wave 1 · '+cashText(totalCost())+' ▶'):actionLabel('go',(coop()?'Ready for wave ':'Start wave ')+(w+1)+' ▶'),cost:cameraSelected?(sel.lv?'High mount':cashText(raiseCost)+' · Raise'):sel?sel.lv?'Max level':'$200 · +65% DMG':'Select unit',hint:t<until?tip:escape?(sel&&sel.k!=='cam'?'Click the vault'+(escape.safeLeft?' or safe':'')+' to haul bags, the van to board, or the floor to hold':riders().length&&bagsOutside()?'Click someone above the van to send them back for bags':escape.waiting?'Haul bags sends your crew · Or select one and click the vault · Two bags each':'Send your crew to the van · Only loaded bags pay'):equipment[mode]?(aim?'Aim · Click to place':equipment[mode].hint)+' · Right-click cancels':mode==='door'?'Click a highlighted entrance · '+cashText(price.door)+' per door · Hold Shift to secure several · Right-click cancels':mode==='bar'?(aim?'Move to rotate · Click to build for $75 · Right-click cancels':'Click the center, then aim · Right-click cancels'):aim?'Aim the blue cone · Click to install · Right-click cancels':mode==='cam'?'Click a camera position, then aim · Right-click cancels':cameraSelected?sel.life+' HP · '+(station('powerbox',sel)?'Local power · R rotates':sel.power?Math.ceil(sel.power)+'s · R rotates · '+(sel.lv?'Sees over barricades':'Raise to see over barricades'):'Offline · Battery empty'):mode?'Click the floor to place · Hold Shift for ranges · Right-click to stop':sel?(mouse&&floor(mouse)?visible(sel,mouse)?Math.round(accuracy(sel,mouse)*100)+'% hit chance'+(covered(sel,mouse)?' · Cover −'+Math.round(100*covered(sel,mouse))+'%':''):!inLight(sel,mouse)?'Too dark to see':'Blocked by cover':'Green shows line of sight')+' · Click floor to move · Hold Shift for ranges':!running&&work>=24?(packedBags()===bagCount?'Vault empty · Escape or keep playing':(packedBags()?'Escape now or start':'Start')+' the next wave to pack more bags'):cooling()?'Drill cooling · Start the next wave to resume cracking the vault':'Guard the safecracker · Point at crew and hold Shift for ranges'})){let el=$('#'+id);if(el.textContent!==v)el.textContent=v}
+ go:escape?(!base.aboard?escape.waiting?'Haul bags':escape.count?'Loading van':'To the van':actionLabel('drive',crew.length?'Drive off · Leave '+crew.length:'Drive off ▶')):running?'In combat':!w?coop()&&!allFunded?'Waiting for cash':actionLabel('start','Wave 1 · '+cashText(totalCost())+' ▶'):actionLabel('go',(coop()?'Ready for wave ':'Start wave ')+(w+1)+' ▶'),cost:cameraSelected?(sel.lv?'High mount':cashText(raiseCost)+' · Raise'):sel?sel.lv?'Max level':'$200 · +65% DMG':'Select unit',hint:t<until?tip:escape?(sel&&sel.k!=='cam'?'Click the vault'+(escape.safeLeft?' or bonus':'')+' to haul bags, the van to board, or the floor to hold':riders().length&&bagsOutside()?'Click someone above the van to send them back for bags':escape.waiting?'Haul bags sends your crew · Or select one and click the vault · Two bags each':'Send your crew to the van · Only loaded bags pay'):equipment[mode]?(aim?'Aim · Click to place':equipment[mode].hint)+' · Right-click cancels':mode==='door'?'Click a highlighted entrance · '+cashText(price.door)+' per door · Hold Shift to secure several · Right-click cancels':mode==='bar'?(aim?'Move to rotate · Click to build for $75 · Right-click cancels':'Click the center, then aim · Right-click cancels'):aim?'Aim the blue cone · Click to install · Right-click cancels':mode==='cam'?'Click a camera position, then aim · Right-click cancels':cameraSelected?sel.life+' HP · '+(station('powerbox',sel)?'Local power · R rotates':sel.power?Math.ceil(sel.power)+'s · R rotates · '+(sel.lv?'Sees over barricades':'Raise to see over barricades'):'Offline · Battery empty'):mode?'Click the floor to place · Hold Shift for ranges · Right-click to stop':sel?(mouse&&floor(mouse)?visible(sel,mouse)?Math.round(accuracy(sel,mouse)*100)+'% hit chance'+(covered(sel,mouse)?' · Cover −'+Math.round(100*covered(sel,mouse))+'%':''):!inLight(sel,mouse)?'Too dark to see':'Blocked by cover':'Green shows line of sight')+' · Click floor to move · Hold Shift for ranges':!running&&work>=24?(packedBags()===bagCount?'Vault empty · Escape or keep playing':(packedBags()?'Escape now or start':'Start')+' the next wave to pack more bags'):cooling()?'Drill cooling · Start the next wave to resume cracking the vault':'Guard the safecracker · Point at crew and hold Shift for ranges'})){let el=$('#'+id);if(el.textContent!==v)el.textContent=v}
 for(const k in {...price,...equipment}){
  const el=$('#'+k)
  el.classList.toggle('active',k===mode)
@@ -4036,6 +4483,13 @@ function itemArt(v,key){
  c.save();c.translate(72,31)
  const r=(x,y,w,h,f=color)=>rect(x,y,w,h,f)
  switch(key){
+ case 'armoury':
+  r(-20,-5,10,10,steel);r(-10,-6,22,9);r(12,-4,11,4,steel);r(-8,3,6,9,steel);r(2,3,6,7)
+  r(-4,-12,11,4,mint);r(0,-8,3,3,steel);break
+ case 'cup':
+  for(const x of [-12,12]){disk(x,-6,8,gold);disk(x,-6,5,ink)}
+  disk(0,-4,11,gold);r(-11,-14,22,10,gold);r(-3,5,6,8,gold);r(-10,12,20,4,gold)
+  r(-8,-11,3,9,'#fff5bc');r(-13,16,26,3,steel);break
  case 'bags':
   for(let j=0;j<3;j++){r(-18+j*2,-2-j*6,32,14,'#319477');r(-18+j*2,-2-j*6,32,11,mint);r(-6+j*2,-2-j*6,8,14)}
   label('$',2,-4,ink,10);break
@@ -4218,7 +4672,7 @@ function hub(tab=0,msg='',editing=false){
  shareTeam();sharePlan(tab,editing)
  $('#cards').classList.toggle('shop',tab===1);$('#cards').classList.toggle('files',tab===2||tab===4)
  $('#cards').classList.toggle('kit',tab===3)
- $('#cards').classList.toggle('store',tab===4);$('#cards').classList.toggle('log',tab===5)
+ $('#cards').classList.toggle('store',tab===4);$('#cards').classList.toggle('log',tab===5);$('#cards').classList.toggle('party',tab===8)
  document.querySelectorAll('#groups button').forEach((button,i)=>{
   button.classList.toggle('active',i===group)
   const count=perks.slice(i*5,i*5+5).filter(([k])=>loadout.has(k)).length
@@ -4237,23 +4691,26 @@ function hub(tab=0,msg='',editing=false){
   $('#bill').textContent=(party?'Your upgrades ':'Upgrades ')+cashText(upgradeCost())+' · Your budget '+cashText(stake)
   updateDeploy()
  }
- $('#heading').textContent=['Choose a mission',jobs[mission][0]+' · Match upgrades','Unlock and train classes','Choose your crew','Unlock specials','What’s changed'][tab]
- $('#intro').textContent=['Bags hold $250, or $500 with Bigger bags. Carry two at a time. Elite SWAT every fifth wave. In a party the vault, the bags and the police all grow.','Choose your own crew and gear budget. Wave 1 charges your stash. If caught, you lose everything you brought.','Buy classes and train their skills here. Pick who comes along in Crew. A step is about one character wide. Hold Shift on a job to see ranges.','Pick up to four classes and four specials. Keep at least one class.','Unlock each special once with stash cash. Equip it in Crew and pay job cash each time you place it.','Newest first.'][tab]
+ $('#heading').textContent=['Choose a mission',jobs[mission][0]+' · Match upgrades','Unlock and train classes','Choose your crew','Unlock specials','What’s changed','Criminal hideout','Career record'][tab]
+ $('#intro').textContent=['Bags hold $250, or $500 with Bigger bags. Carry two at a time. Elite SWAT every fifth wave. In a party the vault, the bags and the police all grow.','Choose your own crew and gear budget. Wave 1 charges your stash. If caught, you lose everything you brought.','Buy classes and train their skills here. Pick who comes along in Crew. A step is about one character wide. Hold Shift on a job to see ranges.','Pick up to four classes and four specials. Keep at least one class.','Unlock each special once with stash cash. Equip it in Crew and pay job cash each time you place it.','Newest first.','Spend stash cash once. Upgrades stay unlocked even after an arrest. Shared upgrades apply once per party.','Money stolen is your share of loaded bags. Profit includes job costs and refunds. Favourite class counts deployments. Only class records include earlier jobs.'][tab]
  if(tab===1&&party)$('#intro').textContent='Anyone can add upgrades and everyone gets them. You pay for the ones you add. The job starts when everyone is ready. Wave 1 charges your stash. If caught, you lose the cash you brought.'
  $('#message').textContent=(msg||'')+(persistent?'':' Progress is only available for this session.')
- document.querySelectorAll('#hub nav button').forEach((b,i)=>{const target=[0,2,4,3,5][i]
+ document.querySelectorAll('#hub nav button').forEach((b,i)=>{const target=[0,2,4,3,8,6,7,5][i]
   b.classList.toggle('active',target===tab||tab===1&&i===0)
   b.onclick=()=>hub(target,'',target===3&&(tab===1||editing))})
  const cards=$('#cards');cards.replaceChildren()
+ if(tab===6)return hideoutPage(cards)
+ if(tab===7)return careerPage(cards)
  if(tab===2)return classCards(cards)
  if(tab===3)return crewCards(cards,editing)
  if(tab===4)return specialsShop(cards)
  if(tab===5)return updateList(cards)
+ if(tab===8)return partyPage(cards)
  ;[jobs,perks.slice(group*5,group*5+5)][tab].forEach(([key,name,desc,cost,tag],i)=>{
  const card=document.createElement('article')
  const unlocked=tab===1?loadout.has(key):owns(key)
  if(tab===1&&unlocked)card.classList.add('selected')
- card.innerHTML='<canvas></canvas><div><small style="color:'+(tab?unlocked?mint:gold:tag)+'">'+(tab?unlocked?(tab===1?'SELECTED':'OWNED'):tab===1?'ONE MATCH':'SPECIALIST':'0'+(i+1)+' / '+name.toUpperCase())+'</small><h3>'+(tab?name:key)+'</h3><p>'+desc+'</p><aside>'+(tab?(tab===1?'':'Deploy')+'<b>'+tag+'</b>':'<span><strong data-vault="'+i+'"></strong><br><small>Before crew cut</small></span><b>Best job '+cashText(profile.best[i])+'</b>')+'</aside><button></button></div>'
+ card.innerHTML='<canvas></canvas><div><small style="color:'+(tab?unlocked?mint:gold:tag)+'">'+(tab?unlocked?(tab===1?'SELECTED':'OWNED'):tab===1?'ONE MATCH':'SPECIALIST':'0'+(i+1)+' / '+name.toUpperCase())+'</small><h3>'+(tab?name:key)+'</h3><p>'+desc+'</p>'+(tab?'':sideBrief(i))+'<aside>'+(tab?(tab===1?'':'Deploy')+'<b>'+tag+'</b>':'<span><strong data-vault="'+i+'"></strong><br><small>Before crew cut</small></span><b>Best job '+cashText(profile.best[i])+'</b>')+'</aside><button></button></div>'
  const b=card.querySelector('button')
  if(tab===0){
   b.textContent='Select mission  ▶'
@@ -4363,18 +4820,18 @@ function startMission(i,boost=teamLoot(),party=partySize()){
  jobParty=policeFor=party;vaultBoost=boost
  vaultLimit=vaultMax(i,boost,party);bagCount=Math.ceil(vaultLimit/capacity())
  setupKit()
- mission=i;setArea(...mapSize(i));solids.length=0;c=bg.getContext('2d');bankFloor();if(loadout.has('decoy'))block(decoy.x-17,decoy.y-18,34,35,true);c=ctx;fixedCount=solids.length
+ mission=i;setArea(...mapSize(i));solids.length=0;c=bg.getContext('2d');bankFloor();planTacticalEntry();if(loadout.has('decoy'))block(decoy.x-17,decoy.y-18,34,35,true);c=ctx;fixedCount=solids.length
  techObstacles.splice(0,techObstacles.length-2,...solids);delete base.view
- batteryLife=loadout.has('cells')?75:45
+ batteryLife=(loadout.has('cells')?75:45)+(partyHas('workshop')?15:0)
  $('#cam small').textContent='90° · '+batteryLife+'s'
  siteTitle()
- reset();if(i===3){tip='Select a crew member, then click the count room safe to crack it';until=9}if(i===4){tip='Bigger map · Some police come through the rooms instead of the main route';until=9}if(i===6){tip='Hold the gaps between carriages · Some police walk round the trains';until=9}if(i===5){tip='Biggest map · Three police routes from every door';until=9}inJob=true;$('#hub').hidden=true;$('#play').hidden=false;smoothMap();draw(0);startStream()
+ reset();tip=side().task+' · Select crew and click the gold marker during a wave';until=9;if(i===3){tip='Select a crew member, then click the count room safe to crack it';until=9}if(i===4){tip='Bigger map · Some police come through the rooms instead of the main route';until=9}if(i===6){tip='Hold the gaps between carriages · Some police walk round the trains';until=9}if(i===5){tip='Biggest map · Three police routes from every door';until=9}inJob=true;$('#hub').hidden=true;$('#play').hidden=false;smoothMap();draw(0);startStream()
 }
 const lossText=n=>paidIn&&n?'Job abandoned · Total loss '+cashText(n)+'.':''
 function leaveSetup(msg=''){if(isHost())send({type:'wait'});hub(1,msg)}
 $('#leave').onclick=()=>{if(w===0&&!isGuest())return leaveSetup();$('#abort').showModal()}
 $('#resume').onclick=()=>$('#abort').close()
-$('#quit').onclick=()=>{$('#abort').close();if(isGuest()){const lost=lossText(totalCost());endRoom();return hub(0,lost)}if(escape)crew=crew.concat(escape.aboard);closeJob('quit');settleRoom(0);hub(0,lossText(totalCost()))}
+$('#quit').onclick=()=>{$('#abort').close();recordJob(null,0,mission);if(isGuest())save();if(isGuest()){const lost=lossText(totalCost());endRoom();return hub(0,lost)}if(escape)crew=crew.concat(escape.aboard);closeJob('quit');settleRoom(0);hub(0,lossText(totalCost()))}
 // Live sequencer: schedule against the audio clock so animation stalls do not shift the beat.
 const sound=(()=>{
  const key='heist-havoc.mix.v1'
@@ -4533,7 +4990,7 @@ function readProgress(m){
  return progressOf(m)
 }
 function packMember(m){
- return {...progressOf(m),k:m.k,bring:m.seat?m.bring:brought().includes(m.k),starter:m.seat?!!m.starter:m.k===starterClass(),skills:Object.fromEntries(Object.keys(branches).map(b=>[b,tier(m,b)]))}
+ return {...progressOf(m),home:homeOf(m),k:m.k,bring:m.seat?m.bring:brought().includes(m.k),starter:m.seat?!!m.starter:m.k===starterClass(),skills:Object.fromEntries(Object.keys(branches).map(b=>[b,tier(m,b)]))}
 }
 function readMember(m,seat){
  const stats=readProgress(m)
@@ -4544,7 +5001,7 @@ function readMember(m,seat){
   if(!Number.isInteger(n)||n<0||n>5)throw Error('Unknown skill')
   skills[b]=n
  }
- return {...stats,k:m.k,skills,bring:!!m.bring,starter:!!m.starter,seat}
+ return {...stats,home:readHome(m.home),k:m.k,skills,bring:!!m.bring,starter:!!m.starter,seat}
 }
 function readTools(keys){
  if(!Array.isArray(keys)||keys.length>maxSpecials||new Set(keys).size!==keys.length||keys.some(k=>!specialIds.includes(k)))throw Error('Invalid specials')
@@ -4568,8 +5025,8 @@ const lootBeside=p=>myLoot()||room.players.some(q=>q!==p&&hasLoot(q.team))
 // Guests can train and pick classes until player 1 starts the job.
 function shareTeam(){
  if(!room?.ready)return
- if(room.host)shareLoot()
- else if(!room.settled&&room.site==null)send({type:'hello',crew:myTeam(),tools:packedTools()})
+ if(room.host){shareLoot();shareCards()}
+ else if(!room.settled&&room.site==null)send({type:'hello',crew:myTeam(),tools:packedTools(),card:myCard()})
 }
 // Everyone needs to know who is in the party.
 function shareParty(){
@@ -4580,7 +5037,7 @@ function shareParty(){
  r.settled=r.players.some(p=>p.away)
  nameParty(r)
  send({type:'party',party:r.party,names:r.names})
- showParty(r);updateDeploy();refreshVaultCards();shareLoot()
+ showParty(r);updateDeploy();refreshVaultCards();shareLoot();shareCards(true)
 }
 // One guest left. The room and everyone else carry on.
 function dropPlayer(p){
@@ -4627,6 +5084,7 @@ function endRoom(msg=''){
  $('#invite').hidden=$('#chooseJob').hidden=true
  $('#roomPassword').value='';updateDeploy()
  $('#cancelRoom').textContent='Back'
+ if(hubTab===8&&!inJob)hub(8)
  if(msg){netText(msg);if(!inJob&&!$('#lobby').open)$('#lobby').showModal()}
  else $('#lobby').close()
 }
@@ -4655,7 +5113,7 @@ function showParty(r){
  const n=r.party.length,me=r.host?1:r.seat
  $('#partyList').replaceChildren(...r.party.map(seat=>{
   const el=document.createElement('span')
-  el.style.color=seatColor[seat];el.textContent=playerName(seat)+(seat===me?' (you)':'')
+  el.style.color=seatColor[seat];el.textContent=playerName(seat)
   return el
  }))
  $('#partyInfo').textContent=n+' / '+maxParty+' players · '+'You are '+seatName[me].toLowerCase()+'.'+(r.host&&n<maxParty?r.friends?' Invite friends to fill the party.':' Share the name or code, plus the password.':'')
@@ -4718,8 +5176,8 @@ function readSave(o){
  const specials=specialIds.filter(id=>starterTools.includes(id)||has(o.specials,id))
  const bring=fixedSlots(Array.isArray(o.bring)?o.bring:[],mine,maxBring)
  if(!bring.some(Boolean))bring[0]='gun'
- return {v:2,cash:o.cash,owned:mine,bring,classes,specials,tools:fixedSlots(Array.isArray(o.tools)?o.tools:starterTools,specials,maxSpecials),
-  starter:mine.includes(o.starter)?o.starter:undefined,name:cleanName(o.name),best:jobs.map((_,i)=>amount(o.best?.[i])?o.best[i]:0)}
+ return {v:2,home:readHome(o.home),career:readCareer(o.career),cash:o.cash,owned:mine,bring,classes,specials,tools:fixedSlots(Array.isArray(o.tools)?o.tools:starterTools,specials,maxSpecials),
+  starter:mine.includes(o.starter)?o.starter:undefined,card:readCard(o.card),name:cleanName(o.name),best:jobs.map((_,i)=>amount(o.best?.[i])?o.best[i]:0)}
 }
 const savesBox=$('#saves'),oldSaveKey=saveKey+'.before-move'
 const aboutSave=p=>cashText(p.cash)+', '+p.owned.length+' classes, best level '+Math.max(...p.owned.map(k=>p.classes[k].level))
@@ -5248,7 +5706,7 @@ updateBar.lastElementChild.onclick=()=>location.replace(location.pathname+'?buil
 checkUpdate();setInterval(checkUpdate,120000)
 addEventListener('focus',checkUpdate)
 // Raise this when old and new builds cannot play together. Rooms compare it before anything else.
-const netVersion=32
+const netVersion=33
 // The room code is a short alias for the normalized name. Neither is a password.
 const roomBytes=s=>new TextEncoder().encode(s)
 async function roomAlias(name){
@@ -5350,7 +5808,7 @@ async function connectRoom(host,ticket){
     if(r.players.length>=maxParty-1)return refuse('full')
     if(inJob&&!done)return refuse('busy')
     p.seat=[2,3,4].find(n=>!r.players.some(q=>q.seat===n))
-    p.team=readTeam(d.crew,p.seat);p.tools=readTools(d.tools);p.name=cleanName(d.name)
+    p.team=readTeam(d.crew,p.seat);p.tools=readTools(d.tools);p.name=cleanName(d.name);p.card=takeCard(d.card)
     clearTimeout(p.timeout);p.last=Date.now()
     r.pending.delete(p);r.players.push(p)
     link.send({type:'ready',seat:p.seat,loot:lootBeside(p)})
@@ -5381,7 +5839,7 @@ async function connectRoom(host,ticket){
     }else if(expected==='verified'&&await verify('host',d.signature)){
      if(!current())return
      r.name=String(d.name).slice(0,36);stage='ready'
-     link.send({type:'hello',name:cleanName(profile.name),crew:myTeam(),tools:packedTools()})
+     link.send({type:'hello',name:cleanName(profile.name),crew:myTeam(),tools:packedTools(),card:myCard()})
     }else if(expected==='hello'){
      admit(d)
     }else if(expected==='ready'&&d.seat!==1&&seatColor[d.seat]){
@@ -5407,14 +5865,14 @@ function receive(r,d,p){
   if(d.type==='wallet'&&inJob&&!w&&!p.away&&!p.funded&&Number.isSafeInteger(d.amount)&&d.amount>=0){
    p.stake=p.money=d.amount;p.funded=true;allFunded=r.players.every(p=>p.funded);return
   }
-  if(d.type==='hello'&&(!inJob||done)&&!p.away){p.team=readTeam(d.crew,p.seat);p.tools=readTools(d.tools);refreshVaultCards();shareLoot()}
+  if(d.type==='hello'&&(!inJob||done)&&!p.away){p.team=readTeam(d.crew,p.seat);p.tools=readTools(d.tools);p.card=takeCard(d.card);refreshVaultCards();shareLoot();shareCards()}
   if(d.type==='ack'&&Number.isInteger(d.seq)&&d.seq<=p.seq)p.ack=Math.max(p.ack,d.seq)
   if(d.type==='order'&&!r.settled)runOrder(p,d)
   if(d.type==='perk'&&!p.away)takePick(r,p,d)
   if(d.type==='prep'&&!p.away&&planOpen(r)&&d.site===mission){p.prep=d.on===true;prepChanged()}
   if(d.type==='name'){p.name=cleanName(d.name);nameParty(r);send({type:'names',names:r.names});showNames(r)}
   if(d.type==='returned'&&p.away){
-   p.team=readTeam(d.crew,p.seat);p.tools=readTools(d.tools);p.away=false
+   p.team=readTeam(d.crew,p.seat);p.tools=readTools(d.tools);p.card=takeCard(d.card);p.away=false;shareCards()
    r.settled=r.players.some(p=>p.away)
    updateDeploy();refreshVaultCards();shareLoot()
   }
@@ -5425,6 +5883,7 @@ function receive(r,d,p){
   r.party=d.party;r.names=readNames(d.names);showParty(r);return
  }
  if(d.type==='names'){r.names=readNames(d.names);showNames(r);return}
+ if(d.type==='cards'){takeCards(r,d.cards);return}
  if(d.type==='plan'){takePlan(r,d.plan);return}
  if(d.type==='bonus'){r.partyLoot=!!d.loot;refreshVaultCards();return}
  if(r.settled)return
@@ -5524,11 +5983,11 @@ const told_=()=>shared?.n
 const near=v=>Math.round(v*10)/10
 const points=path=>path?.map(p=>({x:near(p.x),y:near(p.y)}))||[]
 const some=(a,keys)=>Object.fromEntries(keys.map(k=>[k,a[k]]))
-const crewKeys=['num','bomb','facing','id','k','lv','life','top','armor','armorTop','dir','blind','gassed','markUntil','bags','toVan','helping','toSafe','cargo']
-const copKeys=['jammedUntil','id','k','role','shield','facing','kits','life','max','dir','slowUntil','frozenUntil','spotUntil','scanTime']
+const crewKeys=['exposure','num','bomb','facing','id','k','lv','life','top','armor','armorTop','dir','blind','gassed','markUntil','bags','toVan','helping','toSafe','cargo']
+const copKeys=['laser','rally','jammedUntil','id','k','role','shield','facing','kits','life','max','dir','slowUntil','frozenUntil','spotUntil','scanTime']
 const camKeys=['id','k','lv','heading','life','power','glitch','x','y']
 const gearKeys=['id','k','heading','charge','ready','alert','x','y']
-const baseKeys=['dir','blind','gassed','armor','markUntil','defending','bags','aboard','toVan','helping']
+const baseKeys=['cargo','dir','blind','gassed','armor','markUntil','defending','bags','aboard','toVan','helping']
 const whoKey=m=>(m.seat||1)+m.k
 // What only this guest needs. Crew files go out only when something in them changes.
 function packFor(p,files){
@@ -5556,7 +6015,7 @@ function queueBangs(r){
 function packState(){
  const at=a=>({x:near(a.x),y:near(a.y)})
  return {
-  t,allFunded,votes,earned,committedCut,hp,w,running,left,work,bonusLoot,jailed,spares,backupTime,overtime,forecast,waveTime,jammed,
+  t,batteryLife,empUntil,allFunded,votes,earned,committedCut,hp,w,running,left,work,bonusLoot,jailed,spares,backupTime,overtime,forecast,waveTime,jammed,
   kitUses,packs:packs.map(at),
   banner,cache,hazards:hazards.map(h=>some(h,['x','y','kind','radius','delay','life'])),clouds,downed:downed.map(at),
   chopper:chopper&&{...at(chopper),left:chopper.left},
@@ -5568,7 +6027,7 @@ function packState(){
   crew:crew.map(a=>({...at(a),...some(a,crewKeys),who:whoKey(a.who),path:points(a.path)})),
   cops:cops.map(a=>({...at(a),...some(a,copKeys),lock:idOf(a.lock)})),
   cams:cameras.map(a=>some(a,camKeys)),gear:devices.map(a=>some(a,gearKeys)),
-  escape:escape&&{...some(escape,['side','arrive','left','total','banked','waiting','safeLeft','count','loaded']),aboard:escape.aboard.map(a=>({id:a.id,k:a.k,num:a.num,seat:ownerOf(a.who)})),ground:escape.ground.map(at)},
+  escape:escape&&{...some(escape,['side','arrive','left','total','safeLoaded','banked','waiting','safeLeft','count','loaded']),aboard:escape.aboard.map(a=>({id:a.id,k:a.k,num:a.num,seat:ownerOf(a.who)})),ground:escape.ground.map(at)},
   shared,voters:voters(),
   paused:halted(),menu:$('#abort').open||$('#mix').open
  }
@@ -5585,7 +6044,7 @@ function returnToParty(msg=''){
  if(!r.host){
   if(!r.settled&&r.site==null)return hub(3,msg)
   r.site=null;r.live=false;r.settled=false
-  send({type:'returned',crew:myTeam(),tools:packedTools()})
+  send({type:'returned',crew:myTeam(),tools:packedTools(),card:myCard()})
  }
  hub(r.host||r.plan?0:3,msg||(r.host?'Party connected · Pick your next job.':'Party connected · Pick your crew while the host chooses a job.'))
 }
@@ -5660,7 +6119,8 @@ function applyState(r,d){
  const drift=d.t-t
  if(Math.abs(drift)>.3){t=d.t;until+=drift}else t+=drift*.15
  if(d.escape&&!escape||d.running&&(mode==='door'||classIds.includes(mode)))dropTool()
- ;({allFunded,votes,earned,hp,w,running,left,work,bonusLoot,jailed,backupTime,overtime,forecast,waveTime,jammed,banner,cache,hazards,downed}=d)
+ if(batteryLife!==d.batteryLife)$('#cam small').textContent='90° · '+d.batteryLife+'s'
+ ;({batteryLife,empUntil,allFunded,votes,earned,hp,w,running,left,work,bonusLoot,jailed,backupTime,overtime,forecast,waveTime,jammed,banner,cache,hazards,downed}=d)
  packs=d.packs
  if(!held){kitUses=d.kitUses;money=d.money;spares=d.spares;committedCut=d.committedCut}
  if(clouds.length!==d.clouds.length)sightVersion++
@@ -5737,10 +6197,11 @@ function showResults(o,pay){
  decision.close()
  $('#crewReport').innerHTML=crewReport()
  $('#results h2').textContent=endings[o.title]
- const loot=o.vaultGross+o.bonusLoot,profit=pay+o.returned+o.refund-o.stake-o.upgrades
+ const loot=o.vaultGross+o.bonusLoot,profit=jobProfit(o,pay)
  $('#results p').innerHTML=[
   jobs[mission][0]+' · Wave '+o.wave+' · '+o.jailed+' arrested',
   'Vault '+cashText(o.vaultGross)+' / '+cashText(vaultLimit)+(o.bonusLoot?' + bonus '+cashText(o.bonusLoot):''),
+  ...(o.prize?['Trophy secured · '+sideJobs[mission].prize]:[]),
   'Crew cut −'+cashText(loot-o.net)+' · Net '+cashText(o.net),
   o.count?'Loaded '+o.loaded+' / '+o.count+' bags · Secured '+cashText(o.gross):'No bags loaded · $0',
   ...(o.stake||o.returned||o.upgrades?['You brought '+cashText(o.stake)+(o.upgrades?' + '+cashText(o.upgrades)+' upgrades':'')+' · Unused cash returned '+cashText(o.returned)+(o.refund?' · Crew refund '+cashText(o.refund):'')]:[]),
@@ -5754,13 +6215,14 @@ function settleRoom(pay,end=null){
  stopStream(r)
  for(const p of r.players){
   const log=[...jobLog].filter(([m])=>m.seat===p.seat).map(([m,v])=>[m.k,v])
-  const friendEnd=end&&{...end,stake:p.stake,upgrades:costFor(p.seat),returned:end.title===1?0:p.unspent,refund:end.title===1?0:crewRefund(p.seat)}
+  const friendEnd=end&&{...end,used:deployments[p.seat],stake:p.stake,upgrades:costFor(p.seat),returned:end.title===1?0:p.unspent,refund:end.title===1?0:crewRefund(p.seat)}
   p.away=true
   sendTo(p,{type:'result',pay:share,stats:Object.values(p.team).map(m=>[m.k,progressOf(m)]),end:friendEnd,log})
  }
  r.settled=true
 }
 function takeResult(r,d){
+ if(r.settled)return
  if(!Number.isInteger(d.pay)||d.pay<0||d.pay>1e7||!Array.isArray(d.stats)||!d.stats.every(([k])=>r.team[k]&&owns(k)))throw Error()
  const stats=d.stats.map(([k,m])=>[k,readProgress(m)]),end=d.end
  if(end&&!(endings[end.title]&&['wave','jailed','loaded','count','stake','returned','refund','upgrades','vaultGross','bonusLoot','net','gross'].every(k=>Number.isInteger(end[k]))&&end.returned>=0&&end.returned<1e7&&end.refund>=0&&end.refund<1e7))throw Error()
@@ -5770,6 +6232,7 @@ function takeResult(r,d){
  profile.cash+=d.pay+(end&&paidIn?end.returned+end.refund:0);profile.best[r.site]=Math.max(profile.best[r.site],d.pay)
  jobLog=new Map()
  for(const [k,v] of d.log)if(r.team[k])jobLog.set(profile.classes[k],{xp:Number(v.xp)||0,from:Number(v.from)||1,gained:v.gained.filter(id=>Object.hasOwn(traits,id)),arrested:Number(v.arrested)||0})
+ recordJob(end,d.pay,r.site)
  settleEffects();save()
  if(end)showResults(end,d.pay)
  else returnToParty('The host ended this job. '+(paidIn&&totalCost()?'Total loss '+cashText(totalCost())+'. ':'')+'Choose your crew for the next one.')
