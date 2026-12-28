@@ -612,9 +612,10 @@ body{margin:0;align-items:safe center;overflow-x:hidden}
 </style>
 <script>
 // release.ps1 counts this up with every release. Do not change it by hand.
-const buildNumber=68
+const buildNumber=69
 // The Updates tab, newest first. Every release adds a line here for its own build number, in plain words for players.
 const updates=[
+ [69,'Keep going without the safecracker',['Once a vault is open, losing the safecracker no longer ends the job. The van comes straight away and your crew can still carry out the packed bags.','You still lose if they go down before a vault is open, or if nobody from your crew gets away.']],
  [68,'Class and police balance',['Medics hit harder: 20 damage instead of 15.','Medics heal 25 HP every 3 seconds instead of 18 every 4. They now heal the safecracker too.','Juggernaut: the Gunplay path has new skills, so a fully trained one no longer deals over three times the damage of a Heavy Gunner.','SMG Specialist: Heavy rounds gives 35% more damage instead of 20%. Shield Specialist: 19 damage instead of 16.','Fewer police for parties, and they arrive less quickly. Union Bank waves 3 and 4 build up more gently.']],
  [67,'Engineer repairs',['Engineers repair barricades, reinforced barricades and door barriers. A wrench shows each repair.','Repair kit doubles repairs. Field workshop services all nearby gear every 3 seconds. Destroyed gear stays destroyed.']],
  [66,'Meridian Trust',['New map with three linked sections: Banking hall, Upstairs offices and Basement. Stairs and a lift join them.','Click a picture under the map, or press Q, to look at another section. Select someone and click a stair or lift to send them through.','Find the keycard upstairs, then send your safecracker to a second vault in the basement for more money.','The main vault keeps its progress while they are away. Police follow the safecracker and can also come in by the fire stairs and the loading ramp.']],
@@ -3284,10 +3285,23 @@ function drawEvents(){
 // Escape: carry the bags to the van before it leaves.
 let escape=null
 const exits=[{x:63,y:245},{x:897,y:245},{x:480,y:424}]
-const boarded=()=>escape?escape.aboard.length+(base.aboard?1:0):0
+const boarded=()=>escape?escape.aboard.length+(base.aboard&&!base.lost?1:0):0
+// Once a vault is open the crew can finish the job without the safecracker. `lost` goes with `aboard`,
+// so police, drawing and healing already leave them out.
+function loseCracker(){
+ if(work<24&&second.work<24||!crew.length&&!escape?.aboard.length)return false
+ base.lost=true;hp=0;jailed++;votes={}
+ if(escape)dropBags(base);else startEscape()
+ Object.assign(base,{aboard:true,path:[],toVan:false,helping:false,recovering:false,defending:false,x:480,y:-2000});delete base.view
+ if(sel===base)sel=null
+ announce('SAFECRACKER DOWN',(escape.waiting?'Haul the bags to the ':'Get your crew to the ')+escape.door.name.toLowerCase()+' door before the van leaves',true)
+ return true
+}
+const canDrive=()=>base.aboard&&(!base.lost||escape.aboard.length>0)
+const canHaul=()=>escape.waiting>0&&(!base.aboard||base.lost&&!escape.aboard.length&&crew.some(a=>mine(a)&&!a.helping&&!a.toVan))
 const bagCash=()=>escape?.banked||0
 function resetEscape(){
- escape=null;base.x=vaultFront.x;base.y=70;base.path=[];base.bags=0;base.recovering=base.helping=base.aboard=base.toVan=false;delete base.view
+ escape=null;base.x=vaultFront.x;base.y=70;base.path=[];base.bags=0;base.recovering=base.helping=base.aboard=base.toVan=base.lost=false;delete base.view
 }
 function startEscape(){
  if(escape||done||!w)return
@@ -3309,7 +3323,7 @@ function startEscape(){
  base.fetch='vault'
  for(const a of crew){a.fought=true;a.cargo=[];a.bags=0;a.fetch='vault';a.toVan=a.helping=a.toSafe=a.recovering=false}
  for(const a of cops){a.replan=0;a.reserve=null}
- fetchBags(base)
+ if(!base.lost)fetchBags(base)
  announce('VAN AT THE '+doors[side].name.toUpperCase()+' DOOR',escape.waiting?'Click Haul bags or send a crew member to the vault':'Get your crew aboard before the van leaves',true)
 }
 function sendToVan(a,repeat=false){
@@ -3319,7 +3333,7 @@ function sendToVan(a,repeat=false){
  if(a!==base)a.recovering=false
 }
 // Whoever is in the van, in the order drawn above it. Clicking one sends them back out for bags.
-const riders=()=>escape&&!escape.arrive?[...(base.aboard?[base]:[]),...escape.aboard]:[]
+const riders=()=>escape&&!escape.arrive?[...(base.aboard&&!base.lost?[base]:[]),...escape.aboard]:[]
 const bagsOutside=()=>escape.waiting+escape.ground.length
 function riderSpot(i,n){
  const row=Math.floor(i/8),wide=Math.min(8,n-row*8),{x,y}=escape.zone
@@ -3358,7 +3372,7 @@ function fetchDropped(a){
 }
 function recoverDropped(){
  const e=escape
- if(!base.aboard||!e.ground.length)return
+ if(!base.aboard||base.lost||!e.ground.length)return
  const bag=e.ground.slice().sort((a,b)=>dist(e.zone,a)-dist(e.zone,b))[0]
  const path=route(e.zone,bag)
  if(!path.length)return note('No path to this bag')
@@ -3501,7 +3515,7 @@ function driveOff(){
  for(const a of [...crew,...(base.aboard?[]:[base])])if(dist(a,e.zone)<40)board(a)
  for(const a of [...crew]){crew.splice(crew.indexOf(a),1);jailed++;arrested(a)}
  if(!base.aboard)jailed++
- finish(!base.aboard)
+ finish(base.lost?!e.aboard.length:!base.aboard)
 }
 function escapeMessage(){
  const e=escape
@@ -4775,7 +4789,7 @@ function settleVotes(){
  const agreed=kind=>voters().every(seat=>votes[seat]===kind)
  if(!escape&&agreed('escape'))startEscape()
  else if(!escape&&!running&&agreed('go'))nextWave()
- else if(escape&&base.aboard&&agreed('drive')){votes={};driveOff()}
+ else if(escape&&canDrive()&&agreed('drive')){votes={};driveOff()}
 }
 function approve(kind){
  if(!coop())return true
@@ -4831,7 +4845,7 @@ function actionLabel(kind,normal){
  if(Object.values(votes).includes(kind))return kind==='go'||kind==='start'?'Ready up ▶':kind==='escape'?'Agree to escape':kind==='back'?'Agree to leave':'Agree to drive off'
  return normal
 }
-$('#go').onclick=()=>chooseAction(escape?(base.aboard?'drive':'haul'):w?'go':'start')
+$('#go').onclick=()=>chooseAction(escape?(base.aboard&&!canHaul()?'drive':'haul'):w?'go':'start')
 function nextWave(){if(escape||running)return
  if(w===0){
   if(profile.cash<totalCost())return note('Insufficient stash · Return to missions')
@@ -4849,7 +4863,7 @@ function nextWave(){if(escape||running)return
 
  tell(mission===1?['','All three entrances active','SWAT entering the lobby','Recon drones incoming','SWAT reinforcements'][w]:['','Safecracker working · Cover both side entrances','Watch the main entrance too!','Armoured SWAT incoming','Drones mark exposed crew · Break line of sight'][w])
 }
-$('#out').onclick=()=>{chooseAction(escape?base.aboard&&!crew.length&&escape.ground.length?'recover':'board':w?'escape':'back');if(isGuest())mode=null}
+$('#out').onclick=()=>{chooseAction(escape?base.aboard&&!base.lost&&!crew.length&&escape.ground.length?'recover':'board':w?'escape':'back');if(isGuest())mode=null}
 $('#again').onclick=()=>{dlg.close();returnToParty()}
 // Half the hire price comes back for each crew member who gets away in the van.
 const crewRefund=seat=>crew.reduce((sum,a)=>sum+((a.who?.seat||1)===seat?Math.floor((a.paid||0)/2):0),0)
@@ -5102,7 +5116,8 @@ coordinatedAdvance(a,b,mark,dt*(a.rally>t?1.18:1))
 if(a.via&&dist(a,a.via[0])<30){a.via.shift();if(!a.via.length)a.via=null}
 a.moving=a.x!==xBefore||a.y!==yBefore
 }
-if(hp<=0){hp=0;jailed++;finish(true)}
+if(hp<=0&&!base.lost&&!loseCracker()){hp=0;jailed++;finish(true)}
+else if(base.lost&&!crew.length&&!escape.aboard.length)finish(true)
 else if(!escape&&!left&&!cops.length&&!doors.some(d=>d.waiting.length)){base.defending=false;for(const p of [...crew,base])p.blind=p.gassed=p.markUntil=0;hazards=[];downed=[];clouds=[];sightVersion++;running=false;backupTime=0;clearEvents();for(let a of crew)waveSurvived(a)
  save()
  if(loadout.has('med'))hp=Math.min(100,hp+30)
@@ -5221,8 +5236,8 @@ effects=effects.filter(a=>a.time>0)
 for(let [id,v] of Object.entries({
  cashTitle:escape?'SECURED':'YOUR CASH',cash:escape?cashText(bagCash()):cashText(money),
  hp:escape?escape.loaded+' / '+escape.count+' loaded':packedBags()+' / '+bagCount+(second.work?' + '+secondBags()+' / '+second.count:'')+(countSafe.bags?' + '+countSafe.bags:'')+' · '+cashText(netLoot())+' net',
- status:hp+' HP'+(base.armor?' +'+base.armor:'')+' · '+(base.aboard?'Aboard':incapacitated(base)?'Stunned':escape?(base.bags?'Carrying '+base.bags:'Running'):second.at==='walk'?'Walking':jammed?'Drill jammed':base.defending?'Defending':overtime?'Overtime':cooling()?'Cooling':!running?'Ready':siteDone()?'Guarding':siteWork()>=24?'Packing':'Drilling'),wave:String(w),cut:cut()+'%',vaultPay:escape?'LOOT '+cashText(escape.total):(mission===7?'VAULTS ':'VAULT ')+cashText(vaultLimit+second.limit)+(vaultBoost?' (+15%)':''),
- go:escape?(!base.aboard?escape.waiting?'Haul bags':escape.count?'Loading van':'To the van':actionLabel('drive',crew.length?'Drive off · Leave '+crew.length:'Drive off ▶')):running?'In combat':!w?coop()&&!allFunded?'Waiting for cash':actionLabel('start','Wave 1 · '+cashText(totalCost())+' ▶'):actionLabel('go',(coop()?'Ready for wave ':'Start wave ')+(w+1)+' ▶'),cost:cameraSelected?(sel.lv?'High mount':cashText(raiseCost)+' · Raise'):sel?sel.lv?'Max level':'$200 · +65% DMG':'Select unit',hint:t<until?tip:escape?(sel&&sel.k!=='cam'?'Click the vault'+(escape.safeLeft?' or bonus':'')+' to haul bags, the van to board, or the floor to hold':riders().length&&bagsOutside()?'Click someone above the van to send them back for bags':escape.waiting?'Haul bags sends your crew · Or select one and click the vault · Two bags each':'Send your crew to the van · Only loaded bags pay'):equipment[mode]?(aim?'Aim · Click to place':specialHint(mode))+' · Right-click cancels':mode==='door'?'Click a highlighted entrance · '+cashText(price.door)+' per door · Hold Shift to secure several · Right-click cancels':mode==='bar'?(aim?'Move to rotate · Click to build for $75 · Right-click cancels':'Click the center, then aim · Right-click cancels'):aim?'Aim the blue cone · Click to install · Right-click cancels':mode==='cam'?'Click a camera position, then aim · Right-click cancels':cameraSelected?sel.life+' HP · '+(sel.nvg?(backupTime&&!cameraOn(sel)?'NVG offline · ':'NVG · '):'')+(station('powerbox',sel)?'Local power · R rotates':sel.power?Math.ceil(sel.power)+'s · R rotates · '+(sel.lv?'Sees over barricades':'Raise to see over barricades'):'Offline · Battery empty'):mode?'Click the floor to place · Hold Shift for ranges · Right-click to stop':sel?(mouse&&floor(mouse)?visible(sel,mouse)?Math.round(accuracy(sel,mouse)*100)+'% hit chance'+(covered(sel,mouse)?' · Cover −'+Math.round(100*covered(sel,mouse))+'%':''):!inLight(sel,mouse)?'Too dark to see':'Blocked by cover':'Green shows line of sight')+' · Click floor to move · Hold Shift for ranges':mission===7?secondHint():!running&&work>=24?(packedBags()===bagCount?'Vault empty · Escape or keep playing':(packedBags()?'Escape now or start':'Start')+' the next wave to pack more bags'):cooling()?'Drill cooling · Start the next wave to resume cracking the vault':'Guard the safecracker · Point at crew and hold Shift for ranges'})){let el=$('#'+id);if(el.textContent!==v)el.textContent=v}
+ status:hp+' HP'+(base.armor?' +'+base.armor:'')+' · '+(base.lost?'Down':base.aboard?'Aboard':incapacitated(base)?'Stunned':escape?(base.bags?'Carrying '+base.bags:'Running'):second.at==='walk'?'Walking':jammed?'Drill jammed':base.defending?'Defending':overtime?'Overtime':cooling()?'Cooling':!running?'Ready':siteDone()?'Guarding':siteWork()>=24?'Packing':'Drilling'),wave:String(w),cut:cut()+'%',vaultPay:escape?'LOOT '+cashText(escape.total):(mission===7?'VAULTS ':'VAULT ')+cashText(vaultLimit+second.limit)+(vaultBoost?' (+15%)':''),
+ go:escape?(!canDrive()||canHaul()?canHaul()?'Haul bags':escape.count?'Loading van':'To the van':actionLabel('drive',crew.length?'Drive off · Leave '+crew.length:'Drive off ▶')):running?'In combat':!w?coop()&&!allFunded?'Waiting for cash':actionLabel('start','Wave 1 · '+cashText(totalCost())+' ▶'):actionLabel('go',(coop()?'Ready for wave ':'Start wave ')+(w+1)+' ▶'),cost:cameraSelected?(sel.lv?'High mount':cashText(raiseCost)+' · Raise'):sel?sel.lv?'Max level':'$200 · +65% DMG':'Select unit',hint:t<until?tip:escape?(sel&&sel.k!=='cam'?'Click the vault'+(escape.safeLeft?' or bonus':'')+' to haul bags, the van to board, or the floor to hold':riders().length&&bagsOutside()?'Click someone above the van to send them back for bags':escape.waiting?'Haul bags sends your crew · Or select one and click the vault · Two bags each':'Send your crew to the van · Only loaded bags pay'):equipment[mode]?(aim?'Aim · Click to place':specialHint(mode))+' · Right-click cancels':mode==='door'?'Click a highlighted entrance · '+cashText(price.door)+' per door · Hold Shift to secure several · Right-click cancels':mode==='bar'?(aim?'Move to rotate · Click to build for $75 · Right-click cancels':'Click the center, then aim · Right-click cancels'):aim?'Aim the blue cone · Click to install · Right-click cancels':mode==='cam'?'Click a camera position, then aim · Right-click cancels':cameraSelected?sel.life+' HP · '+(sel.nvg?(backupTime&&!cameraOn(sel)?'NVG offline · ':'NVG · '):'')+(station('powerbox',sel)?'Local power · R rotates':sel.power?Math.ceil(sel.power)+'s · R rotates · '+(sel.lv?'Sees over barricades':'Raise to see over barricades'):'Offline · Battery empty'):mode?'Click the floor to place · Hold Shift for ranges · Right-click to stop':sel?(mouse&&floor(mouse)?visible(sel,mouse)?Math.round(accuracy(sel,mouse)*100)+'% hit chance'+(covered(sel,mouse)?' · Cover −'+Math.round(100*covered(sel,mouse))+'%':''):!inLight(sel,mouse)?'Too dark to see':'Blocked by cover':'Green shows line of sight')+' · Click floor to move · Hold Shift for ranges':mission===7?secondHint():!running&&work>=24?(packedBags()===bagCount?'Vault empty · Escape or keep playing':(packedBags()?'Escape now or start':'Start')+' the next wave to pack more bags'):cooling()?'Drill cooling · Start the next wave to resume cracking the vault':'Guard the safecracker · Point at crew and hold Shift for ranges'})){let el=$('#'+id);if(el.textContent!==v)el.textContent=v}
 for(const k in {...price,...equipment}){
  const el=$('#'+k)
  el.classList.toggle('active',k===mode)
@@ -5247,8 +5262,8 @@ for(const k in kits){
  if(small.textContent!==text)small.textContent=text
  if(!n)$('#'+k).disabled=true
 }
-$('#go').disabled=escape?base.aboard?sittingOut():!escape.waiting:running||!w&&coop()&&!allFunded||sittingOut();$('#out').disabled=!w&&coop()&&!allFunded||!escape&&sittingOut()
-const outText=escape&&base.aboard&&!crew.length&&escape.ground.length?'Recover bag':escape?(coop()?'My crew to van':'Crew to van'):w?actionLabel('escape','Escape'):actionLabel('back','Leave setup')
+$('#go').disabled=escape?base.aboard?!canHaul()&&(sittingOut()||!canDrive()):!escape.waiting:running||!w&&coop()&&!allFunded||sittingOut();$('#out').disabled=!w&&coop()&&!allFunded||!escape&&sittingOut()
+const outText=escape&&base.aboard&&!base.lost&&!crew.length&&escape.ground.length?'Recover bag':escape?(coop()?'My crew to van':'Crew to van'):w?actionLabel('escape','Escape'):actionLabel('back','Leave setup')
 if($('#out').textContent!==outText)$('#out').textContent=outText
 $('#up').disabled=!sel||!!sel.lv||money<(cameraSelected?raiseCost:200)
 }
@@ -6576,7 +6591,7 @@ updateBar.lastElementChild.onclick=()=>location.replace(location.pathname+'?buil
 checkUpdate();setInterval(checkUpdate,120000)
 addEventListener('focus',checkUpdate)
 // Raise this when old and new builds cannot play together. Rooms compare it before anything else.
-const netVersion=37
+const netVersion=38
 // The room code is a short alias for the normalized name. Neither is a password.
 const roomBytes=s=>new TextEncoder().encode(s)
 async function roomAlias(name){
@@ -6808,7 +6823,7 @@ function perform(kind,p,id=acting?.hit){
  if(kind==='up')upgradeUnit()
  if(kind==='battery')replaceBattery()
  if(kind==='rotate'&&sel?.k==='cam'){sel.heading+=Math.PI/4;until=0}
- if(kind==='haul'&&escape&&escape.waiting&&!base.aboard)haulBags()
+ if(kind==='haul'&&escape&&escape.waiting&&(!base.aboard||base.lost))haulBags()
  if(kind==='cancel')delete votes[seatOf()]
  if(kind==='start'&&!w&&!running&&(!coop()||allFunded)&&approve(kind))nextWave()
  if(kind==='go'&&w&&!running&&!escape&&approve(kind))nextWave()
@@ -6817,7 +6832,7 @@ function perform(kind,p,id=acting?.hit){
  if(kind==='back'&&!w&&approve(kind))leaveSetup()
  if(kind==='board'&&escape)everyoneToVan()
  if(kind==='recover'&&escape)recoverDropped()
- if(kind==='drive'&&escape&&base.aboard&&approve(kind))driveOff()
+ if(kind==='drive'&&escape&&canDrive()&&approve(kind))driveOff()
 }
 // Runs a guest's action on the host, with the guest's own selection and tool in hand.
 function runOrder(friend,o){
@@ -6860,7 +6875,7 @@ const crewKeys=['exposure','num','bomb','facing','id','k','lv','life','top','arm
 const copKeys=['laser','rally','jammedUntil','id','k','role','shield','facing','kits','life','max','dir','slowUntil','frozenUntil','spotUntil','scanTime']
 const camKeys=['nvg','upgraded','id','k','lv','heading','life','power','glitch','x','y']
 const gearKeys=['upgraded','id','k','heading','charge','ready','alert','x','y']
-const baseKeys=['cargo','dir','blind','gassed','armor','markUntil','defending','bags','aboard','toVan','helping']
+const baseKeys=['cargo','dir','blind','gassed','armor','markUntil','defending','bags','aboard','toVan','helping','lost']
 const whoKey=m=>(m.seat||1)+m.k
 // What only this guest needs. Crew files go out only when something in them changes.
 function packFor(p,files){
