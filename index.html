@@ -700,9 +700,10 @@ body.partyWaits #hub{padding-bottom:84px}dialog:has(>#waiting:not([hidden])):aft
 </style>
 <script>
 // release.ps1 counts this up with every release. Do not change it by hand.
-const buildNumber=85
+const buildNumber=86
 // The Updates tab, newest first. Every release adds a line here for its own build number, in plain words for players.
 const updates=[
+ [86,'Clearer characters',['The coloured skill numbers no longer follow your crew around. Only the number you press to select them is left.','Click a crew member to see their skills in the panel.']],
  [85,'The van can be late',['About 1 escape in 4, the van gets held up on the way. You have to hold out for another 15 to 25 seconds while police keep coming.','An alert, a sound and a countdown tell you when it happens. The van still waits its full time once it arrives.']],
  [84,'Know when your party is waiting',['When friends ready up, a bar shows it in every menu, with a button to take you there. It also shows inside windows like skill trees.','If everyone is waiting for you, the bar flashes, a sound plays and the browser tab says Ready up.','The host can now open Classes, Specials, the Hideout and other menus without cancelling the job or clearing who is ready.']],
  [83,'Van gunner you can see',['The van gunner now has a mounted gun that turns, flashes and fires bright bullets. A counter shows how many police they have taken down.','They see over furniture, shelves and pillars. Only walls block them. Blackouts do not stop them.','Police the gunner can see now show up for everyone, and the area they cover is lit and outlined.']],
@@ -4544,13 +4545,6 @@ const trained=m=>tier(m,'power')+tier(m,'move')+tier(m,'guard')
 const trainedIn=m=>Object.keys(branches).filter(b=>tier(m,b)).sort((a,b)=>tier(m,b)-tier(m,a))
 // Every skill they own, for the file shown before and after hiring.
 const skillChips=m=>trained(m)?'<div class="traits">'+Object.keys(branches).flatMap(b=>skillTrees[m.k][b].slice(0,tier(m,b)).map(([name,text])=>'<span style="color:'+branches[b]+'" title="'+text+'">★ '+name+'</span>')).join('')+'</div>':''
-function skillBadge(a){
- if(!a.who||!trained(a.who))return
- trainedIn(a.who).forEach((b,i)=>{
-  const x=Math.round(a.x)+8,y=Math.round(a.y)-22+i*11
-  rect(x-1,y-1,11,11,ink);rect(x,y,9,9,branches[b]);label(tier(a.who,b),x+5,y+8,ink,9)
- })
-}
 const skillSummary=m=>Object.keys(branches).filter(b=>tier(m,b)).map(b=>branchName(m,b)+' '+tier(m,b)).join(' · ')
 function skillIcon(v,art,color,dim){
  v.width=v.height=32;c=v.getContext('2d');c.scale(2,2)
@@ -6235,7 +6229,7 @@ if(running)for(const p of [base,...crew]){
 for(let a of [...crew,...cops.filter(spotted)]){
  if(a.who)drawSpecialist(a)
  if(a.who&&coop())ownerRing(a)
- unit(a);skillBadge(a)
+ unit(a)
  if(a.jammedUntil>t)ring(a.x,a.y,15,'#62e5ff')
  if(a.frozenUntil>t)ring(a.x,a.y,14,'#6edde9')
  else if(a.slowUntil>t)ring(a.x,a.y,12,'#ffae57')
