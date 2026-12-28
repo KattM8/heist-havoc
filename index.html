@@ -275,7 +275,7 @@ body:has(#hub:not([hidden])){background:radial-gradient(ellipse at 52% 28%,#2031
 <header><h1>HEIST <em>HAVOC</em></h1><input class="myName" aria-label="Your name" title="Your name in co-op" maxlength="12" placeholder="Your name" autocomplete="off" spellcheck="false"><button id="account" hidden>Log in</button><button id="friendsBtn" hidden>Friends</button><button id="online">Online co-op</button><button id="openSaves" title="Move your progress to another browser">Move save</button><button class="soundToggle">♫ Sound</button><div><small>STASH</small><b id="stash"></b></div></header>
 <div id="alerts" role="status"></div>
 <div id="update" role="status" hidden><span></span><button>Refresh</button></div>
-<nav><button>Missions</button><button>Classes</button><button>Specials</button><button>Crew</button></nav>
+<nav><button>Missions</button><button>Classes</button><button>Specials</button><button>Crew</button><button>Updates</button></nav>
 <h2 id="heading"></h2><p id="intro"></p><section id="budget" hidden>
  <div><label for="stake">BRING FROM STASH</label><div class="cashField">$<input type="number" min="0" step="1" id="stake" value="0"></div></div>
  <div class="presets"><button data-funds="0">Clear</button><button data-funds="250">+$250</button><button data-funds="500">+$500</button><button data-funds="all">All</button></div>
@@ -391,6 +391,11 @@ body{margin:0;align-items:safe center;overflow-x:hidden}
 #file .who b{display:block;font-size:14px!important;white-space:normal!important}
 #file .who span,#file .stats{font:500 11.5px/1.35 system-ui;color:#b1c5dd}
 
+#cards.log{grid-template-columns:minmax(0,820px)!important;gap:12px}
+#cards.log article{display:block;padding:15px 18px}
+#cards.log h3{margin:0;font:bold 18px system-ui;letter-spacing:0}
+#cards.log small{display:block;margin:0 0 3px;font:bold 13px system-ui;letter-spacing:0;color:#ffce54}
+#cards.log ul{margin:8px 0 0;padding-left:19px;font:15px/1.5 system-ui;color:#c3d1e2}
 #cards.files{grid-template-columns:repeat(auto-fill,minmax(255px,1fr))!important;gap:14px}
 #cards.files article>div{padding:15px;gap:9px}
 #cards.files .top{display:flex;align-items:center;gap:11px}
@@ -497,7 +502,33 @@ body{margin:0;align-items:safe center;overflow-x:hidden}
 </style>
 <script>
 // release.ps1 counts this up with every release. Do not change it by hand.
-const buildNumber=56
+const buildNumber=58
+// The Updates tab, newest first. Every release adds a line here for its own build number, in plain words for players.
+const updates=[
+ [58,'Updates tab',['See what changed in each build on the new Updates tab.']],
+ [57,'Ready to move',['Your starting character is already selected when a map loads.']],
+ [56,'Friends and invites',['Add friends by username and see who is online.','Invite a friend to your party with one button, or ask to join theirs. No room name or password needed.']],
+ [55,'Accounts',['New login screen. Your username and password save your progress online.','Log in on any computer to carry on. If two computers have different progress, you choose which to keep.']],
+ [54,'On the web',['The game tells you when a new build is ready.','Move save copies your progress to another browser.','Co-op says who needs to update when players have different builds.']],
+ [53,'Ranges and drops',['Hold Shift on a job to see how far everyone can see and shoot.','Distances are shown in steps instead of pixels.','Police drop cash and health packs more often.']],
+ [52,'Player scaling',['Bigger parties get a bigger vault and bigger bags, and face more police.','The first two waves stay easier for parties.']],
+ [51,'Ready up before a job',['Everyone readies up on the match upgrades screen, then the job starts by itself.','The host can start without waiting.']],
+ [50,'Metro Terminal',['New map with trains, platforms and gaps between the carriages.']],
+ [49,'Police rebalance',['Changed how many police come in each wave on every map.']],
+ [48,'Free starter choice',['Pick which class you start a job with for free.','Press Space to ready up. The host can start a wave without waiting.','Crew movement is tighter and easier to control.']],
+ [47,'Health, kits and skill resets',['Health bars are easier to read.','Buy health and armour kits, up to three of each per job.','Medic officers drop health packs.','Reset a skill tree for a fee.','Everyone readies up before each wave.']],
+ [46,'Clearer accuracy',['Classes and crew show their real chance to hit.']],
+ [45,'Grand Museum',['New and biggest map, with 15 rooms and three routes from every door.']],
+ [44,'Cash drops',['Some police drop $25 or $50 when they go down.']],
+ [43,'Cheaper slow mat',['Slow mats cost $25.']],
+ [42,'Same price for everyone',['Placing more crew no longer costs more each time.']],
+ [41,'Money back on escape',['Get half the hire price back for each crew member who escapes.']],
+ [40,'Usernames and shared upgrades',['Pick a username that friends see in co-op.','Anyone in the party can add match upgrades and choose how much cash to bring.']],
+ [39,'Number keys',['Placed crew show a number. Press it to select them.']],
+ [38,'Build numbers',['The build number shows beside the game’s name.']],
+ [37,'Go back for bags',['Send crew back out of the van to fetch more bags.','Bags from the casino safe wait to be carried out.']],
+ ['Earlier','Builds 1 to 36',['Classes with levels, skill trees and career effects.','Eight specialist classes and permanent specials.','Random events, blackouts and the getaway van.','Lucky Sevens Casino and Head Office.','Online co-op for up to four players.','Endless waves, crew cuts and the profit total.']]
+]
 document.title='Heist Havoc • Build '+buildNumber
 for(const el of document.querySelectorAll('h1,#partyTitle'))el.insertAdjacentHTML('beforeend','<span class="buildTag">Build '+buildNumber+'</span>')
 const $=s=>document.querySelector(s),map=$('#map'),ctx=map.getContext('2d'),dlg=$('#results')
@@ -3368,6 +3399,8 @@ function reset(){
   const spot=i<2?{x:area.m+(i?offset:-offset),y}:starterSpot(i%2?1:-1,offset,y)
   recruit(who.k,spot.x,spot.y,who)
  })
+ // Everyone starts with their own character selected, ready to move.
+ sel=crew.find(mine)||null
 }
 // Players 3 and 4 start beside the first two, on the nearest clear floor.
 function starterSpot(side,offset,y){
@@ -4151,6 +4184,15 @@ function takePlan(r,plan){
   hub(1)
  }else if(fresh)$('#message').textContent=playerName(1)+' picked '+jobs[plan.site][0]+'. Open Missions to see it.'
 }
+function updateList(cards){
+ cards.append(...updates.map(([build,title,lines])=>{
+  const card=document.createElement('article'),small=document.createElement('small'),h=document.createElement('h3'),list=document.createElement('ul')
+  small.textContent=build===buildNumber?'Build '+build+' · You are playing this one':typeof build==='number'?'Build '+build:build
+  h.textContent=title
+  list.append(...lines.map(text=>{const li=document.createElement('li');li.textContent=text;return li}))
+  card.append(small,h,list);return card
+ }))
+}
 function hub(tab=0,msg='',editing=false){
  if(tab===0&&seesPlan())tab=1
  else if(tab===1&&room?.ready&&!room.host&&!room.plan)tab=0
@@ -4176,7 +4218,7 @@ function hub(tab=0,msg='',editing=false){
  shareTeam();sharePlan(tab,editing)
  $('#cards').classList.toggle('shop',tab===1);$('#cards').classList.toggle('files',tab===2||tab===4)
  $('#cards').classList.toggle('kit',tab===3)
- $('#cards').classList.toggle('store',tab===4)
+ $('#cards').classList.toggle('store',tab===4);$('#cards').classList.toggle('log',tab===5)
  document.querySelectorAll('#groups button').forEach((button,i)=>{
   button.classList.toggle('active',i===group)
   const count=perks.slice(i*5,i*5+5).filter(([k])=>loadout.has(k)).length
@@ -4195,17 +4237,18 @@ function hub(tab=0,msg='',editing=false){
   $('#bill').textContent=(party?'Your upgrades ':'Upgrades ')+cashText(upgradeCost())+' · Your budget '+cashText(stake)
   updateDeploy()
  }
- $('#heading').textContent=['Choose a mission',jobs[mission][0]+' · Match upgrades','Unlock and train classes','Choose your crew','Unlock specials'][tab]
- $('#intro').textContent=['Bags hold $250, or $500 with Bigger bags. Carry two at a time. Elite SWAT every fifth wave. In a party the vault, the bags and the police all grow.','Choose your own crew and gear budget. Wave 1 charges your stash. If caught, you lose everything you brought.','Buy classes and train their skills here. Pick who comes along in Crew. A step is about one character wide. Hold Shift on a job to see ranges.','Pick up to four classes and four specials. Keep at least one class.','Unlock each special once with stash cash. Equip it in Crew and pay job cash each time you place it.'][tab]
+ $('#heading').textContent=['Choose a mission',jobs[mission][0]+' · Match upgrades','Unlock and train classes','Choose your crew','Unlock specials','What’s changed'][tab]
+ $('#intro').textContent=['Bags hold $250, or $500 with Bigger bags. Carry two at a time. Elite SWAT every fifth wave. In a party the vault, the bags and the police all grow.','Choose your own crew and gear budget. Wave 1 charges your stash. If caught, you lose everything you brought.','Buy classes and train their skills here. Pick who comes along in Crew. A step is about one character wide. Hold Shift on a job to see ranges.','Pick up to four classes and four specials. Keep at least one class.','Unlock each special once with stash cash. Equip it in Crew and pay job cash each time you place it.','Newest first.'][tab]
  if(tab===1&&party)$('#intro').textContent='Anyone can add upgrades and everyone gets them. You pay for the ones you add. The job starts when everyone is ready. Wave 1 charges your stash. If caught, you lose the cash you brought.'
  $('#message').textContent=(msg||'')+(persistent?'':' Progress is only available for this session.')
- document.querySelectorAll('#hub nav button').forEach((b,i)=>{const target=[0,2,4,3][i]
+ document.querySelectorAll('#hub nav button').forEach((b,i)=>{const target=[0,2,4,3,5][i]
   b.classList.toggle('active',target===tab||tab===1&&i===0)
   b.onclick=()=>hub(target,'',target===3&&(tab===1||editing))})
  const cards=$('#cards');cards.replaceChildren()
  if(tab===2)return classCards(cards)
  if(tab===3)return crewCards(cards,editing)
  if(tab===4)return specialsShop(cards)
+ if(tab===5)return updateList(cards)
  ;[jobs,perks.slice(group*5,group*5+5)][tab].forEach(([key,name,desc,cost,tag],i)=>{
  const card=document.createElement('article')
  const unlocked=tab===1?loadout.has(key):owns(key)
@@ -5396,7 +5439,7 @@ function receive(r,d,p){
   r.agreed=!late||!totalCost()
  ;r.mates.clear();base.hx=null
   r.told=0;r.sentAt=-Infinity
-  startMission(d.site,!!d.boost,[2,3,4].includes(d.party)?d.party:partySize());bringCash()
+  startMission(d.site,!!d.boost,[2,3,4].includes(d.party)?d.party:partySize());room.greet=true;bringCash()
   if(late){tip=playerName(1)+' started without you · You have your free starter but no cash';until=9}
  }else if(d.type==='committed'&&r.site!=null&&!paidIn&&r.agreed){
   profile.cash=Math.max(0,profile.cash-totalCost());paidIn=true;save()
@@ -5656,6 +5699,7 @@ function applyState(r,d){
  escape=d.escape&&{...d.escape,zone:exits[d.escape.side],door:doors[d.escape.side],aboard:d.escape.aboard.map(({id,k,num,seat})=>({id,k,num,who:{k,seat}}))}
  // Select whoever this player just sent back out, once the host has let them go.
  if(r.pick){const a=crew.find(a=>a.id===r.pick);if(a){sel=a;r.pick=null}}
+ if(r.greet){const a=crew.find(mine);if(a){if(!sel&&!mode&&!aim)sel=a;r.greet=false}}
  if(sel&&(sel===base?!escape||base.aboard:!crew.includes(sel)&&!cameras.includes(sel)))sel=null
  for(const e of d.bangs){
   e.subject=byId(e.subject)
