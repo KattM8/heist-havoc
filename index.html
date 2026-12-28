@@ -117,7 +117,48 @@ body:has(#hub:not([hidden])){background:radial-gradient(ellipse at 52% 28%,#2031
 #openSaves{flex:none}
 #update{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:10px 14px;margin:0 0 10px;border:1px solid #69d9b1;border-radius:12px;background:#143329;font:bold 15px system-ui}#update[hidden]{display:none}
 #update button{flex:none;padding:9px 16px;background:#ffce59;color:#151d29}
+#login{width:100vw;height:100vh;max-width:none;max-height:none;margin:0;padding:20px;border:0;background:#070d18;overflow:auto}
+#login[open]{display:grid;place-items:center}
+#login [hidden]{display:none!important}
+#loginArt{position:fixed;inset:0;width:100%;height:100%;object-fit:cover;object-position:bottom;image-rendering:pixelated}
+#login .loginBox{position:relative;width:min(410px,94vw);padding:26px;text-align:left;border:1px solid #49617c;border-radius:16px;background:#0e1a2bf2;box-shadow:0 20px 70px #000b}
+#login h1{margin:0 0 4px;font-size:38px;text-align:center}#login h1 .buildTag{display:block;margin:4px 0 0}
+#login h2{margin:14px 0 4px;font:bold 19px system-ui}
+#login p{font:14px/1.45 system-ui;color:#bbc9d9;margin:8px 0}
+#login label{display:block;font:bold 13px system-ui;margin:12px 0 5px;color:#d7e3ed}
+#login input{display:block;width:100%;padding:12px;font:bold 16px system-ui;color:#eef5ff;background:#091320;border:1px solid #40516c;border-radius:8px}
+#login input:focus{outline:2px solid #ffcf58}
+#login button{width:100%;margin-top:12px;padding:12px;justify-content:center;background:#20334b;border:1px solid #3a5270;color:#dbe9fb}
+#login button:disabled{opacity:.6}
+#login .switch{display:flex;gap:6px}
+#login .switch button[aria-pressed=true]{background:#254442;color:#87f6c2;border-color:#69d9b1}
+#login #enter,#login #keepAccount{background:#ffce59;color:#151d29;border-color:#ffce59;font-size:17px}
+#login #playGuest{border:0;background:none;color:#87dbff;font-size:14px;margin-top:4px}
+#login #loginNote{color:#ffcf58;min-height:20px;margin-bottom:0}
+#login button small{display:block;color:inherit;font:13px system-ui;margin-top:3px}
+#login #saveChoice button{flex-direction:column}
+#account{flex:none}#account.on{color:#73f1b7}#account.wait{color:#ffcf58}
+#hub header.signedIn .myName{display:none}
 </style>
+<dialog id="login" aria-label="Log in to Heist Havoc">
+<canvas id="loginArt" width="320" height="180" aria-hidden="true"></canvas>
+<div class="loginBox">
+<h1>HEIST <em>HAVOC</em></h1>
+<form id="loginForm">
+<div class="switch"><button type="button" id="logTab" aria-pressed="true">Log in</button><button type="button" id="newTab" aria-pressed="false">Create account</button></div>
+<label for="loginName">Username</label><input id="loginName" name="username" maxlength="12" autocomplete="username" autocapitalize="off" spellcheck="false">
+<label for="loginPass">Password</label><input id="loginPass" name="password" type="password" maxlength="100" autocomplete="current-password">
+<div id="repeatRow" hidden><label for="loginRepeat">Password again</label><input id="loginRepeat" type="password" maxlength="100" autocomplete="new-password">
+<p>Make up a password just for this game. A forgotten password cannot be reset, so write it down.</p></div>
+<button id="enter" type="submit">Log in ▶</button>
+</form>
+<div id="saveChoice" hidden><h2>Which progress do you want?</h2><p id="choiceText"></p>
+<button id="keepAccount"></button><button id="keepBrowser"></button><p>The other one is replaced. You can bring it back in this browser with Move save.</p></div>
+<div id="signedIn" hidden><h2 id="whoText"></h2><p id="syncText"></p><button id="logOut">Log out</button><button id="closeLogin">Back to the game</button></div>
+<p id="loginNote" role="status" aria-live="polite"></p>
+<button id="playGuest">Play without an account</button>
+</div>
+</dialog>
 <dialog id="saves" aria-labelledby="savesTitle">
 <h2 id="savesTitle">Move your save</h2>
 <p>Take your cash, classes and skills to another browser or to the website.</p>
@@ -206,7 +247,7 @@ body:has(#hub:not([hidden])){background:radial-gradient(ellipse at 52% 28%,#2031
 <footer><button id="clearSlot">Remove</button><button id="browseSlot"></button></footer>
 </dialog>
 <div id="hub">
-<header><h1>HEIST <em>HAVOC</em></h1><input class="myName" aria-label="Your name" title="Your name in co-op" maxlength="12" placeholder="Your name" autocomplete="off" spellcheck="false"><button id="online">Online co-op</button><button id="openSaves" title="Move your progress to another browser">Move save</button><button class="soundToggle">♫ Sound</button><div><small>STASH</small><b id="stash"></b></div></header>
+<header><h1>HEIST <em>HAVOC</em></h1><input class="myName" aria-label="Your name" title="Your name in co-op" maxlength="12" placeholder="Your name" autocomplete="off" spellcheck="false"><button id="account" hidden>Log in</button><button id="online">Online co-op</button><button id="openSaves" title="Move your progress to another browser">Move save</button><button class="soundToggle">♫ Sound</button><div><small>STASH</small><b id="stash"></b></div></header>
 <div id="update" role="status" hidden><span></span><button>Refresh</button></div>
 <nav><button>Missions</button><button>Classes</button><button>Specials</button><button>Crew</button></nav>
 <h2 id="heading"></h2><p id="intro"></p><section id="budget" hidden>
@@ -430,7 +471,7 @@ body{margin:0;align-items:safe center;overflow-x:hidden}
 </style>
 <script>
 // release.ps1 counts this up with every release. Do not change it by hand.
-const buildNumber=54
+const buildNumber=55
 document.title='Heist Havoc • Build '+buildNumber
 for(const el of document.querySelectorAll('h1,#partyTitle'))el.insertAdjacentHTML('beforeend','<span class="buildTag">Build '+buildNumber+'</span>')
 const $=s=>document.querySelector(s),map=$('#map'),ctx=map.getContext('2d'),dlg=$('#results')
@@ -934,6 +975,7 @@ function previewWave(n){
  if(blackoutWave(n))rows.push(loadout.has('power')?'6s blackout · Cameras backed up':'6s blackout')
  return rows.length?'Wave '+n+'  ·  '+rows.join('  ·  '):''
 }
+let acct=null
 const saveKey='heist-havoc.stash.v1',cashText=n=>'$'+n.toLocaleString('en-US')
 // Version 2 saves hold classes. An older save is set aside under another name, then everyone starts fresh.
 let profile={v:2,cash:0,owned:['gun','rifle'],bring:['gun','rifle'],classes:{},best:[]},persistent=true,mission=0,inJob=false,freshStart=false
@@ -945,7 +987,7 @@ try{
 // Saves from before a map was added have no record for it yet.
 while(profile.best.length<jobs.length)profile.best.push(0)
 const owns=id=>profile.owned.includes(id)
-function save(){try{localStorage.setItem(saveKey,JSON.stringify(profile))}catch{persistent=false}}
+function save(){try{localStorage.setItem(saveKey,JSON.stringify(profile))}catch{persistent=false};if(acct)saveOnline()}
 // Usernames come from other computers too, so every name goes through cleanName.
 const cleanName=s=>typeof s==='string'?[...s.replace(/[\p{C}<>&]/gu,'').replace(/\s+/g,' ').trim()].slice(0,12).join('').trim():''
 const playerName=seat=>room?.names?.[seat]||'Player '+seat
@@ -965,7 +1007,8 @@ function showNames(r){
  if(inJob)siteTitle()
 }
 function setName(text){
- const name=cleanName(text),old=cleanName(profile.name)
+ // With an account, the username is the player's name.
+ const name=acct?acct.name:cleanName(text),old=cleanName(profile.name)
  for(const box of document.querySelectorAll('.myName'))box.value=name
  if(name===old)return
  profile.name=name;save()
@@ -4620,6 +4663,7 @@ function showSaves(note=''){
 function useSave(p){
  const last=JSON.stringify(profile)
  try{localStorage.setItem(oldSaveKey,last)}catch{return savesNote('This browser is not letting the game save, so nothing was changed.')}
+ if(acct)p.name=acct.name
  profile=p;settleEffects();save()
  for(const box of document.querySelectorAll('.myName'))box.value=p.name
  hub(0);showSaves('Done · '+aboutSave(p)+'.')
@@ -4640,6 +4684,201 @@ $('#loadSave').onclick=()=>{
 $('#undoSave').onclick=()=>{
  if(room)return savesNote('Leave the party first.')
  try{useSave(readSave(JSON.parse(localStorage.getItem(oldSaveKey))))}catch{savesNote('The old save could not be read.')}
+}
+// ---- Accounts ----
+// Saves sit in a small online database at an address made from the username and password.
+// Nobody can list them, and the password itself never leaves this computer. Leave accountsUrl empty to turn accounts off.
+const accountsUrl='https://heist-havoc-default-rtdb.firebaseio.com',acctKey='heist-havoc.account.v1'
+const accountsOn=!!accountsUrl&&!!crypto.subtle,loginBox=$('#login')
+const hexText=b=>Array.from(new Uint8Array(b),n=>n.toString(16).padStart(2,'0')).join('')
+const plainName=name=>name.normalize('NFKC').toLowerCase()
+const nameAddress=async name=>hexText(await crypto.subtle.digest('SHA-256',new TextEncoder().encode('heist-havoc-name-'+plainName(name))))
+async function saveAddress(name,password){
+ const text=s=>new TextEncoder().encode(s)
+ const material=await crypto.subtle.importKey('raw',text(password),'PBKDF2',false,['deriveBits'])
+ return hexText(await crypto.subtle.deriveBits({name:'PBKDF2',hash:'SHA-256',salt:text('heist-havoc-save-'+plainName(name)),iterations:600000},material,256))
+}
+async function database(path,options={}){
+ const reply=await fetch(accountsUrl+'/'+path+'.json',{cache:'no-store',signal:AbortSignal.timeout(15000),...options})
+ if(options.method&&(reply.status===401||reply.status===403))return {denied:true}
+ if(!reply.ok)throw Error('Database error '+reply.status)
+ return {data:await reply.json()}
+}
+// n goes up by one with every save, so an old copy can never quietly replace a newer one. w marks who wrote it.
+async function getOnline(key){
+ const {data:o}=await database('saves/'+key)
+ if(!o)return null
+ if(!Number.isSafeInteger(o.n)||typeof o.s!=='string')throw Error('Invalid save')
+ if(o.b>buildNumber)throw Error('newer')
+ return {n:o.n,w:o.w,p:readSave(JSON.parse(o.s))}
+}
+let sending=false,sendTimer=0,failed=false,lastSync=0,choice=null
+const packOnline=(n,w,p)=>({n,b:buildNumber,w,s:JSON.stringify(p)})
+function keepAcct(){try{localStorage.setItem(acctKey,JSON.stringify(acct))}catch{}showAccount()}
+function showAccount(){
+ const b=$('#account'),wait=acct&&(acct.dirty||failed)
+ b.hidden=!accountsOn
+ b.textContent=acct?acct.name+(failed?' · Not saved online':acct.dirty?' · Saving…':' ✓'):'Log in'
+ b.title=acct?'Your account':'Save your progress online'
+ b.classList.toggle('on',!!acct&&!wait);b.classList.toggle('wait',!!wait)
+ $('#hub header').classList.toggle('signedIn',!!acct)
+ for(const box of document.querySelectorAll('.myName')){box.readOnly=!!acct;box.value=cleanName(profile.name)}
+ $('#syncText').textContent=failed?'Your latest progress is saved in this browser, but not online yet. The game keeps trying.':acct?.dirty?'Saving online…':'Your progress is saved online. Log in on any computer to carry on.'
+}
+function saveOnline(){
+ acct.dirty=true;keepAcct()
+ clearTimeout(sendTimer);sendTimer=setTimeout(sendSave,1200)
+}
+async function sendSave(leaving=false){
+ if(!acct?.dirty||sending||choice)return
+ sending=true
+ const a=acct,text=JSON.stringify(profile)
+ a.w||=nonce();keepAcct()
+ try{
+  const {denied}=await database('saves/'+a.key,{method:'PUT',body:JSON.stringify(packOnline(a.n+1,a.w,profile)),keepalive:leaving===true})
+  if(acct!==a)return
+  if(denied){
+   const online=await getOnline(a.key)
+   if(acct!==a)return
+   // The last save did arrive, only the answer got lost.
+   if(online?.w===a.w){a.n=online.n;a.w=''}
+   else if(online)choice={online,clash:true}
+   else throw Error('Save refused')
+  }else{a.n++;a.w='';a.dirty=JSON.stringify(profile)!==text}
+  failed=false;lastSync=Date.now()
+ }catch(e){if(acct===a)failed=true}
+ finally{sending=false;if(acct===a)keepAcct()}
+ if(acct===a&&a.dirty&&!failed&&!choice){clearTimeout(sendTimer);sendTimer=setTimeout(sendSave,1200)}
+}
+// Look for progress made on another computer. Never swaps a save during a job or in a party.
+async function getLatest(){
+ if(!acct||sending||choice||acct.dirty)return sendSave()
+ sending=true;lastSync=Date.now()
+ const a=acct
+ try{
+  const online=await getOnline(a.key)
+  if(acct!==a)return
+  failed=false
+  if(!online||online.n<a.n){a.n=online?.n||0;a.dirty=true}
+  else if(online.n>a.n&&!a.dirty&&!inJob&&!room){takeOnline(online);hub(0,'Loaded your latest progress.')}
+ }catch(e){if(acct===a){failed=true;if(e.message==='newer')checkUpdate()}}
+ finally{sending=false;if(acct===a)keepAcct()}
+}
+function backUp(){try{localStorage.setItem(oldSaveKey,JSON.stringify(profile))}catch{}}
+function takeOnline(online){
+ acct.n=online.n;acct.dirty=false;acct.w=''
+ profile=online.p;profile.name=acct.name;settleEffects()
+ try{localStorage.setItem(saveKey,JSON.stringify(profile))}catch{persistent=false}
+}
+const freshSave=()=>readSave({v:2,cash:0,owned:['gun','rifle'],bring:['gun','rifle']})
+const hasProgress=p=>p.cash>0||p.best.some(Boolean)||p.owned.length>2||p.specials.length>starterTools.length||classIds.some(k=>p.classes[k].xp>0||p.classes[k].level>1)
+const loginNote=(s='')=>{$('#loginNote').textContent=s}
+function loginPart(part){
+ $('#loginForm').hidden=$('#playGuest').hidden=part!=='form'
+ $('#saveChoice').hidden=part!=='choice';$('#signedIn').hidden=part!=='account'
+ loginNote();showAccount()
+ if(!loginBox.open)loginBox.showModal()
+}
+function loginMode(fresh){
+ $('#logTab').setAttribute('aria-pressed',!fresh);$('#newTab').setAttribute('aria-pressed',fresh)
+ $('#repeatRow').hidden=!fresh;$('#enter').textContent=fresh?'Create account ▶':'Log in ▶'
+ $('#loginPass').autocomplete=fresh?'new-password':'current-password'
+ loginNote(fresh&&hasProgress(profile)?'Your progress in this browser goes into the new account.':'')
+}
+function showLogin(){
+ if(acct){$('#whoText').textContent='Logged in as '+acct.name;loginPart('account');return}
+ drawLogin();loginPart('form');loginMode(false)
+ $('#loginName').value=cleanName(profile.name);$('#loginPass').value=$('#loginRepeat').value=''
+ $('#loginName').focus()
+}
+function showChoice(){
+ $('#choiceText').textContent=choice.clash?'This account was also played somewhere else since this browser last saved.':'This browser and your account both have progress.'
+ for(const [id,title,p] of [['keepAccount','Use my account',choice.online.p],['keepBrowser','Use this browser',profile]]){
+  const small=document.createElement('small');small.textContent=aboutSave(p);$('#'+id).replaceChildren(title,small)
+ }
+ drawLogin();loginPart('choice')
+}
+function pickSave(online){
+ const c=choice;choice=null
+ if(c.acct)acct=c.acct
+ if(online){backUp();takeOnline(c.online)}
+ else{
+  // Keep the replaced online save as the backup.
+  try{localStorage.setItem(oldSaveKey,JSON.stringify(c.online.p))}catch{}
+  acct.n=c.online.n;acct.w='';profile.name=acct.name;save()
+ }
+ failed=false;keepAcct();loginBox.close();hub(0,'Welcome, '+acct.name+'.')
+}
+async function enterAccount(){
+ const fresh=!$('#repeatRow').hidden,name=cleanName($('#loginName').value),password=$('#loginPass').value
+ if([...name].length<2)return loginNote('Enter a username of 2 to 12 characters.')
+ if(password.length<(fresh?8:1))return loginNote(fresh?'Use at least 8 characters for the password.':'Enter your password.')
+ if(fresh&&password!==$('#loginRepeat').value)return loginNote('The two passwords are different.')
+ if(room||inJob)return loginNote('Leave the party first.')
+ $('#enter').disabled=$('#playGuest').disabled=true;loginNote(fresh?'Creating your account…':'Logging in…')
+ try{
+  const [taken,key]=[await nameAddress(name),await saveAddress(name,password)],used=(await database('names/'+taken)).data
+  const next={name,key,n:1,dirty:false,w:''}
+  if(fresh){
+   const made=used||(await database('',{method:'PATCH',body:JSON.stringify({['names/'+taken]:true,['saves/'+key]:packOnline(1,nonce(),{...profile,name})})})).denied
+   if(made)return loginNote('That username is taken. Pick another one, or log in if it is yours.')
+   acct=next;profile.name=name
+   try{localStorage.setItem(saveKey,JSON.stringify(profile))}catch{persistent=false}
+  }else{
+   if(!used)return loginNote('No account has that username. Check it, or create an account.')
+   const online=await getOnline(key)
+   if(!online)return loginNote('Wrong password. Try again.')
+   if(plainName(online.p.name)===plainName(name))next.name=online.p.name
+   if(hasProgress(profile)&&JSON.stringify({...readSave(profile),name:''})!==JSON.stringify({...online.p,name:''})){choice={online,acct:next};return showChoice()}
+   acct=next;takeOnline(online)
+  }
+  failed=false;lastSync=Date.now();keepAcct();loginBox.close();hub(0,'Welcome, '+acct.name+'.')
+ }catch(e){loginNote(e.message==='newer'?'Your account was saved with a newer build. Refresh the page first.':'Could not reach the save service. Check your internet and try again.')}
+ finally{$('#enter').disabled=$('#playGuest').disabled=false;$('#loginPass').value=$('#loginRepeat').value=''}
+}
+$('#loginForm').onsubmit=e=>{e.preventDefault();if(!$('#enter').disabled)enterAccount()}
+$('#logTab').onclick=()=>loginMode(false);$('#newTab').onclick=()=>loginMode(true)
+$('#playGuest').onclick=$('#closeLogin').onclick=()=>loginBox.close()
+$('#keepAccount').onclick=()=>pickSave(true);$('#keepBrowser').onclick=()=>pickSave(false)
+$('#account').onclick=showLogin
+loginBox.oncancel=e=>{if(choice||$('#enter').disabled)e.preventDefault()}
+$('#logOut').onclick=async()=>{
+ if(room||inJob)return loginNote('Leave the party first.')
+ if(acct.dirty){loginNote('Saving first…');await sendSave()}
+ if(acct?.dirty||sending)return loginNote('Your latest progress is not saved online yet. Check your internet and try again.')
+ backUp();acct=null
+ try{localStorage.removeItem(acctKey)}catch{}
+ profile=freshSave();save();hub(0);showLogin()
+}
+function drawLogin(){
+ const g=$('#loginArt').getContext('2d'),box=(x,y,w,h,f)=>{g.fillStyle=f;g.fillRect(x,y,w,h)}
+ let n=9;const roll=m=>(n=n*48271%2147483647)%m
+ ;['#0a1430','#122046','#23295a','#3f2f66','#6b3a63'].forEach((f,i)=>box(0,i*32,320,40,f))
+ for(let i=0;i<60;i++)box(roll(320),roll(80),1,1,'#dfe8ff')
+ g.fillStyle='#ffe3a1';g.beginPath();g.arc(258,38,15,0,7);g.fill()
+ for(const [fill,low,lit] of [['#1a2148',62,'#4c5488'],['#0c1328',34,'#ffcf58']])
+  for(let x=0;x<320;){
+   const w=14+roll(16),h=low+roll(38),y=158-h
+   box(x,y,w,h,fill)
+   for(let a=x+3;a<x+w-3;a+=4)for(let b=y+4;b<152;b+=6)if(!roll(3))box(a,b,2,3,lit)
+   x+=w+roll(4)
+  }
+ box(0,156,320,24,'#060a14')
+ for(let x=6;x<320;x+=24)box(x,168,12,1,'#ffcf5899')
+ for(const x of [30,262]){box(x,158,30,7,'#dfe8f2');box(x+7,153,15,6,'#24344d');box(x+9,151,5,2,'#ff4760');box(x+15,151,5,2,'#4aa3ff');box(x+4,164,5,4,'#000');box(x+21,164,5,4,'#000')}
+}
+setInterval(()=>{
+ if(!acct)return
+ if(choice){if(!inJob&&!room&&!document.querySelector('dialog[open]'))showChoice()}
+ else if(acct.dirty&&!sending)sendSave()
+},10000)
+addEventListener('focus',()=>{if(acct&&Date.now()-lastSync>15000)getLatest()})
+document.addEventListener('visibilitychange',()=>{if(document.hidden&&acct?.dirty)sendSave(true)})
+function startAccounts(){
+ if(!accountsOn)return
+ try{const a=JSON.parse(localStorage.getItem(acctKey));if(a&&/^[0-9a-f]{64}$/.test(a.key)&&Number.isSafeInteger(a.n)&&cleanName(a.name))acct=a}catch{}
+ if(acct){profile.name=acct.name;showAccount();getLatest()}
+ else showLogin()
 }
 // ---- Updates ----
 // On the website, version.txt holds the newest build number. A file on disk has nothing to check.
@@ -5182,5 +5421,6 @@ function takeResult(r,d){
 }
 
 hub(0,freshStart?'New class system · Everyone starts fresh. Your old save is kept as a backup.':'')
+startAccounts()
 let prev=performance.now();function frame(now){let dt=Math.min(.05,(now-prev)/1000);prev=now;if(isGuest()){if(inJob&&!done)guestFrame(dt)}else if(inJob&&!done&&!halted()){simulate(dt);draw(dt)}requestAnimationFrame(frame)}requestAnimationFrame(frame)
 </script></html>
