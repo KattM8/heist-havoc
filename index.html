@@ -500,6 +500,22 @@ body{margin:0;align-items:safe center;overflow-x:hidden}
 #whoami{flex:none;padding:3px 9px;border-radius:6px;background:var(--me);color:#101828;font:800 12px/1.2 system-ui;letter-spacing:.4px;white-space:nowrap}
 #whoami[hidden]{display:none}
 #play.party #map{outline:3px solid var(--me);outline-offset:-3px}
+@keyframes callOut{50%{filter:brightness(1.45);box-shadow:0 0 0 4px #ffffff55}}
+@keyframes mapCall{50%{outline-color:#ff7a2b}}
+@keyframes readyPop{0%{transform:scale(1.25)}100%{transform:none}}
+#play #report.vote{gap:10px;font:800 15px/1.2 system-ui;background:#1b6b4d;color:#fff;border-top:2px solid #6ff0b6;transition:none}
+#play #report.vote.leave{background:#c2440f;border-top-color:#ffc08a}
+#play #report.vote b{padding:3px 9px;border-radius:7px;background:#0b1522;font:700 13px system-ui;white-space:nowrap;opacity:.75}
+#play #report.vote b.on{opacity:1;box-shadow:0 0 0 2px currentColor}
+#play #report.vote em{font:700 13px system-ui;font-style:normal}
+#play #report.vote.mine{animation:callOut 1s ease-in-out infinite}
+#play.wantsOut #map{outline-width:5px;outline-offset:-5px;animation:mapCall 1s ease-in-out infinite}
+#play button.callout,#deploy.callout{animation:callOut 1s ease-in-out infinite}
+#play #out.callout{background:#ff8a3d;color:#1c1006;border-color:#ffd0a8}
+#readyRow b.new{animation:readyPop .5s ease-out}
+#readyRow span{align-self:center;font:700 14px system-ui;color:#c9d6e4}#readyRow span.you{color:#ffd062}
+@media(max-width:1100px){#play #report.vote{gap:6px;font-size:13px}#play #report.vote em{display:none}#play #report.vote b{padding:2px 6px;font-size:12px}}
+@media(prefers-reduced-motion:reduce){#play #report.vote.mine,#play.wantsOut #map,#play button.callout,#deploy.callout,#readyRow b.new{animation:none}}
 .buildTag{font:700 12px system-ui;letter-spacing:.3px;color:#8fa3bb;margin-left:9px;vertical-align:middle;white-space:nowrap}
 @media(max-width:710px){#play .buildTag{display:none}}
 #results{width:min(560px,92vw)}
@@ -537,8 +553,8 @@ body{margin:0;align-items:safe center;overflow-x:hidden}
  #hub #bringRow,#hub #groups,#hub #cards.shop{margin-top:6px}
 }
 #readyRow{display:flex;flex-wrap:wrap;gap:6px;order:-2;width:100%}#readyRow[hidden]{display:none}
-#readyRow b{padding:7px 10px;border-radius:7px;border:1px solid #40516c;background:#0b1522;font:700 13px system-ui}
-#readyRow b.on{border-color:#5dfca4;background:#143329}
+#readyRow b{padding:9px 14px;border-radius:8px;border:2px solid #40516c;background:#0b1522;font:700 15px system-ui}
+#readyRow b.on{border-color:#5dfca4;background:#1a5a41}
 #deployNow{background:#223748;color:#fff}#deployNow[hidden]{display:none}
 #decision{width:min(540px,94vw);text-align:left}
 #decision button{width:100%;margin-top:10px}
@@ -546,9 +562,10 @@ body{margin:0;align-items:safe center;overflow-x:hidden}
 </style>
 <script>
 // release.ps1 counts this up with every release. Do not change it by hand.
-const buildNumber=61
+const buildNumber=62
 // The Updates tab, newest first. Every release adds a line here for its own build number, in plain words for players.
 const updates=[
+ [62,'Clearer votes',['When someone wants to escape, a bright orange bar names them, the escape button flashes and an alert plays.','Ready-ups show a green bar with a tick beside each player, and a chime.','The match upgrades screen flashes when everyone is waiting for you.','Click the middle mouse button on the map to ping a spot. Everyone in your party sees and hears it.','New sounds for a jammed drill, a power cut and the police helicopter.','The helicopter now needs 1.5 seconds to spot your crew, up from 1.']],
  [61,'Party tab and player cards',['New Party tab with a card for everyone in your party.','Customise your card: picture, background, title and the three stats you show off.','Earn new titles by playing. Open All stats on a card to compare with friends.']],
  [60,'Hideout and career',['Buy permanent upgrades, fit weapon attachments and check personal records.','Every mission has optional loot. Bring all its bonus bags to the van to earn a trophy.','Look out for K9s, snipers, tactical breachers, EMPs and riot commanders. An armoured commander leads every tenth wave.','Helicopters take a second to mark you. Six upgrades cost less. Harbor Trust, Head Office and Grand Museum pay more.']],
  [59,'Cleaner party list',['The party list shows usernames without “(you)” after yours.']],
@@ -2510,7 +2527,7 @@ const eventList={
  }},
  chopper:{from:3,ready:()=>crew.length>0,run(){
   chopper={left:15,x:area.m,y:area.h/2+20,phase:Math.random()*6}
-  announce('POLICE HELICOPTER','Leave the light within 1 second to avoid a mark')
+  announce('POLICE HELICOPTER','Leave the light within 1.5 seconds to avoid a mark')
  }}
 }
 function clearEvents(){
@@ -2554,7 +2571,7 @@ function updateEvents(dt){
   chopper.left-=dt;chopper.phase+=dt
   chopper.x=area.m+(area.m-130)*Math.sin(chopper.phase*.55);chopper.y=area.h/2+25+(area.h/2-115)*Math.sin(chopper.phase*.83)
   for(const p of crew){
-   p.exposure=dist(p,chopper)<62&&!protectedByJammer(p)?Math.min(1,(p.exposure||0)+dt):0
+   p.exposure=dist(p,chopper)<62&&!protectedByJammer(p)?Math.min(1,(p.exposure||0)+dt/1.5):0
    if(p.exposure>=1-1e-8)p.markUntil=Math.max(p.markUntil||0,t+.8*fxMul(p.who,'mark'))
   }
   if(chopper.left<=0){chopper=null;for(const p of crew||[])p.exposure=0}
@@ -3814,7 +3831,7 @@ function reset(){
  clouds=[];sightVersion++;devices=[];toggleGear(false)
  base.markUntil=0
  spares=loadout.has('spares')?3:0
- backupTime=overtime=0;forecast=previewWave(1);base.armor=newArmor()
+ pings=[];backupTime=overtime=0;forecast=previewWave(1);base.armor=newArmor()
  breachTime=loadout.has('doors')?12:6
  $('#door small').textContent=breachTime+'s delay'
  doors.forEach(clearDoor);base.defending=false;base.cd=0;barriers.length=positions.length=0;solids.length=fixedCount;buildGraph();aim=null;cameras=[];crew=[];jobLog=new Map();cops=[];effects=[];money=stake;hp=100;w=t=until=jailed=work=bonusLoot=0;running=done=false;sel=mode=null;if(isGuest())return;
@@ -3867,7 +3884,49 @@ addEventListener('mousemove',e=>{
  if(performance.now()-steer.at>80)steerOn(6)
 })
 addEventListener('mouseup',e=>{if(e.button===0&&steer){steerOn(3);steer=null}})
+// Middle click marks a spot for the whole party. The host passes each mark on.
+let pings=[],lastPing=0
+function showPing(seat,p){
+ pings=pings.filter(q=>q.seat!==seat);pings.push({seat,x:p.x,y:p.y,at:performance.now()});sound.cue('ping')
+}
+function pingHere(p){
+ const now=performance.now()
+ if(!inJob||done||now-lastPing<400)return
+ const seat=coop()?seatOf():1,spot={x:Math.round(p.x),y:Math.round(p.y)}
+ lastPing=now;showPing(seat,spot)
+ if(coop())send({type:'mark',seat,...spot})
+}
+function takePing(d,p){
+ if(!inJob||done||![d.x,d.y].every(Number.isFinite)||d.x<0||d.y<0||d.x>area.w||d.y>area.h)return
+ const seat=p?p.seat:d.seat
+ if(!seatColor[seat]||!p&&seat===seatOf())return
+ if(p){
+  const now=performance.now()
+  if(now-(p.lastPing||-1e9)<300)return
+  p.lastPing=now
+  for(const q of room.players)if(q!==p&&!q.away)sendTo(q,{type:'mark',seat,x:d.x,y:d.y})
+ }
+ showPing(seat,d)
+}
+function drawPings(){
+ const now=performance.now(),big=area.w/960
+ pings=pings.filter(p=>now-p.at<4000)
+ for(const p of pings){
+  const age=(now-p.at)/1000,color=seatColor[p.seat],name=coop()?playerName(p.seat):'PING'
+  c.save();c.globalAlpha=Math.min(1,(4-age)*2);c.lineWidth=2.5*big
+  for(const wait of [0,.35,1.3,1.65]){const k=(age-wait)/.9;if(k>0&&k<1){c.save();c.globalAlpha=1-k;ring(p.x,p.y,(8+38*k)*big,color);c.restore()}}
+  const lift=(14+3*Math.sin(age*7))*big,s=8*big
+  for(const [grow,fill] of [[2.5*big,ink],[0,color]]){const r=s+grow;c.fillStyle=fill;c.beginPath();c.moveTo(p.x,p.y+grow);c.lineTo(p.x-r,p.y-lift);c.lineTo(p.x,p.y-lift-r);c.lineTo(p.x+r,p.y-lift);c.fill()}
+  c.font='bold '+11*big+'px monospace'
+  const wide=c.measureText(name).width+8*big,top=p.y-lift-s-18*big<4?p.y+8*big:p.y-lift-s-18*big,x=Math.max(wide/2,Math.min(area.w-wide/2,p.x))
+  rect(x-wide/2,top,wide,14*big,ink);label(name,x,top+11*big,color,11*big)
+  c.restore()
+ }
+}
+map.addEventListener('auxclick',e=>{if(e.button===1)e.preventDefault()})
 map.onmousedown=e=>{
+ // Stops the browser's own middle-click scrolling.
+ if(e.button===1){e.preventDefault();map.onmousemove(e);return pingHere(mouse)}
  if(e.button!==0)return
  map.onmousemove(e);until=0
  if(jammed&&!mode&&!aim&&Math.hypot(mouse.x-area.m-13,mouse.y-62)<48)return act('drill')
@@ -4035,11 +4094,52 @@ function approve(kind){
  if(!voters().every(seat=>votes[seat]===kind))return false
  votes={};return true
 }
+// The vote everyone should notice first. Leaving matters more than readying up.
+const openVote=()=>coop()&&!done?['escape','drive','back','start','go'].find(kind=>Object.values(votes).includes(kind)):null
+let heardVotes={}
+function hearVotes(){
+ const me=seatOf(),fresh=Object.keys(votes).filter(seat=>Number(seat)!==me&&votes[seat]!==heardVotes[seat])
+ heardVotes={...votes}
+ if(fresh.length)sound.cue(fresh.some(seat=>['escape','drive','back'].includes(votes[seat]))?'leave':'ready')
+}
+// Guests hear these too, because each screen listens to its own copy of the job.
+let heardJam=false,heardDark=false
+function hearScene(){
+ const jam=jammed>0,dark=backupTime>0
+ if(jam&&!heardJam)sound.cue('jam')
+ if(dark&&!heardDark)sound.cue('dark')
+ heardJam=jam;heardDark=dark
+ if(chopper&&!done&&!halted()&&!room?.menu)sound.rotor(chopper.x/area.m-1,Math.min(1,(15.4-chopper.left)/1.5,chopper.left/1.5))
+}
+// Returns true while the bar under the map belongs to a vote.
+function drawVote(){
+ hearVotes()
+ const bar=$('#report'),kind=openVote(),me=seatOf()
+ const leave=['escape','drive','back'].includes(kind),mustVote=!!kind&&votes[me]!==kind&&!sittingOut()
+ $('#out').classList.toggle('callout',mustVote&&(kind==='escape'||kind==='back'))
+ $('#go').classList.toggle('callout',mustVote&&!leave||mustVote&&kind==='drive'&&base.aboard)
+ $('#play').classList.toggle('wantsOut',mustVote&&(kind==='escape'||kind==='drive'))
+ bar.classList.toggle('vote',!!kind);bar.classList.toggle('leave',leave);bar.classList.toggle('mine',mustVote)
+ if(!kind){if(bar.dataset.vote){delete bar.dataset.vote;bar.textContent=''}return false}
+ const seats=[...voters()].sort(),yes=seats.filter(seat=>votes[seat]===kind),no=seats.filter(seat=>votes[seat]!==kind)
+ const who=yes.map(seat=>seat===me?'You':playerName(seat)),names=who.length>1?who.slice(0,-1).join(', ')+' and '+who.at(-1):who[0]||'Someone'
+ const want=who.length>1||who[0]==='You'?' want to ':' wants to '
+ const title={escape:names+want+'escape',drive:names+want+'drive off',back:names+want+'leave setup',start:yes.length+' of '+seats.length+' ready for wave 1',go:yes.length+' of '+seats.length+' ready for wave '+(w+1)}[kind]
+ const ask=mustVote?{escape:'Press Agree to escape',drive:'Press Agree to drive off',back:'Press Agree to leave',start:'Press Space to ready up',go:'Press Space to ready up'}[kind]:'Waiting for '+no.map(playerName).join(', ')
+ const clock=kind==='drive'&&escape?escapeMessage().split('  ·  ')[0]:'',key=[title,ask,clock,yes,seats.map(playerName)].join('|')
+ if(bar.dataset.vote===key)return true
+ bar.dataset.vote=key
+ const add=(tag,text)=>{const el=document.createElement(tag);el.textContent=text;return el}
+ bar.replaceChildren(add('span',(leave?'⚠ ':'')+title+(clock?' · '+clock:'')),...seats.map(seat=>{
+  const el=add('b',playerName(seat)+(yes.includes(seat)?' ✓':' …'));el.style.color=seatColor[seat];el.classList.toggle('on',yes.includes(seat));return el
+ }),add('em',ask))
+ return true
+}
 function actionLabel(kind,normal){
  if(!coop())return normal
  if(sittingOut())return 'Others decide'
  if(votes[seatOf()]===kind)return 'Ready · Undo'
- if(Object.values(votes).includes(kind))return kind==='go'?'Ready up ▶':kind==='start'?'Confirm start':kind==='escape'?'Confirm escape':kind==='back'?'Leave setup?':'Confirm exit'
+ if(Object.values(votes).includes(kind))return kind==='go'||kind==='start'?'Ready up ▶':kind==='escape'?'Agree to escape':kind==='back'?'Agree to leave':'Agree to drive off'
  return normal
 }
 $('#go').onclick=()=>chooseAction(escape?(base.aboard?'drive':'haul'):w?'go':'start')
@@ -4322,9 +4422,9 @@ const intelLine=running?messages.join('   /   '):forecast
 const alerting=running&&banner&&banner.until>t
 $('#report').classList.toggle('alert',!!alerting&&!banner.good)
 $('#report').classList.toggle('good',!!alerting&&!!banner.good)
-const request=coop()&&Object.values(votes)[0],waitingOn=request&&voters().filter(seat=>votes[seat]!==request).map(playerName).join(', ')
-const reportText=(request==='go'&&!escape?'Wave '+(w+1)+' · '+voters().filter(seat=>votes[seat]===request).length+' of '+voters().length+' ready · '+(votes[seatOf()]!=='go'&&!sittingOut()?'Press Space to ready up':'Waiting for '+waitingOn):request&&!escape?'Confirm '+(request==='start'?'wave 1':request==='back'?'leaving setup':'escape')+' · '+voters().filter(seat=>votes[seat]===request).length+' of '+voters().length+' players agree':null)||(alerting?banner.title+'  ·  '+banner.text:'')||intelLine||(running?'Wave '+w+' in progress  ·  Protect the safecracker':w?'Wave cleared  ·  Prepare your defenses':'Preparation  ·  Place crew and equipment before starting wave 1')
-if($('#report').textContent!==reportText)$('#report').textContent=reportText
+const reportText=(alerting?banner.title+'  ·  '+banner.text:'')||intelLine||(running?'Wave '+w+' in progress  ·  Protect the safecracker':w?'Wave cleared  ·  Prepare your defenses':'Preparation  ·  Place crew and equipment before starting wave 1')
+hearScene()
+if(!drawVote()&&$('#report').textContent!==reportText)$('#report').textContent=reportText
 $('#door').disabled=running||doors.every(d=>d.remaining>0)
 $('#status').style.color=cooling()?'#ff996f':''
 const cameraSelected=sel?.k==='cam'
@@ -4395,6 +4495,7 @@ if(a.miss){label(a.guard?'COVER':'MISS',a.b.x,a.b.y-17,'#fff1bd',9);continue}
 c.beginPath();c.moveTo(a.x,a.y);c.lineTo(a.b.x,a.b.y);c.strokeStyle=a.b.max?'#ffe66d':'#ff7269';c.stroke()}}
 if(coop())for(const a of crew)drawOwner(a)
 for(const a of crew)drawNumber(a)
+drawPings()
 effects=effects.filter(a=>a.time>0)
 for(let [id,v] of Object.entries({
  cashTitle:escape?'SECURED':'YOUR CASH',cash:escape?cashText(bagCash()):cashText(money),
@@ -4730,14 +4831,20 @@ $('#backJobs').onclick=()=>hub()
 function updateDeploy(){
  const r=room,party=!!r?.ready&&(r.host||seesPlan()),row=$('#readyRow')
  row.hidden=!party;$('#deployNow').hidden=true
- if(!party){$('#deploy').textContent=r?.host?'Enter bank alone ▶':'Enter bank ▶';return}
- const ready=prepSeats()
+ if(!party){$('#deploy').classList.remove('callout');$('#deploy').textContent=r?.host?'Enter bank alone ▶':'Enter bank ▶';return}
+ const ready=prepSeats(),me=mySeat(),at=performance.now(),seen=r.readySeen||(r.readySeen={})
+ const fresh=ready.filter(seat=>!seen[seat])
+ r.readySeen=Object.fromEntries(ready.map(seat=>[seat,seen[seat]||at]))
+ if(fresh.some(seat=>seat!==me))sound.cue('ready')
+ const onlyMe=!r.prep&&r.party.length>1&&r.party.every(seat=>seat===me||ready.includes(seat)),tally=document.createElement('span')
+ tally.textContent=onlyMe?'Everyone is waiting for you':ready.length+' of '+r.party.length+' ready';tally.classList.toggle('you',onlyMe)
+ $('#deploy').classList.toggle('callout',onlyMe)
  row.replaceChildren(...r.party.map(seat=>{
   const el=document.createElement('b'),on=ready.includes(seat),away=r.host&&r.players.some(p=>p.seat===seat&&p.away)
-  el.classList.toggle('on',on);el.style.color=seatColor[seat]
+  el.classList.toggle('on',on);el.style.color=seatColor[seat];el.classList.toggle('new',on&&at-r.readySeen[seat]<500)
   el.textContent=playerName(seat)+(on?' ✓':away?' · Still on results':' · Not ready')
   return el
- }))
+ }),tally)
  $('#deploy').textContent=r.prep?'Ready ✓ · Undo':'Ready up with '+cashText(stake)+' ▶'
  $('#deployNow').hidden=!r.host||!r.prep||r.settled||ready.length===r.party.length
 }
@@ -4908,6 +5015,35 @@ const sound=(()=>{
   if(a.k==='rifle'||a.k==='heavy')voice(bus,time+.085,len*.8,.10*size,'bandpass',640)
   setTimeout(()=>bus.disconnect(),850)
  }
+ // Friends' votes: a rising chime for ready, a two-note alert for leaving.
+ function cue(kind){
+  if(!ac||ac.state!=='running'||prefs.mute||!prefs.fx||document.hidden)return
+  const at=ac.currentTime+.01
+  if(kind==='jam'){
+   for(let i=0;i<5;i++)voice(fx,at+i*.075,.07,.3,'bandpass',1500-i*170)
+   voice(fx,at,.55,.13,'sawtooth',210,62,.01);voice(fx,at+.4,.35,.42,'sine',130,46,.004);voice(fx,at+.4,.12,.3,'bandpass',900)
+   return
+  }
+  if(kind==='dark'){
+   voice(fx,at,.16,.4,'lowpass',500);voice(fx,at,1.5,.3,'sine',230,38,.01);voice(fx,at+.03,1.2,.1,'triangle',460,58,.01)
+   return
+  }
+  const notes=kind==='leave'?[[0,784],[.17,587],[.42,784],[.59,587]]:kind==='ping'?[[0,1319],[.09,1319]]:[[0,659],[.11,988]]
+  for(const [wait,f] of notes)voice(fx,at+wait,kind==='leave'?.24:.3,kind==='leave'?.3:.2,'triangle',f,f,.008)
+ }
+ // Rotor blades, scheduled a moment ahead for as long as the helicopter is overhead.
+ let blades=null,nextBlade=0
+ function rotor(side,loud){
+  if(!ac||ac.state!=='running'||prefs.mute||!prefs.fx||document.hidden||loud<=0)return
+  if(!blades){blades=ac.createStereoPanner();blades.connect(fx)}
+  const now=ac.currentTime
+  blades.pan.setTargetAtTime(Math.max(-1,Math.min(1,side))*.7,now,.1)
+  if(nextBlade<now)nextBlade=now+.01
+  while(nextBlade<now+.2){
+   voice(blades,nextBlade,.08,.3*loud,'lowpass',430,430,.012);voice(blades,nextBlade,.085,.24*loud,'sine',74,48,.01)
+   nextBlade+=.092
+  }
+ }
  const hz=n=>440*2**((n-69)/12)
  const chords=[[38,53,57,60,64],[34,53,57,60,62],[41,53,57,60,67],[36,52,55,60,62],
                [38,53,57,60,64],[34,53,57,62,65],[31,50,53,57,58],[33,52,55,58,61]]
@@ -4955,7 +5091,7 @@ const sound=(()=>{
  $('#silence').onclick=()=>{prefs.mute=!prefs.mute;saveMix()}
  $('#closeMix').onclick=()=>panel.close()
  sync()
- return {shot}
+ return {shot,cue,rotor}
 })()
 // Online co-op for two to four players. Everyone runs this same screen. The host's copy decides everything.
 // Guests draw the game themselves from the state the host sends 20 times a second.
@@ -5868,6 +6004,7 @@ function receive(r,d,p){
   if(d.type==='hello'&&(!inJob||done)&&!p.away){p.team=readTeam(d.crew,p.seat);p.tools=readTools(d.tools);p.card=takeCard(d.card);refreshVaultCards();shareLoot();shareCards()}
   if(d.type==='ack'&&Number.isInteger(d.seq)&&d.seq<=p.seq)p.ack=Math.max(p.ack,d.seq)
   if(d.type==='order'&&!r.settled)runOrder(p,d)
+  if(d.type==='mark'&&!r.settled&&!p.away)takePing(d,p)
   if(d.type==='perk'&&!p.away)takePick(r,p,d)
   if(d.type==='prep'&&!p.away&&planOpen(r)&&d.site===mission){p.prep=d.on===true;prepChanged()}
   if(d.type==='name'){p.name=cleanName(d.name);nameParty(r);send({type:'names',names:r.names});showNames(r)}
@@ -5887,6 +6024,7 @@ function receive(r,d,p){
  if(d.type==='plan'){takePlan(r,d.plan);return}
  if(d.type==='bonus'){r.partyLoot=!!d.loot;refreshVaultCards();return}
  if(r.settled)return
+ if(d.type==='mark'){if(r.site!=null)takePing(d);return}
  if(d.type==='start'&&Number.isInteger(d.site)&&jobs[d.site]){
   closeDialogs();loadout.clear();r.plan=r.voters=null
   for(const [id] of perks)if(d.loadout.includes(id))loadout.add(id)
