@@ -138,8 +138,32 @@ body:has(#hub:not([hidden])){background:radial-gradient(ellipse at 52% 28%,#2031
 #login button small{display:block;color:inherit;font:13px system-ui;margin-top:3px}
 #login #saveChoice button{flex-direction:column}
 #account{flex:none}#account.on{color:#73f1b7}#account.wait{color:#ffcf58}
-#hub header.signedIn .myName{display:none}
+#hub header.signedIn .myName,#hub header.signedIn #openSaves{display:none}
+#friendsBtn{flex:none}#friendsBtn.news{color:#151d29;background:#ffce59}
+#friends{width:min(520px,94vw);max-height:90vh;padding:24px;text-align:left;border:1px solid #49617c;border-radius:16px;background:#111e30}
+#friends [hidden]{display:none!important}#friends h2{margin:0 0 12px}
+#friends p{font:14px/1.45 system-ui;color:#bbc9d9;margin:8px 0}
+#friends #friendNote{color:#7ceed0;min-height:20px}
+#friends .friendRow button,#friends #addFriend button{width:auto;margin:0}
+#addFriend{display:flex;gap:8px}
+#addFriend input{flex:1;min-width:0;padding:11px;font:bold 16px system-ui;color:#eef5ff;background:#091320;border:1px solid #40516c;border-radius:8px}
+#addFriend input:focus{outline:2px solid #ffcf58}#addFriend button{flex:none;padding:11px 18px;background:#ffce59;color:#151d29}
+#friends #closeFriends{width:100%;margin-top:14px;padding:11px;justify-content:center;background:#20334b;border:1px solid #3a5270;color:#dbe9fb}
+.friendRow{display:flex;align-items:center;gap:8px;padding:9px 0;border-bottom:1px solid #22344b;font:bold 16px system-ui}
+.friendRow>span{flex:1;min-width:0;overflow-wrap:anywhere}.friendRow small{display:block;margin-top:2px;font:13px system-ui;color:#a9b9ce}
+.friendRow i{flex:none;width:10px;height:10px;border-radius:50%;background:#51627a}.friendRow i.on{background:#73f1b7}.friendRow i.job{background:#ffcf58}
+.friendRow button{flex:none;padding:8px 13px;font-size:14px;background:#20334b;border:1px solid #3a5270;color:#dbe9fb}
+.friendRow button.main{background:#ffce59;color:#151d29;border-color:#ffce59}.friendRow button:disabled{opacity:.6}
+#alerts .friendRow,#friendAlerts .friendRow{padding:9px 14px;margin:0 0 8px;border:1px solid #69d9b1;border-radius:12px;background:#143329;font-size:15px}
 </style>
+<dialog id="friends" aria-labelledby="friendsTitle">
+<h2 id="friendsTitle">Friends</h2>
+<form id="addFriend"><input id="friendName" maxlength="12" aria-label="Friend’s username" placeholder="Friend’s username" autocomplete="off" spellcheck="false"><button type="submit">Add</button></form>
+<p id="friendNote" role="status" aria-live="polite"></p>
+<div id="friendAlerts"></div>
+<div id="friendList"></div>
+<button id="closeFriends">Close</button>
+</dialog>
 <dialog id="login" aria-label="Log in to Heist Havoc">
 <canvas id="loginArt" width="320" height="180" aria-hidden="true"></canvas>
 <div class="loginBox">
@@ -154,7 +178,7 @@ body:has(#hub:not([hidden])){background:radial-gradient(ellipse at 52% 28%,#2031
 </form>
 <div id="saveChoice" hidden><h2>Which progress do you want?</h2><p id="choiceText"></p>
 <button id="keepAccount"></button><button id="keepBrowser"></button><p>The other one is replaced. You can bring it back in this browser with Move save.</p></div>
-<div id="signedIn" hidden><h2 id="whoText"></h2><p id="syncText"></p><button id="logOut">Log out</button><button id="closeLogin">Back to the game</button></div>
+<div id="signedIn" hidden><h2 id="whoText"></h2><p id="syncText"></p><button id="accountSaves">Move save</button><button id="logOut">Log out</button><button id="closeLogin">Back to the game</button></div>
 <p id="loginNote" role="status" aria-live="polite"></p>
 <button id="playGuest">Play without an account</button>
 </div>
@@ -189,6 +213,7 @@ body:has(#hub:not([hidden])){background:radial-gradient(ellipse at 52% 28%,#2031
 <p id="partyInfo"></p>
 <output id="roomTag" aria-label="Room code"></output>
 <button id="copyRoom">Copy code</button>
+<button id="partyFriends" hidden>Invite friends</button>
 </div>
 <p id="netStatus" role="status" aria-live="polite">Everyone needs the same game version.</p>
 <button id="chooseJob" hidden>Choose mission ▶</button>
@@ -247,7 +272,8 @@ body:has(#hub:not([hidden])){background:radial-gradient(ellipse at 52% 28%,#2031
 <footer><button id="clearSlot">Remove</button><button id="browseSlot"></button></footer>
 </dialog>
 <div id="hub">
-<header><h1>HEIST <em>HAVOC</em></h1><input class="myName" aria-label="Your name" title="Your name in co-op" maxlength="12" placeholder="Your name" autocomplete="off" spellcheck="false"><button id="account" hidden>Log in</button><button id="online">Online co-op</button><button id="openSaves" title="Move your progress to another browser">Move save</button><button class="soundToggle">♫ Sound</button><div><small>STASH</small><b id="stash"></b></div></header>
+<header><h1>HEIST <em>HAVOC</em></h1><input class="myName" aria-label="Your name" title="Your name in co-op" maxlength="12" placeholder="Your name" autocomplete="off" spellcheck="false"><button id="account" hidden>Log in</button><button id="friendsBtn" hidden>Friends</button><button id="online">Online co-op</button><button id="openSaves" title="Move your progress to another browser">Move save</button><button class="soundToggle">♫ Sound</button><div><small>STASH</small><b id="stash"></b></div></header>
+<div id="alerts" role="status"></div>
 <div id="update" role="status" hidden><span></span><button>Refresh</button></div>
 <nav><button>Missions</button><button>Classes</button><button>Specials</button><button>Crew</button></nav>
 <h2 id="heading"></h2><p id="intro"></p><section id="budget" hidden>
@@ -471,7 +497,7 @@ body{margin:0;align-items:safe center;overflow-x:hidden}
 </style>
 <script>
 // release.ps1 counts this up with every release. Do not change it by hand.
-const buildNumber=55
+const buildNumber=56
 document.title='Heist Havoc • Build '+buildNumber
 for(const el of document.querySelectorAll('h1,#partyTitle'))el.insertAdjacentHTML('beforeend','<span class="buildTag">Build '+buildNumber+'</span>')
 const $=s=>document.querySelector(s),map=$('#map'),ctx=map.getContext('2d'),dlg=$('#results')
@@ -4589,7 +4615,10 @@ function showParty(r){
   el.style.color=seatColor[seat];el.textContent=playerName(seat)+(seat===me?' (you)':'')
   return el
  }))
- $('#partyInfo').textContent=n+' / '+maxParty+' players · '+'You are '+seatName[me].toLowerCase()+'.'+(r.host&&n<maxParty?' Share the name or code, plus the password.':'')
+ $('#partyInfo').textContent=n+' / '+maxParty+' players · '+'You are '+seatName[me].toLowerCase()+'.'+(r.host&&n<maxParty?r.friends?' Invite friends to fill the party.':' Share the name or code, plus the password.':'')
+ // A party made for friends has no password, so its code is no use to anyone.
+ $('#roomTag').hidden=$('#copyRoom').hidden=!!r.friends
+ $('#partyFriends').hidden=!acct||!r.host||n>=maxParty
  $('#chooseJob').hidden=!r.ready
  $('#chooseJob').textContent=r.host?'Choose mission ▶':'My crew ▶'
  $('#online').textContent='Party · '+n+'/'+maxParty
@@ -4698,8 +4727,8 @@ async function saveAddress(name,password){
  const material=await crypto.subtle.importKey('raw',text(password),'PBKDF2',false,['deriveBits'])
  return hexText(await crypto.subtle.deriveBits({name:'PBKDF2',hash:'SHA-256',salt:text('heist-havoc-save-'+plainName(name)),iterations:600000},material,256))
 }
-async function database(path,options={}){
- const reply=await fetch(accountsUrl+'/'+path+'.json',{cache:'no-store',signal:AbortSignal.timeout(15000),...options})
+async function database(path,options={},query=''){
+ const reply=await fetch(accountsUrl+'/'+path+'.json'+query,{cache:'no-store',signal:AbortSignal.timeout(15000),...options})
  if(options.method&&(reply.status===401||reply.status===403))return {denied:true}
  if(!reply.ok)throw Error('Database error '+reply.status)
  return {data:await reply.json()}
@@ -4721,7 +4750,7 @@ function showAccount(){
  b.textContent=acct?acct.name+(failed?' · Not saved online':acct.dirty?' · Saving…':' ✓'):'Log in'
  b.title=acct?'Your account':'Save your progress online'
  b.classList.toggle('on',!!acct&&!wait);b.classList.toggle('wait',!!wait)
- $('#hub header').classList.toggle('signedIn',!!acct)
+ $('#hub header').classList.toggle('signedIn',!!acct);$('#friendsBtn').hidden=!acct
  for(const box of document.querySelectorAll('.myName')){box.readOnly=!!acct;box.value=cleanName(profile.name)}
  $('#syncText').textContent=failed?'Your latest progress is saved in this browser, but not online yet. The game keeps trying.':acct?.dirty?'Saving online…':'Your progress is saved online. Log in on any computer to carry on.'
 }
@@ -4846,7 +4875,7 @@ $('#logOut').onclick=async()=>{
  if(room||inJob)return loginNote('Leave the party first.')
  if(acct.dirty){loginNote('Saving first…');await sendSave()}
  if(acct?.dirty||sending)return loginNote('Your latest progress is not saved online yet. Check your internet and try again.')
- backUp();acct=null
+ goOffline();backUp();acct=social=null;friendNote();drawFriends(true)
  try{localStorage.removeItem(acctKey)}catch{}
  profile=freshSave();save();hub(0);showLogin()
 }
@@ -4880,6 +4909,285 @@ function startAccounts(){
  if(acct){profile.name=acct.name;showAccount();getLatest()}
  else showLogin()
 }
+$('#accountSaves').onclick=()=>{loginBox.close();$('#openSaves').click()}
+// ---- Friends ----
+// Friends are found by username. Every player has a public key. Two players' keys make one secret that only they know,
+// so they can leave locked notes for each other in the database at addresses nobody else can work out.
+const friendsBox=$('#friends'),maxFriends=30,awayAfter=130000
+const plainBytes=s=>new TextEncoder().encode(s),digest=async s=>hexText(await crypto.subtle.digest('SHA-256',plainBytes(s)))
+const packBytes=b=>btoa(String.fromCharCode(...new Uint8Array(b))),openBytes=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0))
+const openHex=s=>Uint8Array.from(s.match(/[0-9a-f]{2}/g),h=>parseInt(h,16)),isHex=(s,n)=>typeof s==='string'&&s.length===n&&/^[0-9a-f]+$/.test(s)
+const curve={name:'ECDH',namedCurve:'P-256'}
+const lockFor=async s=>crypto.subtle.importKey('raw',openHex(await digest(s)),'AES-GCM',false,['encrypt','decrypt'])
+async function lock(key,data){
+ const iv=crypto.getRandomValues(new Uint8Array(12))
+ return packBytes(iv)+'.'+packBytes(await crypto.subtle.encrypt({name:'AES-GCM',iv},key,plainBytes(JSON.stringify(data))))
+}
+async function unlock(key,text){
+ const [iv,body]=text.split('.').map(openBytes)
+ return JSON.parse(new TextDecoder().decode(await crypto.subtle.decrypt({name:'AES-GCM',iv},key,body)))
+}
+const sharedSecret=async(mine,theirs)=>hexText(await crypto.subtle.deriveBits({name:'ECDH',public:await crypto.subtle.importKey('raw',openBytes(theirs),curve,false,[])},mine,256))
+const asPut=o=>({method:'PUT',body:JSON.stringify(o)})
+let social=null,socialTry='',nextTick=0
+// The friends list itself is locked with the account's own key.
+async function readSocial(s){
+ const {data:o}=await database('social/'+s.at)
+ if(o&&(o.n!==s.n||!s.data)){const data=await unlock(s.lock,o.c);s.n=o.n;s.data=data}
+}
+// Always start from the newest list, as it may have changed on another computer.
+async function changeSocial(s,change){
+ for(let i=0;i<5;i++){
+  await readSocial(s)
+  const next=JSON.parse(JSON.stringify(s.data));change(next)
+  if(JSON.stringify(next)===JSON.stringify(s.data))return
+  if(!(await database('social/'+s.at,asPut({n:s.n+1,c:await lock(s.lock,next)}))).denied){s.n++;s.data=next;return}
+ }
+ throw Error('Friends list busy')
+}
+async function startSocial(){
+ const a=acct
+ const s={key:a.key,name:a.name,me:await nameAddress(a.name),at:await digest('heist-havoc-social-'+a.key),lock:await lockFor('heist-havoc-social-lock-'+a.key),
+  n:0,data:null,pairs:new Map(),notes:new Map(),intros:new Map(),asks:new Map(),sent:new Map(),off:new Map(),
+  invites:new Map(),joins:new Map(),nos:new Map(),dismissed:new Set(),news:[],skew:0,beat:0}
+ await readSocial(s)
+ if(!s.data){
+  const pair=await crypto.subtle.generateKey(curve,true,['deriveBits'])
+  const data={pub:packBytes(await crypto.subtle.exportKey('raw',pair.publicKey)),priv:await crypto.subtle.exportKey('jwk',pair.privateKey),friends:[],no:{}}
+  await database('social/'+s.at,asPut({n:1,c:await lock(s.lock,data)}))
+  await readSocial(s)
+ }
+ s.priv=await crypto.subtle.importKey('jwk',s.data.priv,curve,false,['deriveBits'])
+ let known=(await database('people/'+s.me)).data
+ if(!known){await database('people/'+s.me,asPut(s.data.pub));known=(await database('people/'+s.me)).data}
+ s.broken=known!==s.data.pub
+ if(acct?.key===a.key)social=s
+}
+async function pairWith(s,address){
+ if(s.pairs.has(address))return s.pairs.get(address)
+ const pub=(await database('people/'+address)).data
+ if(typeof pub!=='string')return null
+ const secret=await sharedSecret(s.priv,pub),at=(kind,from)=>digest('heist-havoc-'+kind+'-'+secret+from)
+ const p={pub,lock:await lockFor('heist-havoc-pair-'+secret),out:await at('note',s.me),in:await at('note',address),introOut:await at('intro',s.me),introIn:await at('intro',address)}
+ s.pairs.set(address,p);return p
+}
+async function writeNote(s,address,note){
+ const p=await pairWith(s,address)
+ if(!p)return
+ const {data}=await database('links/'+p.out,asPut({t:{'.sv':'timestamp'},c:await lock(p.lock,{...note,u:s.name})}))
+ // Compare times by the database's clock, since a computer's own clock can be wrong.
+ if(Number.isFinite(data?.t))s.skew=Date.now()-data.t
+}
+async function readNote(s,address){
+ const p=await pairWith(s,address),o=p&&(await database('links/'+p.in)).data
+ if(!o)return null
+ try{
+  const n=await unlock(p.lock,o.c),inv=n.inv
+  if(inv&&!(isHex(inv.id,32)&&isHex(inv.key,64)&&/^[A-HJ-NP-Z2-9]{10}$/.test(inv.code)&&typeof inv.name==='string'))delete n.inv
+  return {...n,t:o.t}
+ }catch{return null}
+}
+const clearNote=async(s,address)=>{const p=await pairWith(s,address);if(p)await database('links/'+p.out,{method:'DELETE'})}
+const friendAt=(s,address)=>s.data.friends.find(f=>f.a===address)
+const isHere=(s,f)=>{const n=s.notes.get(f.a);return f.st==='friend'&&n?.s==='friend'&&n.st!=='off'&&Date.now()-s.skew-n.t<awayAfter}
+const onJob=()=>inJob&&!done
+const canTake=()=>!!room?.host&&!!room.open&&room.players.length<maxParty-1&&!onJob()
+const inMyParty=f=>!!room&&Object.values(room.names||{}).some(n=>plainName(n)===plainName(f.n))
+function forgetFriend(s,address){for(const m of [s.notes,s.sent,s.off,s.invites,s.joins,s.nos,s.asks])m.delete(address)}
+// Tell accepted friends what this player is doing, when it changes and every 40 seconds.
+async function publish(s){
+ const st=onJob()?'job':room?.ready||room?.open?'party':'menu'
+ await Promise.all(s.data.friends.filter(f=>f.st==='friend').map(async f=>{
+  const inv=s.invites.get(f.a),join=s.joins.get(f.a)
+  const note={s:'friend',st,open:canTake(),inv:inv&&{id:inv.id,code:inv.code,key:inv.key,name:inv.name,re:inv.re},join:join?.id,no:s.nos.get(f.a)}
+  const text=JSON.stringify(note),last=s.sent.get(f.a)
+  if(last?.text===text&&Date.now()-last.at<40000)return
+  if(!s.off.has(f.a)){const p=await pairWith(s,f.a);s.off.set(f.a,[p.out,JSON.stringify({t:{'.sv':'timestamp'},c:await lock(p.lock,{s:'friend',st:'off',u:s.name})})])}
+  await writeNote(s,f.a,note);s.sent.set(f.a,{text,at:Date.now()})
+ }))
+}
+// Sent ready-made, as there is no time to lock anything while the page closes.
+function goOffline(){
+ if(!social)return
+ for(const [at,body] of social.off.values())fetch(accountsUrl+'/links/'+at+'.json?x-http-method-override=PUT',{method:'POST',body,keepalive:true}).catch(()=>{})
+ social.sent.clear()
+}
+// Requests from other players. Only someone holding the sender's key can make the matching address.
+async function readIntros(s){
+ const ids=Object.keys((await database('inbox/'+s.me,{},'?shallow=true')).data||{}).filter(id=>!s.intros.has(id)).slice(0,30)
+ for(const id of ids){
+  const text=(await database('inbox/'+s.me+'/'+id)).data
+  let name=''
+  try{const [pub,...rest]=text.split('.');name=cleanName((await unlock(await lockFor('heist-havoc-hello-'+await sharedSecret(s.priv,pub)),rest.join('.'))).u)}catch{}
+  const a=name&&await nameAddress(name),p=a&&await pairWith(s,a)
+  s.intros.set(id,p&&p.introIn===id?{n:name,a}:null)
+ }
+ for(const f of s.intros.values()){
+  if(!f)continue
+  const n=friendAt(s,f.a)?null:await readNote(s,f.a)
+  if(n?.s==='ask'&&s.data.no[f.a]!==n.q&&!friendAt(s,f.a))s.asks.set(f.a,{...f,q:n.q});else s.asks.delete(f.a)
+ }
+}
+async function settleNotes(s){
+ for(const f of [...s.data.friends]){
+  const n=s.notes.get(f.a)
+  if(!n)continue
+  if(f.st==='asked'){
+   if(n.s==='friend'||n.s==='ask'){
+    const name=cleanName(n.u),shown=plainName(name)===plainName(f.n)?name:f.n
+    await makeFriend(s,{...f,n:shown});s.news.push(shown+' is now your friend.')
+   }else if(n.s==='no'&&n.q===f.q){await dropFriend(s,f);await clearNote(s,f.a);s.news.push(f.n+' did not accept your friend request.')}
+  }else if(n.s==='gone'){await dropFriend(s,f);await clearNote(s,f.a)}
+  else{
+   const inv=s.invites.get(f.a),join=s.joins.get(f.a)
+   if(inv&&n.no===inv.id){s.invites.delete(f.a);s.news.push(f.n+' can’t join right now.')}
+   if(join&&n.no===join.id){s.joins.delete(f.a);s.news.push(f.n+' can’t let you in right now.')}
+   // The host let this player in.
+   if(join&&n.inv?.re===join.id&&isHere(s,f)){s.joins.delete(f.a);if(!room&&!inJob)joinFriend(f)}
+  }
+ }
+}
+const makeFriend=(s,f)=>changeSocial(s,d=>{d.friends=d.friends.filter(o=>o.a!==f.a);d.friends.push({n:f.n,a:f.a,st:'friend'});delete d.no[f.a]})
+async function dropFriend(s,f){await changeSocial(s,d=>{d.friends=d.friends.filter(o=>o.a!==f.a)});forgetFriend(s,f.a)}
+async function friendTick(){
+ if(social&&social.key!==acct?.key){social=null;drawFriends()}
+ if(!acct||!accountsOn)return
+ if(!social){socialTry=acct.key;try{await startSocial()}catch{drawFriends();return}}
+ const s=social
+ if(!s||s.broken||s.busy)return drawFriends()
+ s.busy=true
+ try{
+  for(const [a,inv] of s.invites)if(!room?.host||room.code!==inv.code||Date.now()-inv.at>600000||inMyParty(friendAt(s,a)||{n:''}))s.invites.delete(a)
+  for(const [a,join] of s.joins)if(room||Date.now()-join.at>180000)s.joins.delete(a)
+  if(!onJob()||s.beat%4===0){
+   if(s.beat%8===7)await readSocial(s)
+   await Promise.all(s.data.friends.map(async f=>s.notes.set(f.a,await readNote(s,f.a))))
+   await readIntros(s)
+   await settleNotes(s)
+  }
+  if(social===s&&acct?.key===s.key)await publish(s)
+  s.beat++;s.lost=false
+ }catch(e){s.lost=true;s.error=e}
+ finally{s.busy=false;drawFriends()}
+}
+setInterval(()=>{if(acct&&!social&&socialTry!==acct.key||Date.now()>=nextTick){nextTick=Date.now()+8000;friendTick()}},1000)
+addEventListener('pagehide',goOffline)
+const friendNote=(s='')=>{$('#friendNote').textContent=s}
+async function addFriend(name){
+ const s=social
+ if([...name].length<2)return 'Enter your friend’s username.'
+ const a=await nameAddress(name)
+ if(a===s.me)return 'That is your own username.'
+ const old=friendAt(s,a)
+ if(old)return old.st==='friend'?old.n+' is already your friend.':'You already asked '+old.n+'.'
+ if(s.data.friends.length>=maxFriends)return 'Your friends list is full.'
+ if(s.asks.has(a)){const f=s.asks.get(a);await acceptFriend(f);return 'You and '+f.n+' are now friends.'}
+ if(!(await database('names/'+a)).data)return 'No player has that username.'
+ const p=await pairWith(s,a)
+ if(!p)return name+' needs to open the newest build and log in first.'
+ const q=nonce(),once=await crypto.subtle.generateKey(curve,true,['deriveBits'])
+ await writeNote(s,a,{s:'ask',q})
+ // If this is refused, an earlier request already left the same card.
+ await database('inbox/'+a+'/'+p.introOut,asPut(packBytes(await crypto.subtle.exportKey('raw',once.publicKey))+'.'+await lock(await lockFor('heist-havoc-hello-'+await sharedSecret(once.privateKey,p.pub)),{u:s.name})))
+ await changeSocial(s,d=>{if(!d.friends.some(f=>f.a===a))d.friends.push({n:name,a,st:'asked',q});delete d.no[a]})
+ return 'Request sent to '+name+'. They will see it on their menu.'
+}
+async function acceptFriend(f){const s=social;await makeFriend(s,f);s.asks.delete(f.a);s.notes.set(f.a,await readNote(s,f.a));await publish(s)}
+async function declineFriend(f){
+ const s=social
+ await changeSocial(s,d=>{d.no[f.a]=f.q;for(const k of Object.keys(d.no).slice(0,-50))delete d.no[k]})
+ s.asks.delete(f.a);await writeNote(s,f.a,{s:'no',q:f.q})
+}
+async function removeFriend(f){
+ const s=social
+ await dropFriend(s,f)
+ if(f.st==='friend')await writeNote(s,f.a,{s:'gone'});else await clearNote(s,f.a)
+}
+async function inviteFriend(f,re){
+ const s=social
+ if(onJob())return friendNote('Finish the job first.')
+ if(!room){
+  friendNote('Opening a party…')
+  const code=Array.from(crypto.getRandomValues(new Uint8Array(10)),n=>'ABCDEFGHJKLMNPQRSTUVWXYZ23456789'[n%32]).join('')
+  connectRoom(true,{name:s.name+'’s party',code,key:nonce()+nonce()})
+  for(let i=0;i<260&&room&&!room.open;i++)await new Promise(r=>setTimeout(r,100))
+ }
+ if(!canTake()||!room.pass)return friendNote(room?.host&&room.open?'Your party is full.':'The party could not open. Try again.')
+ s.invites.set(f.a,{id:nonce(),code:room.code,key:room.pass,name:room.name,re,at:Date.now()})
+ await publish(s);friendNote('Invite sent to '+f.n+'.')
+}
+function joinFriend(f){
+ const inv=social?.notes.get(f.a)?.inv
+ if(!inv||onJob())return
+ if(room)endRoom()
+ closeDialogs();connectRoom(false,{name:inv.name.slice(0,36),code:inv.code,key:inv.key})
+ if(!$('#lobby').open)$('#lobby').showModal()
+}
+async function sayNo(f,id){const s=social;s.dismissed.add(id);s.nos.set(f.a,id);await publish(s)}
+async function askToJoin(f){const s=social;s.joins.set(f.a,{id:nonce(),at:Date.now()});await publish(s);friendNote('Asked '+f.n+' to let you in.')}
+// Things that need an answer. They show on the menu and in the friends window.
+function friendAlerts(s){
+ const rows=[]
+ for(const f of s.data.friends){
+  const n=s.notes.get(f.a)
+  if(!isHere(s,f))continue
+  if(n.inv&&!s.dismissed.has(n.inv.id)&&room?.code!==n.inv.code)rows.push({id:n.inv.id,text:f.n+' invited you',small:room?'Joining means leaving the party you are in.':'',main:'Join',go:()=>joinFriend(f),no:()=>sayNo(f,n.inv.id)})
+  if(isHex(n.join,32)&&canTake()&&!s.dismissed.has(n.join)&&!inMyParty(f))rows.push({id:n.join,text:f.n+' wants to join your party',main:'Let in',go:async()=>{await inviteFriend(f,n.join);s.dismissed.add(n.join)},no:()=>sayNo(f,n.join)})
+ }
+ for(const f of s.asks.values())rows.push({id:f.q,text:f.n+' wants to be friends',main:'Accept',go:()=>acceptFriend(f),no:()=>declineFriend(f)})
+ s.news.splice(0,s.news.length-3)
+ for(const text of s.news)rows.push({id:text,text,main:'OK',go:()=>{s.news.splice(s.news.indexOf(text),1)}})
+ return rows
+}
+function friendRow(o){
+ const row=document.createElement('div'),span=document.createElement('span'),small=document.createElement('small')
+ row.className='friendRow'
+ if(o.dot!=null){const i=document.createElement('i');i.className=o.dot;row.append(i)}
+ span.textContent=o.text;small.textContent=o.small||'';if(o.small)span.append(small)
+ row.append(span)
+ for(const [label,act,main] of o.buttons){
+  const b=document.createElement('button');b.textContent=label;b.className=main?'main':'';b.disabled=!act
+  b.setAttribute('aria-label',label+' · '+o.text)
+  if(act)b.onclick=async()=>{b.disabled=true;try{await act()}catch{friendNote('Could not reach the friends service. Try again.')}drawFriends(true)}
+  row.append(b)
+ }
+ return row
+}
+let friendsDrawn=''
+function drawFriends(force=false){
+ const s=social&&social.key===acct?.key?social:null
+ const alerts=s&&!s.broken?friendAlerts(s):[],list=[]
+ for(const f of s&&!s.broken?[...s.data.friends].sort((a,b)=>isHere(s,b)-isHere(s,a)||a.n.localeCompare(b.n)):[]){
+  const n=s.notes.get(f.a),here=isHere(s,f),mine=inMyParty(f),buttons=[]
+  if(here&&!mine&&!onJob()){
+   if((!room||canTake())&&n.st!=='party')buttons.push(s.invites.has(f.a)?['Invited']:['Invite',()=>inviteFriend(f),true])
+   if(!room&&n.st==='party'&&n.open&&!n.inv)buttons.push(s.joins.has(f.a)?['Asked']:['Ask to join',()=>askToJoin(f),true])
+  }
+  buttons.push(s.sure===f.a?['Sure?',()=>{s.sure='';return removeFriend(f)}]:[f.st==='asked'?'Cancel':'Remove',()=>{s.sure=f.a}])
+  list.push({text:f.n,dot:!here?'':n.st==='job'?'job':'on',buttons,small:f.st==='asked'?'Request sent':!here?'Offline':mine?'In your party':{menu:'At the menu',party:n.open?'In a party with space':'In a party',job:'On a job'}[n.st]||'Online'})
+ }
+ const look=JSON.stringify([alerts.map(o=>[o.id,o.small]),list,!!s,friendsBox.open])
+ if(!force&&look===friendsDrawn)return
+ friendsDrawn=look
+ const rows=()=>alerts.map(o=>friendRow({...o,buttons:[[o.main,o.go,true],...(o.no?[['No',o.no]]:[])]}))
+ $('#alerts').replaceChildren(...rows());$('#friendAlerts').replaceChildren(...rows())
+ const b=$('#friendsBtn');b.textContent='Friends'+(alerts.length?' · '+alerts.length:'');b.classList.toggle('news',alerts.length>0)
+ if(list.length)$('#friendList').replaceChildren(...list.map(friendRow))
+ else{const p=document.createElement('p');p.textContent=!s?'Loading your friends…':s.broken?'Friends could not be set up for this username.':'No friends yet. Add someone by their username.';$('#friendList').replaceChildren(p)}
+}
+function showFriends(){friendNote(social?.lost?'Could not reach the friends service. The game keeps trying.':'');friendsBox.showModal();drawFriends(true);nextTick=0}
+$('#friendsBtn').onclick=showFriends
+$('#partyFriends').onclick=()=>{$('#lobby').close();showFriends()}
+$('#closeFriends').onclick=()=>friendsBox.close()
+$('#addFriend').onsubmit=async e=>{
+ e.preventDefault()
+ const b=$('#addFriend button'),name=cleanName($('#friendName').value)
+ if(b.disabled)return
+ if(!social||social.broken)return friendNote('Your friends list is not ready yet. Try again in a moment.')
+ b.disabled=true;friendNote('Looking for '+(name||'them')+'…')
+ try{friendNote(await addFriend(name));$('#friendName').value=''}catch{friendNote('Could not reach the friends service. Try again.')}
+ b.disabled=false;drawFriends(true)
+}
 // ---- Updates ----
 // On the website, version.txt holds the newest build number. A file on disk has nothing to check.
 const updateBar=$('#update')
@@ -4908,29 +5216,32 @@ const nonce=()=>Array.from(crypto.getRandomValues(new Uint8Array(16)),n=>n.toStr
 const validNonce=v=>typeof v==='string'&&/^[0-9a-f]{32}$/.test(v)
 async function partyKey(password,code){
  const material=await crypto.subtle.importKey('raw',roomBytes(password),'PBKDF2',false,['deriveKey'])
- return crypto.subtle.deriveKey({name:'PBKDF2',hash:'SHA-256',salt:roomBytes('heist-havoc-room-'+code),iterations:600000},material,{name:'HMAC',hash:'SHA-256',length:256},false,['sign','verify'])
+ return crypto.subtle.deriveKey({name:'PBKDF2',hash:'SHA-256',salt:roomBytes('heist-havoc-room-'+code),iterations:600000},material,{name:'HMAC',hash:'SHA-256',length:256},true,['sign','verify'])
 }
-async function connectRoom(host){
+// An invite from a friend carries a ticket with the room's code and key, so nobody types a password.
+const ticketKey=key=>crypto.subtle.importKey('raw',openHex(key),{name:'HMAC',hash:'SHA-256',length:256},true,['sign','verify'])
+async function connectRoom(host,ticket){
  if(room)return
- const byCode=!host&&!$('#byCode').hidden
- const name=$('#roomName').value.trim().replace(/\s+/g,' ')
+ const byCode=!ticket&&!host&&!$('#byCode').hidden
+ const name=ticket?ticket.name:$('#roomName').value.trim().replace(/\s+/g,' ')
  const entered=$('#roomCode').value.replace(/[\s-]/g,'').toUpperCase()
  let password=$('#roomPassword').value
  if(!byCode&&!name)return netText('Enter a room name.')
  if(byCode&&!/^[A-HJ-NP-Z2-9]{10}$/.test(entered))return netText('Enter the 10 characters from your friend.')
- if(!password.trim())return netText('Enter a room password.')
+ if(!ticket&&!password.trim())return netText('Enter a room password.')
  if(!crypto.subtle)return netText('Open the game as a local file or over HTTPS to use private rooms.')
- const r=room={host,name,orders:0,heard:0,told:0,span:60,mates:new Map(),team:{},players:[],pending:new Set(),party:[1]}
+ const r=room={host,name,friends:!!ticket,orders:0,heard:0,told:0,span:60,mates:new Map(),team:{},players:[],pending:new Set(),party:[1]}
  $('#roomPassword').value=''
  $('#roomForm').hidden=true;$('#cancelRoom').textContent='Leave room'
  netText('Connecting…')
  const fail=(s='Connection lost. Create a new room to try again.')=>{if(room===r)endRoom(s)}
  r.timeout=setTimeout(()=>fail('Could not connect. Check the room and network.'),25000)
  try{
-  const code=r.code=byCode?entered:await roomAlias(name)
+  const code=r.code=ticket?ticket.code:byCode?entered:await roomAlias(name)
   const id='heist-havoc-room-'+code
-  const [key]=await Promise.all([partyKey(password,code),loadPeer()])
+  const [key]=await Promise.all([ticket?ticketKey(ticket.key):partyKey(password,code),loadPeer()])
   password=''
+  r.pass=hexText(await crypto.subtle.exportKey('raw',key))
   if(room!==r)return
   const peer=r.peer=new Peer(host?id:undefined,{secure:true})
   peer.on('error',e=>{
