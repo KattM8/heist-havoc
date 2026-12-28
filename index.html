@@ -612,9 +612,10 @@ body{margin:0;align-items:safe center;overflow-x:hidden}
 </style>
 <script>
 // release.ps1 counts this up with every release. Do not change it by hand.
-const buildNumber=67
+const buildNumber=68
 // The Updates tab, newest first. Every release adds a line here for its own build number, in plain words for players.
 const updates=[
+ [68,'Class and police balance',['Medics hit harder: 20 damage instead of 15.','Medics heal 25 HP every 3 seconds instead of 18 every 4. They now heal the safecracker too.','Juggernaut: the Gunplay path has new skills, so a fully trained one no longer deals over three times the damage of a Heavy Gunner.','SMG Specialist: Heavy rounds gives 35% more damage instead of 20%. Shield Specialist: 19 damage instead of 16.','Fewer police for parties, and they arrive less quickly. Union Bank waves 3 and 4 build up more gently.']],
  [67,'Engineer repairs',['Engineers repair barricades, reinforced barricades and door barriers. A wrench shows each repair.','Repair kit doubles repairs. Field workshop services all nearby gear every 3 seconds. Destroyed gear stays destroyed.']],
  [66,'Meridian Trust',['New map with three linked sections: Banking hall, Upstairs offices and Basement. Stairs and a lift join them.','Click a picture under the map, or press Q, to look at another section. Select someone and click a stair or lift to send them through.','Find the keycard upstairs, then send your safecracker to a second vault in the basement for more money.','The main vault keeps its progress while they are away. Police follow the safecracker and can also come in by the fire stairs and the loading ramp.']],
  [65,'Night vision and barricades',['Research NVG after Armoured casing in the Specials tech tree. Powered cameras keep full sight during blackouts.','Police fire wears down barricades. Breachers smash them up close. Check the health bars on barricades and doors.']],
@@ -1271,7 +1272,7 @@ const eliteCount=n=>!eliteWave(n)?0:(n===5?2:3)+(policeFor>2?1:0)
 const partySize=()=>!room?.ready?1:room.host?room.players.length+1:room.party.length
 let jobParty=1,policeFor=1
 // Wave 1 is the same for everyone, because a party starts with one free crew member each. Full size from wave 3.
-const policeGrowth=[1,1.5,2.1,2.6]
+const policeGrowth=[1,1.3,1.65,2]
 const policeScale=n=>1+(policeGrowth[policeFor-1]-1)*Math.min(1,(n-1)/2)
 const payScale=n=>[1,1.5,2,2.5][n-1]
 // The museum splits police between its routes and the metro squeezes them through gaps, so both need more.
@@ -1285,8 +1286,8 @@ const blackoutWave=n=>n>=3&&n%2===1
 const flankWall=n=>weakWalls[n%2]
 function entryDelay(n){
  // Union Bank is the recovery job for an empty stash.
- const pace=1+(policeScale(n)-1)*.6
- if(mission===0&&n<=2)return 2.4/pace
+ const pace=1+(policeScale(n)-1)*.35
+ if(mission===0&&n<=4)return [2.4,2.4,1.8,1.3][n-1]/pace
  const initial=1.65-Math.min(n,5)*.16-heat()*.09-(mission===5?.28:mission===6||mission===7?.18:0)
  return Math.max(.4,initial-Math.max(0,n-5)*.025)/pace
 }
@@ -1408,15 +1409,15 @@ const classInfo={
 }
 // Class stats, deployment prices and automatic abilities.
 const specialists={
- medic:{name:'Medic',cost:2500,deploy:350,cut:5,color:'#4de4ac',damage:15,delay:.68,range:220,
-  info:'Heals an ally within 8 steps for 18 HP every 4s. Revives one teammate in reach per wave.'},
+ medic:{name:'Medic',cost:2500,deploy:350,cut:5,color:'#4de4ac',damage:20,delay:.68,range:220,
+  info:'Heals the crew or safecracker within 8 steps for 25 HP every 3s. Revives one teammate in reach per wave.'},
  shotgun:{name:'Shotgunner',cost:2000,deploy:400,cut:6,color:'#ffaf5d',damage:54,delay:.91,range:148,
   info:'Fires a close spread that can hit three officers within 11 steps.'},
  engineer:{name:'Engineer',cost:3000,deploy:450,cut:5,color:'#ffd256',damage:18,delay:.64,range:240,
   info:'Repairs one item within 8 steps every 5s. Restores 15 HP to barricades, 25 HP to reinforced ones or 1s to doors. Also services cameras and gear. Adds 15 points of barricade cover.'},
  hacker:{name:'Hacker',cost:3500,deploy:500,cut:6,color:'#62e5ff',damage:17,delay:.61,range:275,
   info:'Every 8s, disables drones and jams police weapons and shields within 14 steps for 3s.'},
- shieldman:{name:'Shield Specialist',cost:4000,deploy:550,cut:8,color:'#739fff',damage:16,delay:.72,range:190,armor:50,
+ shieldman:{name:'Shield Specialist',cost:4000,deploy:550,cut:8,color:'#739fff',damage:19,delay:.72,range:190,armor:50,
   info:'Faces incoming fire. Blocks 40% of frontal hits and shields teammates up to 5 steps behind.'},
  demo:{name:'Demolition Expert',cost:4500,deploy:600,cut:9,color:'#ff7958',damage:17,delay:.65,range:220,
   info:'Throws a grenade up to 18 steps every 6s. Deals 65 damage within 4 steps of the blast.'},
@@ -3600,7 +3601,7 @@ const icons={
 const skillTrees={
  smg:{
   power:[
-   ['Heavy rounds','+20% damage.','bullets',{dmg:1.2}],
+   ['Heavy rounds','+35% damage.','bullets',{dmg:1.35}],
    ['Extended magazine','Longer bursts: fires 15% faster.','mag',{fire:.87}],
    ['Dual SMGs','Every shot also fires at a second officer in sight for 60% damage.','dual',{extra:1}],
    ['Rapid fire','Fires another 33% faster.','rapid',{fire:.75}],
@@ -3693,7 +3694,7 @@ const skillTrees={
 }
 // Each new class has a five-tier specialty and a choice of two established training paths.
 const specialties={
- medic:['First aid','cross','Better dressings','+8 HP per heal.',{heal:8},'Resuscitation','Revive two teammates per wave instead of one.',{revives:1},'Trauma team','Revived allies return at full health. Heal every 2s.',{fullRevive:1,interval:2}],
+ medic:['First aid','cross','Better dressings','+8 HP per heal.',{heal:8},'Resuscitation','Revive two teammates per wave instead of one.',{revives:1},'Trauma team','Revived allies return at full health. Heal every 2s.',{fullRevive:1,interval:1}],
  shotgun:['Scattershot','bullets','Long barrel','Spread reaches 14 steps instead of 11.',{reach:40},'Wide choke','Hit two more officers in the spread.',{pellets:2},'Both barrels','Fire a second blast at the primary target.',{double:1}],
  engineer:['Workshop','plate','Repair kit','Double the amount repaired.',{repair:2},'Cross braces','Add another 10 points of cover, up to 90%.',{brace:.1},'Field workshop','Repair all damaged barriers, cameras and gear in reach every 3s.',{workshop:1,interval:2}],
  hacker:['Disruption','lock','Antenna','Jams police 3 steps farther away.',{reach:50},'Signal lock','Jam police for 1s longer.',{duration:1},'Shutdown','Jam every 6s and destroy disabled drones.',{shutdown:1,interval:2}],
@@ -3702,12 +3703,20 @@ const specialties={
  assassin:['Stealth','ghost','Soft steps','Police must be 2 steps closer to spot them.',{stealth:30},'Vital shot','One in five shots deals triple damage.',{crit:.2},'Vanish','Police must be another 3 steps closer to spot them. Ignores cover and shields.',{stealth:45,pierce:1}],
  jugger:['Minigun','rapid','Belt feed','Fire 20% faster.',{fire:.833},'Heavy plate','Start with 80 more armour.',{armor:80},'Sweeping fire','Each shot also hits a second target for 60% damage.',{extra:1}]
 }
+// The Robber's path stacks too much damage on a minigun, so the Juggernaut has a gentler one.
+const juggerMove=[
+ ['Hot loads','+10% damage.','bullets',{dmg:1.1}],
+ ['Strong legs','Moves 25% faster.','boot',{speed:1.25}],
+ ['Covering fire','Officers they hit move 60% slower for 1.5 seconds.','slow',{slow:1.5}],
+ ['Heavy belts','+15% damage.','mag',{dmg:1.15}],
+ ['Armour piercing','Shots ignore riot shields and police cover.','pierce',{pierce:1}]
+]
 for(const [k,[name,icon,a,b,c,d,e,f,g,h,i]] of Object.entries(specialties)){
  const mobile=['assassin','shotgun'].includes(k)
  branchNames[k]={power:name,move:mobile?'Mobility':'Gunplay',guard:'Grit'}
  skillTrees[k]={
   power:[[a,b,icon,c],['Steady aim','+20% weapon accuracy range.','scope',{aim:1.2}],[d,e,icon,f],['Hard hitter','+30% weapon damage.','bullets',{dmg:1.3}],[g,h,icon,i]],
-  move:mobile?skillTrees.smg.move:skillTrees.gun.power,
+  move:k==='jugger'?juggerMove:mobile?skillTrees.smg.move:skillTrees.gun.power,
   guard:skillTrees.gun.guard
  }
 }
@@ -3866,10 +3875,10 @@ function specialistStep(a,dt){
  const interval=fxMax(m,'interval')
  a.readyAt=t+.25
  if(k==='medic'){
-  const p=crew.filter(p=>p!==a&&p.life<p.top&&inReach(a,p,125)).sort((u,v)=>u.life/u.top-v.life/v.top)[0]
+  const health=p=>p===base?hp/100:p.life/p.top
+  const p=[base,...crew].filter(p=>p!==a&&!(p===base&&base.aboard)&&health(p)<1&&inReach(a,p,125)).sort((u,v)=>health(u)-health(v))[0]
   if(!p)return
-  const amount=Math.min(p.top-p.life,18+fxSum(m,'heal'))
-  p.life+=amount;effects.push({x:p.x,y:p.y,s:'+'+Math.round(amount)+' HP',time:.8});a.readyAt=t+4-interval
+  heal(p,25+fxSum(m,'heal'));a.readyAt=t+3-interval
  }else if(k==='engineer'){
   if(repairGear(a))a.readyAt=t+5-interval
  }else if(k==='hacker'){
@@ -6567,7 +6576,7 @@ updateBar.lastElementChild.onclick=()=>location.replace(location.pathname+'?buil
 checkUpdate();setInterval(checkUpdate,120000)
 addEventListener('focus',checkUpdate)
 // Raise this when old and new builds cannot play together. Rooms compare it before anything else.
-const netVersion=36
+const netVersion=37
 // The room code is a short alias for the normalized name. Neither is a password.
 const roomBytes=s=>new TextEncoder().encode(s)
 async function roomAlias(name){
