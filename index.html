@@ -612,9 +612,10 @@ body{margin:0;align-items:safe center;overflow-x:hidden}
 </style>
 <script>
 // release.ps1 counts this up with every release. Do not change it by hand.
-const buildNumber=69
+const buildNumber=70
 // The Updates tab, newest first. Every release adds a line here for its own build number, in plain words for players.
 const updates=[
+ [70,'Sniper up close',['The Sniper’s weak close range is half as big: about 7 steps instead of 15. Hold Shift to see it.']],
  [69,'Keep going without the safecracker',['Once a vault is open, losing the safecracker no longer ends the job. The van comes straight away and your crew can still carry out the packed bags.','You still lose if they go down before a vault is open, or if nobody from your crew gets away.']],
  [68,'Class and police balance',['Medics hit harder: 20 damage instead of 15.','Medics heal 25 HP every 3 seconds instead of 18 every 4. They now heal the safecracker too.','Juggernaut: the Gunplay path has new skills, so a fully trained one no longer deals over three times the damage of a Heavy Gunner.','SMG Specialist: Heavy rounds gives 35% more damage instead of 20%. Shield Specialist: 19 damage instead of 16.','Fewer police for parties, and they arrive less quickly. Union Bank waves 3 and 4 build up more gently.']],
  [67,'Engineer repairs',['Engineers repair barricades, reinforced barricades and door barriers. A wrench shows each repair.','Repair kit doubles repairs. Field workshop services all nearby gear every 3 seconds. Destroyed gear stays destroyed.']],
@@ -1032,7 +1033,7 @@ function canSpot(a,p){
 // The distance where half the shots hit someone in the open.
 const aimRange=a=>a.role==='sniper'?580:(specialists[a.k]?.range??(a.k==='rifle'?620:(a.k==='gun'||a.k==='tech')?245:a.k==='heavy'?290:a.k==='smg'?165:185))*(a.lv?1.25:1)*(a.who?(homeOf(a.who)?.fit==="scope"?1.12:1)*accOf(a.who)/70*traitMul(a.who,'aim')*fxMul(a.who,'aim'):1)
 // Snipers struggle to aim at anyone near them.
-const sniperClose=220
+const sniperClose=110
 const closeAim=(a,d)=>a.k==='rifle'?.4+.6*Math.max(0,Math.min(1,(d-50)/(sniperClose-50))):1
 const hitChance=(a,d)=>closeAim(a,d)/(1+(d/aimRange(a))**1.65)
 function accuracy(a,p,bonus=covered(a,p)){
@@ -6591,7 +6592,7 @@ updateBar.lastElementChild.onclick=()=>location.replace(location.pathname+'?buil
 checkUpdate();setInterval(checkUpdate,120000)
 addEventListener('focus',checkUpdate)
 // Raise this when old and new builds cannot play together. Rooms compare it before anything else.
-const netVersion=38
+const netVersion=39
 // The room code is a short alias for the normalized name. Neither is a password.
 const roomBytes=s=>new TextEncoder().encode(s)
 async function roomAlias(name){
