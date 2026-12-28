@@ -612,9 +612,10 @@ body{margin:0;align-items:safe center;overflow-x:hidden}
 </style>
 <script>
 // release.ps1 counts this up with every release. Do not change it by hand.
-const buildNumber=66
+const buildNumber=67
 // The Updates tab, newest first. Every release adds a line here for its own build number, in plain words for players.
 const updates=[
+ [67,'Engineer repairs',['Engineers repair barricades, reinforced barricades and door barriers. A wrench shows each repair.','Repair kit doubles repairs. Field workshop services all nearby gear every 3 seconds. Destroyed gear stays destroyed.']],
  [66,'Meridian Trust',['New map with three linked sections: Banking hall, Upstairs offices and Basement. Stairs and a lift join them.','Click a picture under the map, or press Q, to look at another section. Select someone and click a stair or lift to send them through.','Find the keycard upstairs, then send your safecracker to a second vault in the basement for more money.','The main vault keeps its progress while they are away. Police follow the safecracker and can also come in by the fire stairs and the loading ramp.']],
  [65,'Night vision and barricades',['Research NVG after Armoured casing in the Specials tech tree. Powered cameras keep full sight during blackouts.','Police fire wears down barricades. Breachers smash them up close. Check the health bars on barricades and doors.']],
  [64,'Class stats and Sniper',['Classes now show DPS, rate of fire and damage per shot. Open All stats on a class for more.','Stats include your level, skills and fitted attachment.','Snipers are worse up close and better at long range. Hold Shift to see where they get weak.','The helicopter only marks crew who stay inside its circle for 1.5 seconds. The edge of the circle fills as a countdown.','The mark ends as they leave the light. The light moves a third slower.']],
@@ -1412,7 +1413,7 @@ const specialists={
  shotgun:{name:'Shotgunner',cost:2000,deploy:400,cut:6,color:'#ffaf5d',damage:54,delay:.91,range:148,
   info:'Fires a close spread that can hit three officers within 11 steps.'},
  engineer:{name:'Engineer',cost:3000,deploy:450,cut:5,color:'#ffd256',damage:18,delay:.64,range:240,
-  info:'Repairs cameras and gear within 8 steps every 5s. Adds 15 points of cover to barricades in reach.'},
+  info:'Repairs one item within 8 steps every 5s. Restores 15 HP to barricades, 25 HP to reinforced ones or 1s to doors. Also services cameras and gear. Adds 15 points of barricade cover.'},
  hacker:{name:'Hacker',cost:3500,deploy:500,cut:6,color:'#62e5ff',damage:17,delay:.61,range:275,
   info:'Every 8s, disables drones and jams police weapons and shields within 14 steps for 3s.'},
  shieldman:{name:'Shield Specialist',cost:4000,deploy:550,cut:8,color:'#739fff',damage:16,delay:.72,range:190,armor:50,
@@ -3694,7 +3695,7 @@ const skillTrees={
 const specialties={
  medic:['First aid','cross','Better dressings','+8 HP per heal.',{heal:8},'Resuscitation','Revive two teammates per wave instead of one.',{revives:1},'Trauma team','Revived allies return at full health. Heal every 2s.',{fullRevive:1,interval:2}],
  shotgun:['Scattershot','bullets','Long barrel','Spread reaches 14 steps instead of 11.',{reach:40},'Wide choke','Hit two more officers in the spread.',{pellets:2},'Both barrels','Fire a second blast at the primary target.',{double:1}],
- engineer:['Workshop','plate','Repair kit','Double the amount repaired.',{repair:2},'Cross braces','Add another 10 points of cover, up to 90%.',{brace:.1},'Field workshop','Service every damaged device in reach every 3s.',{workshop:1,interval:2}],
+ engineer:['Workshop','plate','Repair kit','Double the amount repaired.',{repair:2},'Cross braces','Add another 10 points of cover, up to 90%.',{brace:.1},'Field workshop','Repair all damaged barriers, cameras and gear in reach every 3s.',{workshop:1,interval:2}],
  hacker:['Disruption','lock','Antenna','Jams police 3 steps farther away.',{reach:50},'Signal lock','Jam police for 1s longer.',{duration:1},'Shutdown','Jam every 6s and destroy disabled drones.',{shutdown:1,interval:2}],
  shieldman:['Phalanx','shield','Steel frame','Start with 40 more armour.',{armor:40},'Wide shield','Protects allies up to 8 steps behind instead of 5.',{reach:40},'Bulwark','Block 70% of frontal hits and 85% for allies behind.',{block:.3}],
  demo:['Explosives','blast','Larger charge','Grenades deal 25 more damage.',{blast:25},'Wide blast','Blasts reach a third farther, about 6 steps.',{radiusPlus:22},'Chain reaction','Throw every 4s. Grenades bypass shields.',{interval:2,breachBlast:1}],
@@ -3798,23 +3799,50 @@ function rescue(p){
  effects.push({x:p.x,y:p.y,s:'REVIVED',time:1})
  return true
 }
+// Prioritise damaged defences over gear that constantly uses battery power.
 function repairGear(a){
+ const amount=fxMax(a.who,'repair')||1,all=fxMax(a.who,'workshop')
  let fixed=false
- const amount=fxMax(a.who,'repair')||1
- for(const d of [...cameras,...devices]){
+ for(const d of [...doors,...barriers,...cameras,...devices]){
   if(!inReach(a,d,125))continue
-  if(d.k==='cam'){
-   if(d.life>=cameraMax(d)&&d.power>=batteryLife&&!d.glitch)continue
-   d.life=Math.min(cameraMax(d),d.life+15*amount);d.power=Math.min(batteryLife,d.power+8*amount);d.glitch=0
+  let lift=25
+  if(d.remaining!==undefined){
+   // Even a team of Engineers must let a door eventually fall.
+   if(!(d.remaining>0&&d.remaining<d.full)||d.repairAt>t)continue
+   d.remaining=Math.min(d.full,d.remaining+amount)
+   d.repairAt=t+3
+   lift=d.name==='Front'?55:72
+  }else if(d.barrier){
+   if(!(d.life>0&&d.life<barrierHP(d)))continue
+   d.life=Math.min(barrierHP(d),d.life+(d.reinforced?25:15)*amount)
+   lift=32+Math.abs(d.sin)*24
+  }else if(d.k==='cam'){
+   if(d.life<=0||d.life>=cameraMax(d)&&d.power>=batteryLife&&!(d.glitch>t))continue
+   d.life=Math.min(cameraMax(d),d.life+15*amount)
+   d.power=Math.min(batteryLife,d.power+8*amount);d.glitch=0
   }else{
    const cap=gearCap(d)
    if(!Number.isFinite(cap)||d.charge>=cap||d.charge<=0)continue
    d.charge=Math.min(cap,d.charge+Math.ceil(cap*.2)*amount)
   }
-  effects.push({x:d.x,y:d.y,s:'REPAIRED',time:.8});fixed=true
-  if(!fxMax(a.who,'workshop'))break
+  const y=Math.max(16,d.y-lift)
+  const offset=[0,27,-27].find(dx=>!crew.some(p=>Math.abs(p.x-d.x-dx)<23&&Math.abs(p.y-y)<28))??0
+  effects.push({x:d.x+offset,y,k:'repair',s:'REPAIRED',time:.95})
+  fixed=true
+  if(!all)break
  }
  return fixed
+}
+function drawRepair(e){
+ const x=Math.round(e.x),y=Math.round(e.y-5*(1-e.time))
+ c.save();c.globalAlpha=Math.min(1,e.time*5)
+ disk(x,y,11,ink);ring(x,y,10,mint)
+ // Open jaw and diagonal handle.
+ for(let i=0;i<10;i++)rect(x-6+i,y+4-i,3,3,mint)
+ rect(x-7,y+3,5,5,mint);rect(x-6,y+4,2,2,ink)
+ rect(x,y-7,3,7,mint);rect(x,y-3,7,3,mint)
+ rect(x+5,y-4,2,2,mint);rect(x+2,y-7,2,2,mint)
+ c.restore()
 }
 function detonate(a){
  const bomb=a.bomb
@@ -4404,7 +4432,7 @@ function recruit(k,x,y,who=nextUp(k)){
 }
 let breachTime=6
 const doors=[{x:30,y:245,name:'Left'},{x:930,y:245,name:'Right'},{x:480,y:455,name:'Front'}]
-function clearDoor(d){d.remaining=0;d.waiting=[];d.release=0}
+function clearDoor(d){d.repairAt=0;d.remaining=0;d.waiting=[];d.release=0}
 function onDoor(p,d){
  return Math.abs(d.x-p.x)<(d.name==='Front'?40:28)&&Math.abs(d.y-p.y)<(d.name==='Front'?25:32)
 }
@@ -4420,7 +4448,7 @@ function installDoor(p){
  if(!d)return note('Click a highlighted entrance · Right-click cancels')
  if(d.remaining)return note('That door is already secured')
  if(money<price.door)return note('Need '+cashText(price.door)+' in job cash')
- d.remaining=d.full=doorDelay();money-=price.door;mode=null
+ d.repairAt=0;d.remaining=d.full=doorDelay();money-=price.door;mode=null
  note(d.name+' door secured · '+d.full+' seconds from first contact')
 }
 function drawDoors(){
@@ -5174,7 +5202,7 @@ for(let a of [...crew,...cops.filter(spotted)]){
 }
 // Health goes on after everybody, so no ring or neighbour covers it.
 for(const a of [...cops.filter(spotted),...crew])healthBar(a.x,a.y,a.life/(a.max||a.top),!!a.max,(a.armor||0)/armorFull(a))
-for(let a of effects){a.time-=dt;if(a.subject&&!spotted(a.subject))continue;if(a.burst){ring(a.x,a.y,a.burst*(1-a.time/.55),a.color);continue}if(a.s)label(a.s,a.x,a.y-48+a.time*17,'#72ffbe',12);else if(spotted(a.b.max?a.b:a)){
+for(let a of effects){a.time-=dt;if(a.k==='repair'){if(a.time>0)drawRepair(a);continue}if(a.subject&&!spotted(a.subject))continue;if(a.burst){ring(a.x,a.y,a.burst*(1-a.time/.55),a.color);continue}if(a.s)label(a.s,a.x,a.y-48+a.time*17,'#72ffbe',12);else if(spotted(a.b.max?a.b:a)){
 if(a.miss){label(a.guard?'COVER':'MISS',a.b.x,a.b.y-17,'#fff1bd',9);continue}
 c.beginPath();c.moveTo(a.x,a.y);c.lineTo(a.b.x,a.b.y);c.strokeStyle=a.b.max?'#ffe66d':'#ff7269';c.stroke()}}
 if(coop())for(const a of crew)drawOwner(a)
