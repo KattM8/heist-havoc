@@ -692,9 +692,10 @@ body{margin:0;align-items:safe center;overflow-x:hidden}
 </style>
 <script>
 // release.ps1 counts this up with every release. Do not change it by hand.
-const buildNumber=81
+const buildNumber=82
 // The Updates tab, newest first. Every release adds a line here for its own build number, in plain words for players.
 const updates=[
+ [82,'Smoother play',['The game does much less work each frame, which helps most on slower computers and in busy waves.','In co-op, characters keep moving smoothly when the connection is uneven.']],
  [81,'Van gunner and Head start',['Garage: a Van gunner replaces Extra fuel. During the escape they shoot police who come near the van. It covers the whole party.','Training room: Head start replaces the extra XP. Your free crew start every job with their first upgrade.','If you bought the old ones, you already have the new ones.','Door barriers now cost $100.']],
  [80,'Flashlight',['New in the Hideout armoury: a flashlight for $1,800. Your crew see twice as far in blackouts.','It takes the one attachment slot, so choose between it, the optic and the extended mag.']],
  [79,'Data Centre start fixed',['Your crew no longer start stuck in a server rack on the Data Centre.']],
@@ -829,6 +830,7 @@ function setArea(w,h,d){
  const secs=mission===7?2:1,pitch=secs>1?1800:0,span=(secs-1)*pitch+w
  Object.assign(area,{w,h,m,d,secs,pitch,span});splits.clear();viewAt=0;buildPortals()
  for(const [v,wide] of [[map,w],[bg,span],[shade,w]])if(v.width!==wide||v.height!==h){v.width=wide;v.height=h}
+ fogShown=null
  entries.splice(0,entries.length,[8,d],[w-8,d],[m,h-7])
  doors.length=3
  if(secs>1){
@@ -1076,7 +1078,8 @@ function obstacles(tech,x){
  const walls=nearby(tech?techObstacles:solids,x)
  return clouds.length?walls.concat(clouds):walls
 }
-function sightDistance(a,dx,dy,limit,tech=false,raised=false,groundCamera=false){
+// With `any`, it stops at the first thing in the way, which is all a yes or no answer needs.
+function sightDistance(a,dx,dy,limit,tech=false,raised=false,groundCamera=false,any=false){
  const toX=a.x+dx*limit,toY=a.y+dy*limit
  const left=Math.min(a.x,toX)-1,right=Math.max(a.x,toX)+1,top=Math.min(a.y,toY)-1,bottom=Math.max(a.y,toY)+1
  for(const o of obstacles(tech,a.x)){
@@ -1089,7 +1092,7 @@ function sightDistance(a,dx,dy,limit,tech=false,raised=false,groundCamera=false)
   const x1=(o.l+10-p.x)/ux,x2=(o.r-10-p.x)/ux
   const y1=(o.u+10-p.y)/uy,y2=(o.d-10-p.y)/uy
   const near=Math.max(0,Math.min(x1,x2),Math.min(y1,y2))
-  if(near<limit&&near<=Math.min(Math.max(x1,x2),Math.max(y1,y2)))limit=near
+  if(near<limit&&near<=Math.min(Math.max(x1,x2),Math.max(y1,y2))){limit=near;if(any)return limit}
  }
  return limit
 }
@@ -1116,7 +1119,7 @@ function visible(a,b){
 function lineClear(a,b){
  if(area.secs>1&&secAt(a.x)!==secAt(b.x))return false
  const d=dist(a,b)||1
- return sightDistance(a,(b.x-a.x)/d,(b.y-a.y)/d,d,b===base,a.k==="cam"&&a.lv,a.k==="cam"&&!a.lv)>=d
+ return sightDistance(a,(b.x-a.x)/d,(b.y-a.y)/d,d,b===base,a.k==="cam"&&a.lv,a.k==="cam"&&!a.lv,true)>=d
 }
 let empUntil=0
 const electronic=k=>['jam','sensor','powerbox','light','smoke'].includes(k)
@@ -1219,7 +1222,15 @@ function shoot(a,b){
  effects.push({x:a.x,y:a.y,k:a.k,b:{x:b.x,y:b.y,max:b.max},guard:miss&&roll<openChance,miss,time:miss?.33:.105})
  return !miss
 }
+// Nobody moves while a frame is drawn, so each answer is worked out once per frame.
+let seenNow=null
 function spotted(p){
+ if(!seenNow)return inSight(p)
+ let seen=seenNow.get(p)
+ if(seen===undefined)seenNow.set(p,seen=inSight(p))
+ return seen
+}
+function inSight(p){
  return devices.some(a=>watching(a)&&canSpot(a,p))||cameras.some(a=>cameraOn(a)&&canSpot(a,p))||crew.some(a=>canSpot(a,p))||(hp>0&&canSpot(base,p))
 }
 // The same answers as sightDistance for many directions from one place. Obstacles are measured once and
@@ -1291,7 +1302,22 @@ function showSight(a,camera=false){
 const shade=document.createElement('canvas')
 shade.width=960;shade.height=480
 const fog=shade.getContext('2d')
+// Repaint the darkness only when someone's view changes. Paths are cached, so an unchanged view is the same object.
+let fogShown=null,fogAt=0
 function drawVisibility(){
+ const beams=[],views=[]
+ for(const m of devices){const l=lamp(m);if(l)beams.push(glowPath(m,l))}
+ for(const a of cameras)if(cameraOn(a))views.push(visionPath(a))
+ for(const a of devices)if(watching(a))views.push(visionPath(a))
+ for(const a of crew)if(!incapacitated(a))views.push(visionPath(a))
+ if(hp>0&&!base.aboard&&!incapacitated(base))views.push(visionPath(base))
+ const now=[!!backupTime,viewX(),beams.length,...beams,...views],clock=performance.now()
+ if(!fogShown||clock-fogAt>1000||now.length!==fogShown.length||now.some((v,i)=>v!==fogShown[i])){
+  fogShown=now;fogAt=clock;paintFog(beams,views)
+ }
+ c.drawImage(shade,viewX(),0)
+}
+function paintFog(beams,views){
  fog.setTransform(1,0,0,1,0,0)
  fog.globalCompositeOperation='source-over'
  fog.clearRect(0,0,area.w,area.h)
@@ -1299,12 +1325,10 @@ function drawVisibility(){
  fog.fillRect(0,0,area.w,area.h)
  fog.globalCompositeOperation='destination-out'
  fog.fillStyle='#fff';fog.setTransform(1,0,0,1,-viewX(),0)
- for(const m of devices){const l=lamp(m);if(l){fog.globalAlpha=.25;fog.fill(glowPath(m,l));fog.globalAlpha=1}}
- for(const a of cameras)if(cameraOn(a))fog.fill(visionPath(a))
- for(const a of devices)if(watching(a))fog.fill(visionPath(a))
- for(const a of crew)if(!incapacitated(a))fog.fill(visionPath(a))
- if(hp>0&&!base.aboard&&!incapacitated(base))fog.fill(visionPath(base))
- c.drawImage(shade,viewX(),0)
+ fog.globalAlpha=.25
+ for(const path of beams)fog.fill(path)
+ fog.globalAlpha=1
+ for(const path of views)fog.fill(path)
 }
 function floor(p){const x=p.x-secAt(p.x)*area.pitch;return x>=53&&x<=area.w-53&&p.y>=53&&p.y<=area.h-46&&clear(p)}
 // Shortest paths via visible furniture corners.
@@ -6048,8 +6072,18 @@ else if(!escape&&!left&&!cops.length){for(const d of doors)d.remaining=Math.max(
 function draw(dt){
  if(mission===3)showSlots()
  c.save();c.translate(-viewX(),0)
- try{drawJob(dt)}finally{c.restore()}
- drawRooms()
+ seenNow=new Map()
+ try{drawJob(dt);drawRooms()}finally{seenNow=null;c.restore()}
+}
+// Writing to a button makes the browser check it again, even if nothing changed.
+const put=(el,key,v)=>{if(el[key]!==v)el[key]=v}
+// The parts of each class button, looked up once.
+const classParts={}
+function partsOf(k){
+ const known=classParts[k]
+ if(known?.every(e=>e.isConnected))return known
+ const el=$('#'+k)
+ return classParts[k]=[el,el.querySelector('.next'),el.querySelector('small'),el.querySelector('b')]
 }
 function drawJob(dt){
 tidySquad();squadPanel();drawPop()
@@ -6083,15 +6117,15 @@ $('#report').classList.toggle('good',!!alerting&&!!banner.good)
 const reportText=(alerting?banner.title+'  ·  '+banner.text:'')||intelLine||(running?'Wave '+w+' in progress  ·  Protect the '+(isData()?'hacker':'safecracker'):w?'Wave cleared  ·  Prepare your defenses':'Preparation  ·  Place crew and equipment before starting wave 1')
 hearScene()
 if(!drawVote()&&$('#report').textContent!==reportText)$('#report').textContent=reportText
-$('#door').disabled=running||doors.some(d=>d.remaining>0)
+put($('#door'),'disabled',!!running||doors.some(d=>d.remaining>0))
 $('#status').style.color=cooling()?'#ff996f':''
 const cameraSelected=sel?.k==='cam'
 if(aim&&mode==='cam'){pointPlacement(mouse);highlightCamera(aim);cameraIcon(aim)}
 else if(mode==='cam'&&mouse&&cameraSpace(mouse))cameraIcon(mouse)
-$('#force').hidden=!canForce()
-$('#battery').hidden=!cameraSelected
-$('#battery').textContent='New battery · $25'+(cameraSelected&&loadout.has('spares')?' · '+(3-(sel.swaps||0))+' spare':'')
-$('#battery').disabled=!cameraSelected||sel.power>=batteryLife||money<25
+put($('#force'),'hidden',!canForce())
+put($('#battery'),'hidden',!cameraSelected)
+put($('#battery'),'textContent','New battery · $25'+(cameraSelected&&loadout.has('spares')?' · '+(3-(sel.swaps||0))+' spare':''))
+put($('#battery'),'disabled',!cameraSelected||sel.power>=batteryLife||money<25)
 if(sel){if(cameraSelected){if(cameraOn(sel))highlightCamera(sel)}else if(!incapacitated(sel))showSight(sel);ring(sel.x,sel.y,13,'#ffdf65')}
 drawSquad()
 if((mode==='bar'||mode==='fort')&&mouse){
@@ -6171,10 +6205,10 @@ for(const k in {...price,...equipment}){
 }
 drawFile()
 for(const k in classNames){
- const m=nextUp(k),el=$('#'+k),next=$('#'+k+' .next'),small=$('#'+k+' small')
- el.hidden=!m;el.disabled=!m||running
+ const m=nextUp(k),[el,next,small,priceTag]=partsOf(k)
+ put(el,'hidden',!m);put(el,'disabled',!m||!!running||!!escape)
  if(!m)continue
- const priceTag=el.querySelector('b'),cost=price[k]
+ const cost=price[k]
  if(priceTag.textContent!==cashText(cost))priceTag.textContent=cashText(cost)
  el.classList.toggle('short',money<cost)
  const text=cutText(m)+' · Level '+m.level,line=trained(m)?'★ '+trainedIn(m).map(b=>branchName(m,b)+' '+tier(m,b)).join(', '):''
@@ -6182,16 +6216,15 @@ for(const k in classNames){
  if(next.textContent!==line)next.textContent=line
  next.style.color=line?branches[trainedIn(m)[0]]:''
 }
-for(const k in {...price,...equipment})if(escape)$('#'+k).disabled=true;else if(k!=='door'&&!classNames[k])$('#'+k).disabled=false
+for(const k in {...price,...equipment})if(escape)put($('#'+k),'disabled',true);else if(k!=='door'&&!classNames[k])put($('#'+k),'disabled',!!kits[k]&&!kitsLeft(k))
 for(const k in kits){
  const n=kitsLeft(k),text='+'+kits[k].amount+' '+kits[k].what+' · '+n+' left',small=$('#'+k+' small')
  if(small.textContent!==text)small.textContent=text
- if(!n)$('#'+k).disabled=true
 }
-$('#go').disabled=escape?base.aboard?!canHaul()&&(sittingOut()||!canDrive()):!bagsOutside():running||!w&&coop()&&!allFunded||sittingOut();$('#out').disabled=!w&&coop()&&!allFunded||!escape&&sittingOut()
+put($('#go'),'disabled',!!(escape?base.aboard?!canHaul()&&(sittingOut()||!canDrive()):!bagsOutside():running||!w&&coop()&&!allFunded||sittingOut()));put($('#out'),'disabled',!!(!w&&coop()&&!allFunded||!escape&&sittingOut()))
 const outText=escape&&base.aboard&&!base.lost&&!crew.length&&escape.ground.length?'Recover bag':escape?(coop()?'My crew to van':'Crew to van'):w?actionLabel('escape','Escape'):actionLabel('back','Leave setup')
 if($('#out').textContent!==outText)$('#out').textContent=outText
-$('#up').disabled=!sel||sel===base||!upgradeFee(sel)||money<upgradeFee(sel)
+put($('#up'),'disabled',!sel||sel===base||!upgradeFee(sel)||money<upgradeFee(sel))
 }
 function coverArt(v,i,type,key){
  v.width=240;v.height=124;c=v.getContext('2d')
@@ -7993,7 +8026,13 @@ function merge(list,rows,held,did,fill){
 function applyState(r,d){
  send({type:'ack',seq:d.seq})
  const now=performance.now(),held=d.did<r.orders&&now-r.sentAt<1500
- if(r.live)r.span=Math.max(40,Math.min(250,r.span*.85+(now-r.at)*.15))
+ // Glide a little longer than the usual gap, so a late update does not leave everyone standing still.
+ if(r.live){
+  const gap=Math.min(500,now-r.at)
+  r.sway=(r.sway||0)*.9+Math.abs(gap-r.span)*.1
+  r.span=Math.max(40,Math.min(250,r.span*.85+gap*.15))
+  r.ease=Math.min(300,r.span+2*r.sway)
+ }
  r.at=now;r.live=true;r.paused=d.paused;r.menu=d.menu;r.voters=d.voters
  for(const [key,file] of d.people){
   const seat=Number(key[0])
@@ -8080,7 +8119,7 @@ function guestFrame(dt){
  const now=performance.now()
  for(const a of [...crew,...cops,base,chopper])if(a?.hx!=null){
   if(leads(a)){if(!room.paused)walkAhead(a,dt);continue}
-  const k=Math.min(1,(now-a.ga)/room.span)
+  const k=Math.min(1,(now-a.ga)/(room.ease||room.span))
   a.x=a.gx+(a.hx-a.gx)*k;a.y=a.gy+(a.hy-a.gy)*k
  }
  if(room.paused)dt=0
