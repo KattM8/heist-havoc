@@ -775,9 +775,10 @@ body.partyWaits #hub{padding-bottom:84px}dialog:has(>#waiting:not([hidden])):aft
 
 </style><script>
 // release.ps1 counts this up with every release. Do not change it by hand.
-const buildNumber=111
+const buildNumber=112
 // The Updates tab, newest first. Every release adds a line here for its own build number, in plain words for players.
 const updates=[
+ [112,'Purple gas stays dangerous',['From wave 16, purple gas can linger for two waves. It keeps damaging crew between waves, so move out before planning your next move.']],
  [111,'Police tracking and drone defence',['K9 marks last 12 seconds and ignore jammers. Drones mark for 8 seconds. Helicopter marks last 30 seconds. The countdown starts when tracking stops.','Hackers destroy nearby drones instead of jamming police guns and shields. Existing Hacker training carries over.','Police Deck shows the weapon and gear for each unit.']],
  [110,'Cleaner mission cards',['Mission cards now focus on the objective, reward and your best payout.','Shorter instructions in Crew, Classes and match setup.']],
  [109,'Season 2 fresh start',['Everyone starts with $0, Robber and Hunter. Sniper costs $2,000. All four equipment slots start empty.','Map cash, skills, research, hideout upgrades and career records reset once. You keep your account, friends and custom maps.']],
@@ -788,7 +789,7 @@ const updates=[
  [104,'Simpler results',['Removed the Police Intel tab and the wave report after each job. Police Deck and career stats are still available.']],
  [103,'Vault locks',['Vaults now have locks, and the drill can break one each wave. Union Bank opens on wave 2 at the earliest, the Grand Museum on wave 4 and every other vault on wave 3.','If a wave ends before a lock breaks, the drill carries on with it next wave. Drill upgrades break locks faster, and jams cost you time.','Meridian Trust’s second vault has two locks of its own.','Nothing comes out of the vault until it opens, so leaving early pays only what you found along the way.']],
  [102,'Police Deck',['Open Police Deck to see every police unit, its abilities and how to counter it.','Pick a mission, party size and wave to check health, damage and who is due to arrive.']],
- [101,'Gas and late-wave police',['Gas hurts even with stun resistance. Move out of the ring. Yellow filters mark police with gas masks.','From wave 12, purple gas can stay for two waves. It stops hurting during breaks.','Fewer officers arrive in later waves. Patrols give way to SWAT from wave 10 and disappear by wave 20.','Armour Piercers hunt Juggernauts from wave 12. Use Snipers or keep moving to dodge their shots.']],
+ [101,'Gas and late-wave police',['Gas hurts even with stun resistance. Move out of the ring. Yellow filters mark police with gas masks.','Purple gas can stay for two waves.','Fewer officers arrive in later waves. Patrols give way to SWAT from wave 10 and disappear by wave 20.','Armour Piercers hunt Juggernauts from wave 12. Use Snipers or keep moving to dodge their shots.']],
  [100,'Auto Ready and casino spectators',['Switch on Auto Ready to ready up five seconds after a wave ends. Click Cancel during the countdown to switch it off. The first wave and escape always need your input.','Watch your friends spin at Lucky Sevens. See their bet and payouts, or minimise the reels while you play.']],
  [99,'Fresh start and Data Centre rework',['Everyone starts again. Data Centre paid far too much, so cash, classes, skills, specials, hideout and career are reset. Your name, friends, profile card and custom maps are kept.','Data Centre now pays a flat $400 a wave before bonuses, instead of $50 more every wave.','The money goes on a hard drive. Someone has to carry it to the van, and nobody is paid if it does not get out. Police can steal it if it is left alone.','Medical supplies now heals up to 80% health after each wave instead of all of it.']],
  [98,'Custom maps have their own cash',['Custom maps now use map cash, which is saved separately from your stash. It starts at $0 and grows with what you earn on custom maps.','Choose how much map cash to bring, like on a normal job. If you are caught you lose what you brought. You always start with your free crew.','Map cash can only be spent on custom maps, and your stash cannot be used there. Playtests from the editor still use $3,000 of test cash.']],
@@ -1823,7 +1824,7 @@ function previewWave(n){
  if(newStage(n,6))rows.push('Riot commander speeds up nearby police')
  if(newStage(n,7))rows.push('EMP disables electronics for 5s')
  if(newStage(n,12))rows.push('Armour Piercers · Use Snipers or keep moving')
- if(lastingWave(n))rows.push('Purple gas lasts two waves')
+ if(lastingWave(n))rows.push('Purple gas lasts two waves, including the break')
  if(eliteWave(n))rows.push('Elite squad · '+eliteCount(n)+' heavy SWAT')
  if(newStage(n,2))rows.push('Breacher · Smashes barricades · Leave orange gas zones')
  if(newStage(n,3))rows.push('Flank shield teams · Dodge blue flashbang rings')
@@ -3960,6 +3961,7 @@ function gasExposure(dt){
  }
  if(down)recordDowned()
 }
+const gasDuringBreak=()=>hazards.some(h=>h.kind==='gas'&&h.lastWave>w&&h.delay<=0)
 function evacuate(p,h){
  if(p===base)return
  const angle=Math.atan2(p.y-h.y,p.x-h.x)
@@ -6755,7 +6757,13 @@ if(cache)updateCache(dt)
 if(crane)craneStep(dt)
 followStep()
 secondStep(dt)
- if(!running)return
+if(!running){
+ if(gasDuringBreak()){
+  gasExposure(dt)
+  if(hp<=0&&!base.lost&&!loseCracker()){hp=0;jailed++;finish(true)}
+ }
+ return
+}
 if(escape){updateEscape(dt);if(done)return}
 else if(policeEvents(dt))return
 backupTime=Math.max(0,backupTime-dt)
@@ -6914,7 +6922,7 @@ const warning=hazards.find(h=>h.delay>0)
 if(warning)messages.push(warning.lastWave?'Purple gas · Avoid through wave '+warning.lastWave:warning.kind==='gas'?'Tear gas · Leave the orange ring':'Flashbang · Break sight or leave the blue ring')
 if(escape)messages.unshift(escapeMessage())
 messages.push(...eventMessages())
-const intelLine=running?messages.join('   /   '):forecast
+const intelLine=running?messages.join('   /   '):(gasDuringBreak()?'Purple gas still hurts · ':'')+forecast
 const alerting=banner&&banner.until>t&&(running||banner.title==='JACKPOT')
 $('#report').classList.toggle('alert',!!alerting&&!banner.good)
 $('#report').classList.toggle('good',!!alerting&&!!banner.good)
