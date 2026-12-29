@@ -772,9 +772,10 @@ body.partyWaits #hub{padding-bottom:84px}dialog:has(>#waiting:not([hidden])):aft
 
 </style><script>
 // release.ps1 counts this up with every release. Do not change it by hand.
-const buildNumber=108
+const buildNumber=109
 // The Updates tab, newest first. Every release adds a line here for its own build number, in plain words for players.
 const updates=[
+ [109,'Season 2 fresh start',['Everyone starts with $0, Robber and Hunter. Sniper costs $2,000. All four equipment slots start empty.','Map cash, skills, research, hideout upgrades and career records reset once. You keep your account, friends and custom maps.']],
  [108,'New player loadout',['New accounts start with Robber and Hunter. Sniper costs $2,000 in Classes.','If you already play as a guest, choose whether to carry your progress into the account.']],
  [107,'Hunter and Sniper',['Start with the Robber and the Hunter. The Hunter uses a hunting rifle that works at close and medium range.','Unlock the Sniper in Classes for $2,000. If you already own one, you keep it and all its training.','Existing crews can equip the free Hunter in Crew.']],
  [106,'25-wave jobs',['Vaults open one lock after each wave you clear. Then you pack one bag a wave, or two at the Grand Museum. Union Bank starts packing on wave 5, most vaults on wave 9 and the Grand Museum on wave 11.','Vault tools and the industrial drill each open the vault two waves sooner, or one at Union Bank. If the drill is jammed when a wave ends, no lock opens. Liquid cooling stops jams.','Every lock you open pays each player cash to spend during the job: $200 solo, $150 with two players and $100 with three or four.','Vaults, Meridian’s second vault and Union Bank’s hidden vault are worth double, and bags hold $500. Bigger bags now hold 50% more.','Data Centre is no longer endless. It pays $250 a wave and the hard drive is full at wave 25.','Tougher police arrive more slowly, with new types spread from wave 3 to wave 20.']],
@@ -1881,15 +1882,17 @@ const saveKey='heist-havoc.stash.v1',cashText=n=>'$'+n.toLocaleString('en-US')
 let sandbox=null
 const realProfile=()=>sandbox?sandbox.real:profile
 // Raise this to give everyone a fresh start. Saves from an earlier season are set aside, never read.
-const season=1
+const season=2
+const seasonBackup=saveKey+'.before-season-'+season
 const starterRoster=()=>({owned:['gun','hunting'],bring:['gun','hunting']})
 let profile={v:2,season,cash:0,...starterRoster(),classes:{},best:[]},persistent=true,mission=0,inJob=false,freshStart=false
 try{
  const text=localStorage.getItem(saveKey),old=JSON.parse(text)
  if(old?.v===2&&old.season===season)profile=old
  else if(old){
-  localStorage.setItem(saveKey+(old.v===2?'.before-fresh-start':'.before-classes'),text)
   freshStart=true;profile.name=old.name;profile.card={...old.card,title:undefined}
+  const backup=old.v===2?seasonBackup:saveKey+'.before-classes'
+  if(!localStorage.getItem(backup))localStorage.setItem(backup,text)
  }
 }catch{persistent=false}
 // Saves from before a map was added have no record for it yet.
@@ -7969,7 +7972,7 @@ async function getOnline(key){
  const saved=JSON.parse(o.s)
  if(saved?.v===2&&saved.season!==season){
   // An account from before the fresh start. Keep its name and card, and set the old save aside.
-  try{if(!localStorage.getItem(saveKey+'.before-fresh-start'))localStorage.setItem(saveKey+'.before-fresh-start',o.s)}catch{}
+  try{const backup=seasonBackup+'.online.'+cleanName(saved.name);if(!localStorage.getItem(backup))localStorage.setItem(backup,o.s)}catch{}
   return {n:o.n,w:o.w,reset:true,p:{...freshSave(),name:cleanName(saved.name),card:{...readCard(saved.card),title:'rookie'}}}
  }
  return {n:o.n,w:o.w,p:readSave(saved)}
@@ -8021,7 +8024,10 @@ async function getLatest(){
   const online=await getOnline(a.key)
   if(acct!==a)return
   failed=false
-  if(!online||online.n<a.n){a.n=online?.n||0;a.dirty=true}
+  // Keep current-season progress earned offline. An older season needs a
+  // new save even if the account and browser have the same revision.
+  if(online?.reset){a.n=online.n;a.w='';saveOnline()}
+  else if(!online||online.n<a.n){a.n=online?.n||0;a.dirty=true}
   else if(online.n>a.n&&!a.dirty&&!inJob&&!room&&!sandbox){takeOnline(online);hub(0,online.reset?freshText:'Loaded your latest progress.')}
  }catch(e){if(acct===a){failed=true;if(e.message==='newer')checkUpdate()}}
  finally{sending=false;if(acct===a)keepAcct()}
@@ -8033,7 +8039,7 @@ function takeOnline(online){
  try{localStorage.setItem(saveKey,JSON.stringify(profile))}catch{persistent=false}
  if(online.reset)saveOnline()
 }
-const freshText='Fresh start for everyone · Data Centre paid far too much, so cash, classes and upgrades are back to the beginning. Friends and custom maps are still here.'
+const freshText='Season 2 · Start with Robber, Hunter, $0 and no equipment. Your friends and custom maps are still here.'
 const freshSave=()=>readSave({v:2,season,cash:0,...starterRoster()})
 const hasProgress=p=>p.cash>0||p.mapCash>0||p.best.some(Boolean)||p.owned.length>2||p.specials.length>0||classIds.some(k=>p.classes[k].xp>0||p.classes[k].level>1)
 const loginNote=(s='')=>{$('#loginNote').textContent=s}
@@ -8450,7 +8456,7 @@ updateBar.lastElementChild.onclick=()=>location.replace(location.pathname+'?buil
 checkUpdate();setInterval(checkUpdate,120000)
 addEventListener('focus',checkUpdate)
 // Raise this when old and new builds cannot play together. Rooms compare it before anything else.
-const netVersion=56
+const netVersion=57
 // The room code is a short alias for the normalized name. Neither is a password.
 const roomBytes=s=>new TextEncoder().encode(s)
 async function roomAlias(name){
