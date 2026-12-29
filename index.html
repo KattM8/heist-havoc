@@ -680,6 +680,7 @@ body.partyWaits #hub{padding-bottom:84px}dialog:has(>#waiting:not([hidden])):aft
 #hub>nav>button:nth-child(6){margin-left:auto}
 @media(max-width:1330px){#hub>nav>button{padding-inline:9px;font-size:14px}}
 #cards .deckList{grid-column:1/-1;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(305px,100%),1fr));gap:14px}
+#cards .deckHead{grid-column:1/-1;margin:10px 0 0;color:#edf3fc;font:700 18px/1.2 system-ui}
 #cards .officerCard{display:flex;flex-direction:column;gap:12px;padding:15px;background:#101e30;border:1px solid #31465e;border-top:3px solid var(--unit);border-radius:11px;min-width:0}
 #cards .officerHead{display:flex;align-items:center;gap:12px}
 #cards .officerHead canvas{width:88px;height:72px;flex:none;image-rendering:pixelated;border-radius:7px;background:repeating-linear-gradient(#192f46 0 1px,transparent 1px 12px),#091522}
@@ -779,9 +780,10 @@ body.partyWaits #hub{padding-bottom:84px}dialog:has(>#waiting:not([hidden])):aft
 
 </style><script>
 // release.ps1 counts this up with every release. Do not change it by hand.
-const buildNumber=122
+const buildNumber=123
 // The Updates tab, newest first. Every release adds a line here for its own build number, in plain words for players.
 const updates=[
+ [123,'Black Unit and a bigger Police Deck',['Black Unit Operators can arrive from wave 18 and always lead the wave 25 squad. They are tougher than Elite SWAT, and their armour comes back after 4 seconds without a hit. Focus fire.','Police Deck now has cards for tear gas, purple gas, flashbangs, wall breaches, the helicopter, blackouts, drill jams, the van delay and more.']],
  [122,'New police units and events',['Riot Grenadiers can arrive from wave 12. They knock crew down for 2 seconds. Hazmat Officers and Firearms Specialists can join from wave 14.','Six police events can hit from wave 7: Smoke Screen, Extraction Denial, Supply Disruption, Hostile Takeover, Structural Damage and Marked for Arrest.','Cracked inside walls show from wave 14. Up to two can come down for good.','Medics can heal another Medic for 100 HP a wave in total, however many Medics you bring.','Open Police Deck for chances and counters.']],
  [121,'Player specials on the right',['Point at a friend\'s crew during a job and their specials show in the panel on the right instead of beside the mouse.','The card no longer follows the mouse, which made it feel laggy.']],
  [120,'Safecracker jobs, bags and live DPS',['Click the safecracker to select them, then send them to the bonus job, another vault, packed bags or anywhere on the floor. Buttons in the crew panel do the same.','The vault only makes progress if they are there when the wave is cleared, and police follow them.','Click a packed bag or a pile of bags to send whoever is selected to pick up two. G puts them down.','Select a crew member to see their current DPS. Close and far include upgrades, skills, ammo stations and boosts from crew nearby.','While they shoot, Now shows their DPS against that officer, with distance and cover counted.','With a group selected you see the DPS of the whole group.','DPS on the Classes page now counts skills for standing still and for close range.']],
@@ -1049,6 +1051,7 @@ if(specialPolice[a.role]){
  else if(a.role==='piercer'){rect(x+(dir>0?4:-20),y-3,16,5,dark);rect(x+dir*17-2,y-3,5,5,col)}
  else if(a.role==='grenadier'){rect(x+(dir>0?3:-19),y-5,17,9,dark);rect(x+(dir>0?5:-17),y-3,13,5,'#7a6a94');rect(x+dir*15-2,y-4,5,7,col)}
  else if(a.role==='hazmat'){rect(x-5,y-1,11,8,col);rect(x-5,y+2,11,2,dark);rect(x-dir*8-2,y-3,5,9,'#8d98a8')}
+ else if(a.role==='black'){rect(x-5,y-13,11,2,'#1b2130');rect(x-8,y-14,17,4,'#1b2130');rect(x-6,y-10,13,4,'#58b8ff');rect(x-4,y-2,9,6,'#1b2130');rect(x-3,y-1,3,3,'#58b8ff');rect(x+(dir>0?3:-23),y-3,21,4,dark);rect(x+dir*21-1,y-2,3,2,'#58b8ff')}
  else if(a.role==='firearms'){rect(x+(dir>0?3:-18),y-3,16,3,'#a9743f');rect(x+(dir>0?3:-23),y,21,2,'#c5d0dd');rect(x-3,y-2,7,2,col)}
 }
 if(a.role==='elite'){label('ELITE',x,y-19,'#ff9679',8)}else if(a.role==='medic'){
@@ -1312,6 +1315,7 @@ const hitText=(m,unit)=>[[closeShot,'close'],[farShot,'far']].map(([d,s])=>Math.
 const steps=d=>Math.round(d/15)+' steps'
 const hitHelp='Chance to hit someone in the open. Close is '+steps(closeShot)+' away, far is '+steps(farShot)+'. Cover lowers it.'
 function hitOfficer(a,from,amount){
+ if(a.role==='black')a.plateAt=t
  if(fxMax(from.who,'pierce')){a.life-=amount;return}
  const lead=a.leader
  if(lead?.shield&&lead.life>0&&dist(a,lead)<57&&dist(from,lead)<dist(from,a)&&lineClear(from,lead)&&Math.cos(Math.atan2(from.y-lead.y,from.x-lead.x)-lead.facing)>.5){
@@ -1322,6 +1326,11 @@ function hitOfficer(a,from,amount){
   const blocked=Math.min(a.shield,Math.round(amount*.75))
   amount-=blocked;a.shield-=blocked
   if(!a.shield)effects.push({x:a.x,y:a.y,s:'SHIELD BROKEN',time:.8,subject:a})
+ }
+ if(a.plate>0){
+  const took=Math.min(a.plate,amount)
+  a.plate-=took;amount-=took
+  if(!a.plate)effects.push({x:a.x,y:a.y,s:'ARMOUR DOWN',time:.8,subject:a})
  }
  a.life-=amount
 }
@@ -1336,6 +1345,10 @@ function markCrew(p,source){
  return true
 }
 function specialOrders(a){
+ if(a.role==='black'&&a.plate<plateFull&&t-(a.plateAt??-9)>=plateRest){
+  a.plate=plateFull
+  if(spotted(a))effects.push({x:a.x,y:a.y,s:'ARMOUR BACK',time:.8,subject:a})
+ }
  if(a.role==='riot'||a.role==='boss'){
   for(const p of cops)if(p!==a&&dist(a,p)<135&&lineClear(a,p))p.rally=t+.25
  }
@@ -1788,11 +1801,18 @@ const specialPolice={
  piercer:['Piercer','#ff869f',82],
  sniper:['Sniper','#ff727d',90],k9:['K9','#ffbc7d',85],riot:['Riot','#94baff',160],
  emp:['EMP','#73ffed',110],tactical:['Breach','#ff995b',105],boss:['Commander','#ffd56a',480],
- grenadier:['Grenadier','#d9a5ff',130],hazmat:['Hazmat','#f2e24c',130],firearms:['Firearms','#ff8fb8',140]
+ grenadier:['Grenadier','#d9a5ff',130],hazmat:['Hazmat','#f2e24c',130],firearms:['Firearms','#ff8fb8',140],
+ black:['Black Unit','#f2f5ff',280]
 }
 // These three turn up by chance and take the place of officers already in the wave, so there are never more police.
 // rest is how many waves must pass before they can come again.
-const troopRules={grenadier:{from:12,chance:.35,rest:1,max:2},hazmat:{from:14,chance:.4,rest:0,max:3},firearms:{from:14,chance:.4,rest:0,max:3}}
+const troopRules={grenadier:{from:12,chance:.35,rest:1,max:2},hazmat:{from:14,chance:.4,rest:0,max:3},firearms:{from:14,chance:.4,rest:0,max:3},black:{from:18,chance:.3,rest:2,max:2}}
+// Black Unit: always in the wave 25 squad, never beside the commander, and the two waves before 25 stay clear.
+const blackSize=(party=policeFor)=>party>2?2:1
+const blackFinal=n=>n>=25&&n%25===0
+const blackRolls=n=>n>=troopRules.black.from&&!bossWave(n)&&![0,23,24].includes(n%25)
+// Its armour takes damage first and comes back in full after this many seconds without a hit.
+const plateFull=120,plateRest=4
 let troops=new Map(),lastTroop={}
 // Decided once per wave, so the scanner and the live wave agree. Gives officer number to role.
 function troopPlan(n){
@@ -1811,8 +1831,9 @@ function troopPlan(n){
  const slots=tiers.flatMap(mixed),counts=[]
  for(const role of mixed(Object.keys(troopRules))){
   const r=troopRules[role]
-  if(n<r.from||n-(lastTroop[role]??-99)<=r.rest||Math.random()>=r.chance)continue
-  counts.push([role,between(1,r.max)])
+  if(n<r.from||role==='black'&&!blackRolls(n)||n-(lastTroop[role]??-99)<=r.rest||Math.random()>=r.chance)continue
+  if(role==='black')counts.unshift([role,blackSize()])
+  else counts.push([role,between(1,r.max)])
  }
  // One of each before a second of any, so a short list of slots is shared.
  for(let turn=0;turn<3;turn++)for(const [role,count] of counts)if(turn<count&&slots.length){plan.set(slots.shift(),role);lastTroop[role]=n}
@@ -1849,22 +1870,22 @@ const upgradePatrol=(n,index)=>n>=22||n>=18&&(index+n)%5!==0||n>=14&&n<18&&(inde
 // The deck and the live wave use the same starting stats.
 const officerLife=(k,role,strength)=>Math.round((role==='elite'?230:specialPolice[role]?.[2]??(k==='swat'?155:k==='drone'?55:65))*(role==='boss'||k==='drone'?1:strength))
 const shotgunReach=120
-const officerDelay=(role,close)=>role==='firearms'?close?1.4:1.25:role==='grenadier'?.9:role==='piercer'?2.1:role==='sniper'?2:role==='boss'?.62:role==='elite'?.75:1.25
-const officerDamage=(role,hits,heavy=false,close=false)=>heavy?65:(role==='sniper'||role==='firearms'&&close?28:15)*hits
+const officerDelay=(role,close)=>role==='firearms'?close?1.4:1.25:role==='grenadier'?.9:role==='piercer'?2.1:role==='sniper'?2:role==='boss'?.62:role==='black'?.7:role==='elite'?.75:1.25
+const officerDamage=(role,hits,heavy=false,close=false)=>heavy?65:(role==='sniper'||role==='firearms'&&close?28:role==='black'?18:15)*hits
 function officerFor(n,i,statsOnly=false){
  const harbor=mission===1
  const rank=waveSize(n)-i
  if(i<=eliteCount(n)){
-  const life=officerLife('swat','elite',policeStrength(n))
-  if(statsOnly)return {k:'swat',role:'elite',life}
+  const role=blackFinal(n)&&i<=blackSize()?'black':'elite',life=officerLife('swat',role,policeStrength(n))
+  if(statsOnly)return {k:'swat',role,life}
   const door=openEntrance((n/5-1)%3,n/5),[x,y]=entries[door]
-  return {i,k:'swat',role:'elite',life,harbor,door,x,y}
+  return {i,k:'swat',role,life,harbor,door,x,y}
  }
  const s=stage(n),flank=s>=4&&(rank===4||rank===5)
  const troop=statsOnly?null:troopPlan(n)?.get(i)
  const escort=!troop&&(s>=3&&rank===2||s>=5&&rank===8||s>=11&&(rank===18||rank===24))
  const role=troop||policeRole(n,rank)||(s>=2&&rank===0?'breacher':s>=3&&(rank===1||s>=5&&rank===7)?'shield':s>=4&&rank===3?'medic':'')
- const k=role==='grenadier'||role==='firearms'||role==='boss'||role==='riot'||role==='shield'||escort||flank&&rank===5?'swat':role?'cop':s>=(harbor?3:4)&&(rank===6||rank===11||s>=11&&rank===19)?'drone':s>=(harbor?2:3)&&(i%3===0||upgradePatrol(n,rank))?'swat':'cop'
+ const k=role==='black'||role==='grenadier'||role==='firearms'||role==='boss'||role==='riot'||role==='shield'||escort||flank&&rank===5?'swat':role?'cop':s>=(harbor?3:4)&&(rank===6||rank===11||s>=11&&rank===19)?'drone':s>=(harbor?2:3)&&(i%3===0||upgradePatrol(n,rank))?'swat':'cop'
  const life=officerLife(k,role,policeStrength(n))
  if(statsOnly)return {k,role,life,escort,flank}
  let door=flank?3:(i+n+(escort?1:0))%(n===1&&!harbor?2:3)
@@ -1891,6 +1912,8 @@ function previewWave(n){
  if(newStage(n,12))rows.push('Armour Piercers · Use Snipers or keep moving')
  if(n===12)rows.push('Riot Grenadiers can turn up from now on · They knock crew down')
  if(n===14)rows.push('Hazmat Officers and Firearms Specialists can turn up from now on')
+ if(n===18)rows.push('Black Unit can turn up from now on · Focus fire to keep its armour down')
+ if(blackFinal(n))rows.push('Black Unit leads the elite squad · Focus fire')
  if(lastingWave(n))rows.push('Purple gas lasts two waves, including the break')
  if(eliteWave(n))rows.push('Elite squad · '+eliteCount(n)+' heavy SWAT')
  if(newStage(n,2))rows.push('Breacher · Smashes barricades · Leave orange gas zones')
@@ -1923,6 +1946,7 @@ function incoming(){
  return scanned=[...at].map(([spot,units])=>[spot,[...units.values()]])
 }
 const policeFacts={
+ black:['Black Unit Operator','Armour comes back after '+plateRest+' seconds without a hit · Focus fire'],
  grenadier:['Riot Grenadier','Knocks crew down for 2 seconds · Rush it while it reloads'],
  hazmat:['Hazmat Officer','Immune to gas · Moves faster inside it'],
  firearms:['Firearms Specialist','Shotgun up close · Rifle from further away'],
@@ -2170,7 +2194,8 @@ const policeLoadouts={
  piercer:'Armour-piercing rifle',
  grenadier:'Twin-shot grenade launcher · Body armour',
  hazmat:'Service pistol · Sealed suit',
- firearms:'Shotgun · Rifle'
+ firearms:'Shotgun · Rifle',
+ black:'Suppressed rifle · Recharging armour'
 }
 const deckNotes={
  cop:['Standard patrol. SWAT replaces more patrols from wave 14. None remain from wave 22.','Put low cover between your crew and the entrance.'],
@@ -2189,7 +2214,28 @@ const deckNotes={
  piercer:['Prioritises visible Juggernauts. Hits them for 65 damage before reductions and bypasses 60% of armour.','Snipers deal 75% extra damage. Moving crew are harder for it to hit.'],
  grenadier:['Fires two shots, then reloads for 4 seconds. A hit knocks crew down for 2 seconds. They cannot be knocked down again for 5 seconds after getting up.','Spread your crew out and push during the reload.'],
  hazmat:['Immune to gas and moves 35% faster inside it. Walks straight through gas other police go around.','Do not rely on gas to slow it. Hold a second line behind the cloud.'],
- firearms:['Uses a shotgun for 28 damage within '+steps(shotgunReach)+', and a rifle beyond that.','Fight it from a distance or from behind a barricade.']
+ firearms:['Uses a shotgun for 28 damage within '+steps(shotgunReach)+', and a rifle beyond that.','Fight it from a distance or from behind a barricade.'],
+ black:['Has '+plateFull+' armour on top of its health. The armour comes back in full if nobody hits it for '+plateRest+' seconds. Always in the wave 25 squad and never beside the commander.','Focus fire with two or three crew. Armour-piercing shots go straight to its health.']
+}
+// Everything else police and bad luck can throw at a job. on(n) says whether it can happen that wave.
+const throwCount=(n,...kinds)=>throwsFor(n).filter(k=>kinds.includes(k)).length
+const randomNote='Random · Once every 5 waves at most'
+const otherEvents=[
+ {name:'Tear Gas',from:3,color:'#ffae56',on:n=>throwCount(n,'gas')>0,tag:n=>'UP TO '+throwCount(n,'gas')+' THIS WAVE',kind:'Thrown by police',stats:n=>[['Lasts','4.5s'],['Damage',(stage(n)<5?6:12)+'%/s'],['Warning','1.8s']],text:'Hurts crew standing in it by a share of their full health. They stop shooting for a moment as it hits them. Police without a gas mask are hurt too.',counter:'Move out of the orange ring before it lands.'},
+ {name:'Purple Gas',from:16,color:'#cc8bff',on:n=>lastingWave(n),tag:n=>'1 THIS WAVE',kind:'Thrown by police · Even waves',stats:n=>[['Lasts','2 waves'],['Damage','12%/s'],['Warning','1.8s']],text:'Stays for the rest of the wave, the break and the whole next wave. It never lands on the vault, the safecracker or the van stops.',counter:'Move that position for two waves. Hazmat Officers will use the cloud to reach you.'},
+ {name:'Flashbang',from:5,color:'#83daff',on:n=>throwCount(n,'flash')>0,tag:n=>'UP TO '+throwCount(n,'flash')+' THIS WAVE',kind:'Thrown by police',stats:n=>[['Blinds for','2.4s'],['Damage','None'],['Warning','1.8s']],text:'Blinds everyone in the blue ring. Blinded crew cannot move or shoot.',counter:'Get behind a wall or leave the ring.'},
+ {name:'Wall Breach',from:6,color:'#ff9c75',on:n=>stage(n)>=4,tag:n=>'EVERY WAVE',kind:'Police entry',stats:n=>[['Warning','3s'],['Open for','The job'],['Walls','Up to 3']],text:'Police blow open a wall marked WEAK and come in through it. The third wall can go from wave 10.',counter:'Watch the wall that flashes orange. A door barrier can hold a breach.'},
+ {name:'Police Helicopter',from:3,color:'#ffe08a',kind:randomNote,stats:n=>[['Lasts','15s'],['Mark',markSeconds.chopper+'s'],['Spots','Instantly']],text:'A searchlight sweeps the map. Anyone it touches is marked, and police shoot marked crew more accurately.',counter:'Keep out of the light. Jammers protect crew near them.'},
+ {name:'Blackout',from:2,color:'#8fa3c4',on:n=>n>=2,tag:n=>blackoutWave(n)?'EVERY ODD WAVE':'CAN HAPPEN',kind:'Every odd wave from 5 · Also random',stats:n=>[['Lasts','6 to 7s'],['Cameras','Off'],['Sight','Short']],text:'The lights go out, so crew see less and cameras lose power.',counter:'Use floodlights. Backup power keeps cameras on.'},
+ {name:'Drill Jam',from:1,color:'#e8b965',kind:randomNote,stats:n=>[['Lasts','12s'],['Each click','−3s'],['Locks','Stopped']],text:'The drill sticks. If it is still stuck when the wave ends, you lose a lock.',counter:'Click the drill to clear it sooner. Liquid cooling stops jams completely.'},
+ {name:'Camera Malfunction',from:2,color:'#7fc8ff',kind:randomNote,stats:n=>[['Lasts','12s'],['Cameras','1'],['Damage','None']],text:'One working camera loses its picture.',counter:'Overlap two cameras on the doors that matter.'},
+ {name:'Early Reinforcements',from:2,color:'#ff8a7a',kind:randomNote,stats:n=>[['Officers','3'],['Arrive','Together'],['Extra police','None']],text:'Three officers still to come that wave all arrive at once.',counter:'Keep one shooter free to cover a second door.'},
+ {name:'Van Delayed',from:1,color:'#b9a4ff',on:n=>true,tag:n=>lateChance*100+'% CHANCE',kind:'Only when you escape',stats:n=>[['Delay','15 to 25s'],['Per escape','Once'],['Police','Keep coming']],text:'The van is held up on the way, so you have to hold out for longer.',counter:'Start the escape with some health and cash left.'},
+ {name:'Hidden Cash',from:1,color:'#63ffce',kind:randomNote,stats:n=>[['Worth','$300 to $600'],['Lasts','30s'],['Danger','None']],text:'A stash of cash appears somewhere on the floor. This one helps you.',counter:'Send whoever is closest. Escape to keep what you do not spend.',good:true}
+]
+function deckHeading(list,text){
+ const h=document.createElement('h2')
+ h.className='deckHead';h.textContent=text;list.append(h)
 }
 function deckPortrait(canvas,a){
  const old=c
@@ -2207,7 +2253,7 @@ function policeDeck(cards){
  const site=[room?.plan?.site,mission].find(Number.isInteger)??0
  const group={1:'Solo',2:'2 players',3:'3 players',4:'4 players'}
  cards.innerHTML='<section class="intel"><div class="ic">'+intelSelect('Mission',jobs.map(j=>j[0]),site)+intelSelect('Party',group,partySize())+
-  '<label>Wave<input type="number" min="1" max="9999" value="12"></label>'+intelSelect('Show',{all:'All units',wave:'This wave only'},'all')+
+  '<label>Wave<input type="number" min="1" max="9999" value="12"></label>'+intelSelect('Show',{all:'Everything',wave:'This wave only'},'all')+
   '</div><output class="deckStatus"></output><small>Damage is per hit against unarmoured crew. Hit chance is for a stationary target in the open at 10 steps. Cooldown excludes aiming time and buffs.</small></section><section class="deckList"></section>'
  const panel=cards.firstChild,list=cards.lastChild
  const [mapPick,partyPick,wavePick,filter]=panel.querySelectorAll('select,input')
@@ -2216,36 +2262,48 @@ function policeDeck(cards){
   wavePick.value=n
   const opening=intelSeries(i,size,1,25)
   const row=opening[n-1]||intelSeries(i,size,n,1)[0],strength=row.strength
-  const types=Object.keys(deckNotes).filter(id=>filter.value==='all'||row.mix[id]||n>=troopRules[id]?.from)
+  const types=Object.keys(deckNotes).filter(id=>filter.value==='all'||row.mix[id]||(id==='black'?blackRolls(n):n>=troopRules[id]?.from))
   panel.querySelector('output').textContent='Wave '+n+' · '+row.total+' scheduled · '+row.cap+' active limit · '+Object.keys(row.mix).length+' unit types'
   list.replaceChildren()
+  deckHeading(list,'Units')
   for(const id of types){
    const role=plainPolice.includes(id)?'':id
-   const k=role?(['shield','riot','boss','elite','piercer','grenadier','firearms'].includes(role)?'swat':'cop'):id
+   const k=role?(['shield','riot','boss','elite','black','piercer','grenadier','firearms'].includes(role)?'swat':'cop'):id
    const a={k,role},count=row.mix[id]||0,first=opening.find(r=>r.mix[id])?.n
    const life=officerLife(k,role,strength),hit=Math.round(100*hitChance(a,150))
    const dmg=+officerDamage(role,hitScale(strength)).toFixed(1)
    const stats=[['HP',life],['Damage',dmg],['Cooldown',officerDelay(role)+'s'],['Hit',hit+'%']]
    const [ability,counter]=deckNotes[id]
    const extra=id==='shield'?' Shield capacity is '+Math.round(70*strength)+' HP.':id==='medic'?' Carries '+(stage(n)>=11?3:2)+' kits.':''
-   const rare=troopRules[id],mask=k==='drone'||id==='hazmat'?'Gas immune':gasMask(a)?'Gas mask':'Gas vulnerable'
+   const rare=troopRules[id],sure=id==='black'&&(count||n>=rare.from&&!blackRolls(n)),most=id==='black'?blackSize(size):rare?.max,mask=k==='drone'||id==='hazmat'?'Gas immune':gasMask(a)?'Gas mask':'Gas vulnerable'
    const accent=specialPolice[id]?.[1]||({medic:'#72ebbc',breacher:'#ffb15e',elite:'#ff9270',drone:'#d5ddec'}[id]||'#89baff')
    const card=document.createElement('section')
    card.className='officerCard'
    card.style.setProperty('--unit',accent)
-   card.innerHTML='<div class="officerHead"><canvas width="44" height="36" aria-hidden="true"></canvas><div><b>'+(rare?n<rare.from?'NOT IN WAVE '+n:rare.chance*100+'% CHANCE · UP TO '+rare.max:count?'WAVE '+n+' × '+count:'NOT IN WAVE '+n)+'</b><strong>'+policeFacts[id][0]+'</strong><small>'+(rare||first?'First wave '+(rare?.from||first)+' · ':'')+mask+'</small></div></div>'+
+   card.innerHTML='<div class="officerHead"><canvas width="44" height="36" aria-hidden="true"></canvas><div><b>'+(rare&&!sure?n<rare.from?'NOT IN WAVE '+n:rare.chance*100+'% CHANCE · '+(id==='black'?most+(most>1?' OFFICERS':' OFFICER'):'UP TO '+most):count?'WAVE '+n+' × '+count:'NOT IN WAVE '+n)+'</b><strong>'+policeFacts[id][0]+'</strong><small>'+(rare||first?'First wave '+(rare?.from||first)+' · ':'')+mask+'</small></div></div>'+
     '<p class="kitLine"><b>LOADOUT</b><span>'+policeLoadouts[id]+(gasMask(a)?' · Gas mask':'')+'</span></p>'+
     '<div class="officerStats">'+stats.map(([key,value])=>'<div><small>'+key+'</small>'+value+'</div>').join('')+'</div><p>'+ability+extra+'</p><p class="counter"><b>Counter</b> · '+counter+'</p>'
    deckPortrait(card.querySelector('canvas'),a)
    list.append(card)
   }
    const most=raidLimit(n)
+   if(filter.value==='all'||most)deckHeading(list,'Police events')
    for(const e of Object.values(raidEvents)){
     if(filter.value!=='all'&&n<e.from)continue
     const card=document.createElement('section')
     card.className='officerCard';card.style.setProperty('--unit','#ff7a5c')
     card.innerHTML='<div class="officerHead"><div><b>'+(n<e.from?'NOT IN WAVE '+n:e.chance*100+'% CHANCE')+'</b><strong>'+e.name+'</strong><small>Police event · First wave '+e.from+'</small></div></div>'+
      '<div class="officerStats"><div><small>Lasts</small>'+e.lasts+'</div><div><small>Cooldown</small>'+e.rest+(e.rest>1?' waves':' wave')+'</div><div><small>Per wave</small>'+(most?'Up to '+most:'None')+'</div></div><p>'+e.text+'</p><p class="counter"><b>Counter</b> · '+e.counter+'</p>'
+    list.append(card)
+   }
+   deckHeading(list,'Gas and other events')
+   for(const e of otherEvents){
+    const can=n>=e.from&&(!e.on||e.on(n))
+    if(filter.value!=='all'&&!can)continue
+    const card=document.createElement('section')
+    card.className='officerCard';card.style.setProperty('--unit',e.color)
+    card.innerHTML='<div class="officerHead"><div><b>'+(!can?'NOT IN WAVE '+n:e.tag?e.tag(n):'CAN HAPPEN')+'</b><strong>'+e.name+'</strong><small>'+e.kind+(e.from>1?' · First wave '+e.from:'')+'</small></div></div>'+
+     '<div class="officerStats">'+e.stats(n).map(([key,value])=>'<div><small>'+key+'</small>'+value+'</div>').join('')+'</div><p>'+e.text+'</p><p class="counter"><b>'+(e.good?'Tip':'Counter')+'</b> · '+e.counter+'</p>'
     list.append(card)
    }
  }
@@ -4113,12 +4171,17 @@ function planTacticalEntry(){
 }
 function prepareAssault(){
  waveTime=0;hazards=hazards.filter(h=>h.lastWave>=w);downed=[];nextThrow=2.2;planEvents()
- const s=stage(w)
- planned=s===2?['gas']:s===3?['flash']:s===4?['gas','flash']:s>=5?Array.from({length:s<8?3:s<13?4:s<17?5:6},(_,i)=>(i+w)%2?'flash':'gas'):[]
- if(lastingWave(w))planned[0]='lasting'
+ planned=throwsFor(w)
  breach=nextWall||pickWall(w);nextWall=null
 }
 const lastingWave=n=>n>=16&&n%2===0
+// What police will throw in a wave, in order. The Police Deck reads this too.
+function throwsFor(n){
+ const s=stage(n)
+ const list=s===2?['gas']:s===3?['flash']:s===4?['gas','flash']:s>=5?Array.from({length:s<8?3:s<13?4:s<17?5:6},(_,i)=>(i+n)%2?'flash':'gas'):[]
+ if(lastingWave(n))list[0]='lasting'
+ return list
+}
 // The wall for a wave is picked when the wave before it ends, so the forecast can name it.
 function pickWall(n){
  const available=weakWalls.filter(p=>!p.open&&(!p.tactical||stage(n)>=6))
@@ -4171,7 +4234,7 @@ function knock(p){
  effects.push({x:p.x,y:p.y,s:'KNOCKED DOWN',time:1})
 }
 function inZone(h,p){return dist(h,p)<=h.radius&&lineClear(h,p)}
-const gasMask=a=>a.role==='hazmat'||a.role==='breacher'||a.role==='tactical'||a.role==='elite'||a.role==='boss'
+const gasMask=a=>a.role==='hazmat'||a.role==='breacher'||a.role==='tactical'||a.role==='elite'||a.role==='black'||a.role==='boss'
 const gasAt=p=>hazards.find(h=>h.kind==='gas'&&h.delay<=0&&inZone(h,p))
 // Test only the next leg. A clear bypass keeps the original destination and
 // never edits the shared navigation graph. A narrow lane stays passable.
@@ -4419,8 +4482,8 @@ function landCrane(){
  for(const cam of cameras.filter(inside)){cameras.splice(cameras.indexOf(cam),1);if(sel===cam)sel=null}
  devices=devices.filter(d=>!inside(d))
  for(const a of cops)if(a.life>0&&inside(a)){
-  // The commander is too well armoured to go down in one hit.
-  const amount=a.role==='boss'?240:1e9
+  // The commander and Black Unit are too well armoured to go down in one hit.
+  const amount=a.role==='boss'||a.role==='black'?240:1e9
   effects.push({x:a.x,y:a.y,s:'CRUSHED',time:1.2})
   a.life-=amount
  }
@@ -5813,7 +5876,7 @@ function strike(a,o,amount,bypass=false){
  if(o.life<=0)return
  if(o.role==='piercer'&&a.k==='rifle')amount*=1.75
  if(o.exposeUntil>t)amount*=o.exposed
- if(bypass)o.life-=amount;else hitOfficer(o,a,amount)
+ if(bypass){o.life-=amount;o.plateAt=t}else hitOfficer(o,a,amount)
  const m=a.who
  if(o.life<=0){
   const gain=fxMax(m,'leech')
@@ -7471,7 +7534,7 @@ function enterOfficer({i,escort,k,role,life,x,y,harbor}){
   const trip={via:oneOf(backWays[mission][side]).map(([x,y])=>({x,y}))},way=wayTo(trip,{x,y})
   if(way.length){path=way;via=trip.via}
  }
- cops.push({i,leader,raid,via,x,y,path,k,role,shield:role==='shield'?Math.round(70*strength):0,hits:hitScale(strength),facing:Math.atan2(goal.y-y,goal.x-x),kits:stage(w)>=11?3:2,life,max:life,cd:.4})
+ cops.push({i,leader,raid,via,x,y,path,k,role,shield:role==='shield'?Math.round(70*strength):0,plate:role==='black'?plateFull:0,hits:hitScale(strength),facing:Math.atan2(goal.y-y,goal.x-x),kits:stage(w)>=11?3:2,life,max:life,cd:.4})
 }
 function sendOfficer(){
  const officer=officerFor(w,left--)
@@ -7797,7 +7860,7 @@ for(let a of [...crew,...cops.filter(spotted)]){
  }
 }
 // Health goes on after everybody, so no ring or neighbour covers it.
-for(const a of [...cops.filter(spotted),...crew])healthBar(a.x,a.y,a.life/(a.max||a.top),!!a.max,(a.armor||0)/armorFull(a))
+for(const a of [...cops.filter(spotted),...crew])healthBar(a.x,a.y,a.life/(a.max||a.top),!!a.max,a.role==='black'?(a.plate||0)/plateFull:(a.armor||0)/armorFull(a))
 if(crane)drawHoist()
 for(let a of effects){a.time-=dt;if(a.k==='repair'){if(a.time>0)drawRepair(a);continue}if(a.subject&&!spotted(a.subject))continue;if(a.burst){ring(a.x,a.y,a.burst*(1-a.time/.55),a.color);continue}if(a.s)label(a.s,a.x,a.y-48+a.time*17,'#72ffbe',12);else if(a.k==='van'){if(a.time>0)drawVanShot(a);if(a.miss)label(a.guard?'COVER':'MISS',a.b.x,a.b.y-17,'#fff1bd',9)}else if(spotted(a.b.max?a.b:a)){
 if(a.miss){label(a.guard?'COVER':'MISS',a.b.x,a.b.y-17,'#fff1bd',9);continue}
@@ -9306,7 +9369,7 @@ updateBar.lastElementChild.onclick=()=>location.replace(location.pathname+'?buil
 checkUpdate();setInterval(checkUpdate,120000)
 addEventListener('focus',checkUpdate)
 // Raise this when old and new builds cannot play together. Rooms compare it before anything else.
-const netVersion=65
+const netVersion=66
 // The room code is a short alias for the normalized name. Neither is a password.
 const roomBytes=s=>new TextEncoder().encode(s)
 async function roomAlias(name){
@@ -9613,7 +9676,7 @@ const near=v=>Math.round(v*10)/10
 const points=path=>path?.map(p=>({x:near(p.x),y:near(p.y),...p.stop?{stop:1}:{}}))||[]
 const some=(a,keys)=>Object.fromEntries(keys.map(k=>[k,a[k]]))
 const crewKeys=['downUntil','steadyUntil','wanted','lead','form','num','bomb','facing','id','k','lv','life','top','armor','armorTop','dir','blind','gassed','markUntil','bags','toVan','helping','toSafe','cargo']
-const copKeys=['swag','laser','rally','id','k','role','shield','facing','kits','life','max','dir','slowUntil','frozenUntil','spotUntil','scanTime']
+const copKeys=['plate','swag','laser','rally','id','k','role','shield','facing','kits','life','max','dir','slowUntil','frozenUntil','spotUntil','scanTime']
 const camKeys=['by','paid','phase','wide','swaps','nvg','upgraded','id','k','lv','heading','life','power','glitch','x','y']
 const gearKeys=['by','paid','phase','upgraded','id','k','heading','charge','ready','alert','x','y']
 const baseKeys=['cargo','dir','blind','gassed','armor','markUntil','defending','bags','aboard','toVan','helping','lost']
