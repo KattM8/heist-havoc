@@ -323,7 +323,7 @@ body:has(#hub:not([hidden])){background:radial-gradient(ellipse at 52% 28%,#2031
 <footer><button id="clearSlot">Remove</button><button id="browseSlot"></button></footer>
 </dialog>
 <div id="waiting" role="status" hidden><span class="who"></span><span class="say"></span><button type="button"></button></div>
-<div id="hub">
+<div id="kitCard" popover="manual"></div><div id="hub">
 <header><h1>HEIST <em>HAVOC</em></h1><input class="myName" aria-label="Your name" title="Your name in co-op" maxlength="12" placeholder="Your name" autocomplete="off" spellcheck="false"><button id="account" hidden>Log in</button><button id="friendsBtn" hidden>Friends</button><button id="online">Online co-op</button><button class="soundToggle">♫ Sound</button><div><small>STASH</small><b id="stash"></b></div></header>
 <div id="alerts" role="status"></div>
 <div id="update" role="status" hidden><span></span><button>Refresh</button></div>
@@ -543,6 +543,11 @@ body{margin:0;align-items:safe center;overflow-x:hidden}
 
 #whoami{flex:none;padding:3px 9px;border-radius:6px;background:var(--me);color:#101828;font:800 12px/1.2 system-ui;letter-spacing:.4px;white-space:nowrap}
 #whoami[hidden]{display:none}
+#kitCard{position:fixed;inset:auto;margin:0;width:300px;padding:11px 13px;border:2px solid var(--seat);border-radius:12px;background:#0f1b2bf7;box-shadow:0 8px 30px #000b;color:#dbe7f5;pointer-events:none;text-align:left}
+#kitCard h3{margin:0 0 8px;font:800 15px system-ui;letter-spacing:0;color:var(--seat);overflow-wrap:anywhere}#kitCard p{margin:0;font:14px system-ui}
+#kitCard .row{display:flex;align-items:center;gap:9px;padding:6px 0;border-top:1px solid #2a3b52}#kitCard canvas{flex:none;width:34px;height:34px}
+#kitCard .row div{flex:1;min-width:0}#kitCard b,#kitCard small{display:block}#kitCard b{font:700 14px system-ui;color:#fff}#kitCard small{margin-top:2px;font:12px/1.3 system-ui;color:#a9bcd2}
+#kitCard i{flex:none;padding:3px 7px;border-radius:6px;background:#1f2f45;font:normal 800 12px system-ui;color:#c9d6e4}#kitCard i.max{background:#ffcf58;color:#121b23}
 #play.party #map{outline:3px solid var(--me);outline-offset:-3px}
 @keyframes callOut{50%{filter:brightness(1.45);box-shadow:0 0 0 4px #ffffff55}}
 @keyframes mapCall{50%{outline-color:#ff7a2b}}
@@ -771,9 +776,10 @@ body.partyWaits #hub{padding-bottom:84px}dialog:has(>#waiting:not([hidden])):aft
 
 </style><script>
 // release.ps1 counts this up with every release. Do not change it by hand.
-const buildNumber=118
+const buildNumber=119
 // The Updates tab, newest first. Every release adds a line here for its own build number, in plain words for players.
 const updates=[
+ [119,'See what friends bring',['In co-op, point at a player to see the specials they are bringing and how far each one is upgraded.','Works on names in the party window, the ready list and the Party tab, and on their crew during a job.']],
  [118,'Queued moves and refunds',['Hold Q and click to queue moves. Your crew visit each numbered stop in order. It works for a whole group too.','Point at something you placed and press X, or click it with nobody selected and use the button. Before the next wave starts you get the full price back.','Once a wave starts, or if you placed it during a wave, X destroys it with no refund. Press X twice to confirm.','This covers barricades, cameras, door barriers and all other gear. You can only remove your own.','On Meridian Trust, E now switches floors instead of Q.']],
  [117,'Bar a breach',['A door barrier can now shut a wall police have blown open. Same price and length as on a door, and still only one at a time.','Police go through another wall while it is up.']],
  [116,'New skill trees for every class',['Every class now has three branches of its own, built around what it is good at. Class cards show what each one is good and weak at.','Reset any class you had already trained once for free, and get all of that cash back.','Alone you start with 2 Robbers, or a Robber and a Hunter. In co-op your free starter can be a Robber, Hunter, Sniper, SMG Specialist or Shotgunner.']],
@@ -2320,16 +2326,67 @@ function myCard(){
  const card=readCard(profile.card)
  if(!owns(card.pic))card.pic='gun'
  const jobsOf=k=>profile.classes[k].jobs||0
- return {...card,fav:classIds.filter(owns).reduce((a,b)=>jobsOf(b)>jobsOf(a)?b:a),stats:Object.fromEntries(Object.entries(cardStats).map(([k,s])=>[k,s[1]()]))}
+ return {...card,kit:packKit(),fav:classIds.filter(owns).reduce((a,b)=>jobsOf(b)>jobsOf(a)?b:a),stats:Object.fromEntries(Object.entries(cardStats).map(([k,s])=>[k,s[1]()]))}
 }
 function takeCard(o){
  if(!o||typeof o!=='object')return null
  const card=readCard(o)
  card.stats=Object.fromEntries(Object.keys(cardStats).map(k=>{const n=o.stats?.[k];return [k,Number.isSafeInteger(n)&&n>=0?Math.min(n,1e9):0]}))
  card.fav=classIds.includes(o.fav)?o.fav:'gun'
+ card.kit=readKit(o.kit)
  if(!earned_(card.title,card.stats))card.title='rookie'
  return card
 }
+// The specials someone is bringing and the research behind each one, for the card shown when you point at them.
+const packKit=()=>packedTools().map(k=>k==='cam'?{k,up:researched(k),wide:wideCameras(),nvg:!!profile.home.nvg}:{k,up:researched(k)})
+function readKit(list){
+ if(!Array.isArray(list))return null
+ const kit=[]
+ for(const o of list.slice(0,maxSpecials))if(specialIds.includes(o?.k)&&!kit.some(q=>q.k===o.k))kit.push(o.k==='cam'?{k:o.k,up:o.up===true,wide:o.wide===true,nvg:o.nvg===true}:{k:o.k,up:o.up===true})
+ return kit
+}
+const basicHints={
+ medkit:'Heal 50 HP · 3 per job',platekit:'Add 50 armour · 3 per job',door:'Holds for 1 wave',bar:'90 HP · Up to 60% crew cover',fort:'180 HP · Up to 80% crew cover',
+ sensor:'Motion alerts',light:'Lights nearby floor',mirror:'60° view · Bounces floodlight in blackouts',powerbox:'Local power',mat:'−60% speed · 5 uses',
+ dummy:'Draws fire · 60 HP',smoke:'Blocks sight for both sides · 6s',jam:'Blocks drone and helicopter marks · 45s',ammo:'+25% fire rate',aid:'+20 HP every 3s · 10 uses'
+}
+const kitText=o=>o.k==='cam'?(o.up?75:45)+' HP · '+(o.wide?120:40)+'° view'+(o.nvg?' · Night vision':''):o.up?o.k==='door'?'Holds for 2 waves':upgradedHints[o.k]:basicHints[o.k]
+// Every special has one upgrade. Cameras have three.
+const kitLevel=o=>o.k==='cam'?[1+o.up+o.wide+o.nvg,4]:[1+o.up,2]
+let hoverAt=null,kitShown='',crewHover=0
+addEventListener('mousemove',e=>{hoverAt={x:e.clientX,y:e.clientY}})
+document.addEventListener('mouseleave',()=>{hoverAt=null})
+// Whose card to show: a name in the party lists, or a friend's crew on the map.
+function kitAt(){
+ if(!room?.ready||!hoverAt)return null
+ const el=document.elementFromPoint(hoverAt.x,hoverAt.y),named=el?.closest?.('[data-kit]')
+ if(named)return Number(named.dataset.kit)
+ if(el!==map||!inJob||done||!coop()||!mouse||mode||aim||box||linking||queueHeld||running&&sel)return null
+ const a=crew.find(a=>dist(a,mouse)<18&&!mine(a))
+ return a?ownerOf(a.who):null
+}
+function showKit(){
+ const el=$('#kitCard'),seat=kitAt(),onMap=seat&&!document.elementFromPoint(hoverAt.x,hoverAt.y).closest('[data-kit]')
+ // Wait a moment on the map, so sweeping across a fight does not flash cards.
+ crewHover=onMap?crewHover+1:0
+ if(!seat||!room.party.includes(seat)||onMap&&crewHover<3){if(kitShown){kitShown='';el.hidePopover()}return}
+ const kit=seat===mySeat()?packKit():room.cards?.[seat]?.kit,key=JSON.stringify([seat,playerName(seat),kit])
+ if(key!==kitShown){
+  el.style.setProperty('--seat',seatColor[seat])
+  const rows=(kit||[]).map(o=>{
+   const row=make('div','row'),pic=make('canvas'),words=make('div'),[lv,top]=kitLevel(o)
+   kitIcon(pic,o.k);words.append(make('b','',specialNames[o.k]),make('small','',kitText(o)))
+   row.append(pic,words,make('i',lv===top?'max':'',lv===top?'MAX':'LV '+lv+' / '+top));return row
+  })
+  el.replaceChildren(make('h3','',playerName(seat)+' · Specials'),...rows.length?rows:[make('p','',kit?'No specials equipped':'Their specials show up once they update the game.')])
+  if(!kitShown)el.showPopover()
+  kitShown=key
+ }
+ const w=el.offsetWidth,h=el.offsetHeight,x=hoverAt.x+18,y=hoverAt.y+18
+ el.style.left=Math.max(6,x+w>innerWidth-6?hoverAt.x-w-18:x)+'px'
+ el.style.top=Math.max(6,y+h>innerHeight-6?hoverAt.y-h-18:y)+'px'
+}
+setInterval(showKit,100)
 // The host passes everyone's card on. Guests send theirs with their crew.
 function shareCards(again){
  const r=room
@@ -2362,7 +2419,7 @@ const statRows=(cls,card,keys)=>{
 let statsOpen=new Set()
 function playerCard(seat,name,card){
  const el=make('article','pal'),face=make('div','face'),body=make('div','body'),words=make('div')
- if(room?.ready)el.style.setProperty('--seat',seatColor[seat])
+ if(room?.ready){el.style.setProperty('--seat',seatColor[seat]);face.dataset.kit=seat}
  words.append(make('h3','',name))
  el.append(face,body)
  if(!card){
@@ -7595,7 +7652,7 @@ function showWaiting(){
  if(key===waitShown)return
  waitShown=key
  waiting.classList.toggle('urgent',v.urgent);waiting.classList.toggle('done',!!v.done)
- waiting.querySelector('.who').replaceChildren(...room.party.map(seat=>{const el=document.createElement('i');el.style.setProperty('--seat',seatColor[seat]);el.classList.toggle('on',v.ready.includes(seat));el.title=playerName(seat);return el}))
+ waiting.querySelector('.who').replaceChildren(...room.party.map(seat=>{const el=document.createElement('i');el.style.setProperty('--seat',seatColor[seat]);el.classList.toggle('on',v.ready.includes(seat));el.dataset.kit=seat;return el}))
  waiting.querySelector('.say').textContent=v.text;waiting.querySelector('button').textContent=v.button
 }
 setInterval(showWaiting,300)
@@ -7801,7 +7858,7 @@ function updateDeploy(){
  $('#deploy').classList.toggle('callout',onlyMe)
  row.replaceChildren(...r.party.map(seat=>{
   const el=document.createElement('b'),on=ready.includes(seat),away=r.host&&r.players.some(p=>p.seat===seat&&p.away)
-  el.classList.toggle('on',on);el.style.color=seatColor[seat];el.classList.toggle('new',on&&at-r.readySeen[seat]<500)
+  el.dataset.kit=seat;el.classList.toggle('on',on);el.style.color=seatColor[seat];el.classList.toggle('new',on&&at-r.readySeen[seat]<500)
   el.textContent=playerName(seat)+(on?' ✓':away?' · Still on results':' · Not ready')
   return el
  }),tally)
@@ -8231,7 +8288,7 @@ function showParty(r){
  const n=r.party.length,me=r.host?1:r.seat
  $('#partyList').replaceChildren(...r.party.map(seat=>{
   const el=document.createElement('span')
-  el.style.color=seatColor[seat];el.textContent=playerName(seat)
+  el.style.color=seatColor[seat];el.textContent=playerName(seat);el.dataset.kit=seat
   return el
  }))
  $('#partyInfo').textContent=n+' / '+maxParty+' players · '+'You are '+seatName[me].toLowerCase()+'.'+(r.host&&n<maxParty?r.friends?' Invite friends to fill the party.':' Share the name or code, plus the password.':'')
