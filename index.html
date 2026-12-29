@@ -294,6 +294,7 @@ body:has(#hub:not([hidden])){background:radial-gradient(ellipse at 52% 28%,#2031
 #cards.store .researchTabs button{width:auto;flex:1 1 145px;padding:10px 12px}
 #cards.store .researchTabs [aria-pressed=false]{background:#192537;color:#b8cbe0;border-color:#35465a}
 .nvgNode:before{display:none}
+#cards .role{font-size:13px;line-height:1.5;margin:6px 0 10px}.role b{color:#73f1b7}.role i{color:#ffab8f;font-style:normal;font-weight:700}
 .techTree{grid-column:1/-1;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px}
 .techLane{display:grid;grid-template-rows:auto repeat(4,1fr);gap:19px}
 #hub .techLane header{padding:9px 12px;margin:0;border:0;border-bottom:2px solid var(--tone);color:var(--tone);display:flex;align-items:center;justify-content:space-between;font-size:17px;background:#121e30;border-radius:8px 8px 0 0}
@@ -770,9 +771,10 @@ body.partyWaits #hub{padding-bottom:84px}dialog:has(>#waiting:not([hidden])):aft
 
 </style><script>
 // release.ps1 counts this up with every release. Do not change it by hand.
-const buildNumber=115
+const buildNumber=116
 // The Updates tab, newest first. Every release adds a line here for its own build number, in plain words for players.
 const updates=[
+ [116,'New skill trees for every class',['Every class now has three branches of its own, built around what it is good at. Class cards show what each one is good and weak at.','Reset any class you had already trained once for free, and get all of that cash back.','Alone you start with 2 Robbers, or a Robber and a Hunter. In co-op your free starter can be a Robber, Hunter, Sniper, SMG Specialist or Shotgunner.']],
  [115,'Jammer batteries',['Drone jammers no longer vanish when they run out. Click one and fit a new battery for $50. Engineers can bring a flat one back too.']],
  [114,'Brighter mirrors',['Mirrors now throw floodlight twice as far in a blackout, and the beam is much brighter. Put the mirror inside the floodlight and aim it down a dark lane.']],
  [113,'Night vision in the tech tree',['Camera night vision (NVG) now sits in the Surveillance column of the tech tree. It still costs $850 and needs Armoured casing first.']],
@@ -1069,6 +1071,7 @@ function vertices(o,margin){
 const barrierHP=box=>box.reinforced?180:90
 function damageBarrier(box,amount){
  if(!box.life||isGuest())return
+ amount*=Math.min(1,...crew.filter(p=>p.k==='engineer'&&onDuty(p)&&inReach(p,box,engReach(p))).map(p=>fxMul(p.who,'hardy')))
  box.life=Math.max(0,box.life-amount)
  box.hitUntil=t+.18
  if(box.life)return
@@ -1975,21 +1978,22 @@ const classInfo={
  heavy:'A slower automatic weapon with hard-hitting rounds for crowded lanes.'
 }
 // Class stats, deployment prices and automatic abilities.
+const tune={heal:16,grenade:85}
 const specialists={
  hunting:{name:'Hunter',cost:0,deploy:250,cut:4,color:'#acd572',damage:42,delay:.85,range:390,
   info:'A hunting rifle for medium lanes. Fires faster than a Sniper and stays accurate up close.'},
  medic:{name:'Medic',cost:2500,deploy:350,cut:5,color:'#4de4ac',damage:20,delay:.68,range:220,
-  info:'Heals the crew or safecracker within 8 steps for 25 HP every 3s. Revives one teammate in reach per wave.'},
+  info:'Heals the crew or safecracker within 8 steps for '+tune.heal+' HP every 3s. Revives one teammate in reach per wave.'},
  shotgun:{name:'Shotgunner',cost:2000,deploy:400,cut:6,color:'#ffaf5d',damage:54,delay:.91,range:148,
   info:'Fires a close spread that can hit three officers within 11 steps.'},
- engineer:{name:'Engineer',cost:3000,deploy:450,cut:5,color:'#ffd256',damage:18,delay:.64,range:240,
+ engineer:{name:'Engineer',cost:3000,deploy:350,cut:5,color:'#ffd256',damage:18,delay:.64,range:240,
   info:'Repairs one item within 8 steps every 5s. Restores 15 HP to barricades, 25 HP to reinforced ones. Also services cameras and gear. Adds 15 points of barricade cover.'},
- hacker:{name:'Hacker',cost:3500,deploy:500,cut:6,color:'#62e5ff',damage:17,delay:.61,range:275,
+ hacker:{name:'Hacker',cost:3500,deploy:400,cut:6,color:'#62e5ff',damage:17,delay:.61,range:275,
   info:'Destroys all visible drones within 14 steps. Recharges in 8 seconds.'},
- shieldman:{name:'Shield Specialist',cost:4000,deploy:550,cut:8,color:'#739fff',damage:19,delay:.72,range:190,armor:50,
+ shieldman:{name:'Shield Specialist',cost:4000,deploy:450,cut:8,color:'#739fff',damage:19,delay:.72,range:190,armor:70,
   info:'Faces incoming fire. Blocks 40% of frontal hits and shields teammates up to 5 steps behind.'},
- demo:{name:'Demolition Expert',cost:4500,deploy:600,cut:9,color:'#ff7958',damage:17,delay:.65,range:220,
-  info:'Throws a grenade up to 18 steps every 6s. Deals 65 damage within 4 steps of the blast.'},
+ demo:{name:'Demolition Expert',cost:4500,deploy:500,cut:9,color:'#ff7958',damage:17,delay:.65,range:220,
+  info:'Throws a grenade up to 18 steps every 6s. Deals 85 damage within 4 steps of the blast.'},
  assassin:{name:'Assassin',cost:5000,deploy:550,cut:8,color:'#bd94ff',damage:36,delay:.67,range:325,
   info:'Uses a suppressed pistol. Unmarked, only spotted within 10 steps. First shot each wave deals double damage.'},
  jugger:{name:'Juggernaut',cost:8000,deploy:1000,cut:12,color:'#ec677f',damage:18,delay:.135,range:235,armor:160,
@@ -2254,6 +2258,10 @@ const oneOf=list=>list[Math.floor(Math.random()*list.length)]
 const between=(a,b)=>a+Math.floor(Math.random()*(b-a+1))
 const newClass=k=>({k,level:1,xp:0,jobs:0,takedowns:0,arrests:0,streak:0,longshots:0,drones:0,flashed:0,scares:0,traits:[],next:[],skills:{power:0,move:0,guard:0}})
 for(const k of classIds)profile.classes[k]={...newClass(k),...profile.classes[k]}
+// Build 116 gave every class new skills. Anyone who had trained a class can reset it once for free.
+const treeVersion=2
+const freeResets=o=>classIds.filter(k=>o.trees===treeVersion?Array.isArray(o.freeReset)&&o.freeReset.includes(k):Object.values(o.classes?.[k]?.skills||{}).some(n=>n>0))
+profile.freeReset=freeResets(profile);profile.trees=treeVersion
 // ---- Player cards ----
 // Every stat comes from progress the save already keeps, so cards are right from the first day.
 const mineOnly=f=>classIds.filter(owns).map(k=>f(profile.classes[k]))
@@ -2465,11 +2473,12 @@ profile.tools=fixedSlots(Array.isArray(profile.tools)?profile.tools:[],profile.s
 const packedTools=()=>profile.tools.filter(Boolean)
 const jobTools=()=>acting?acting.p.tools:isGuest()?room.tools:packedTools()
 const brought=()=>profile.bring.filter(Boolean)
-// The class each player starts a job with for free. Falls back to Robber, then the first class they bring.
-const starterClass=()=>brought().includes(profile.starter)?profile.starter:brought().includes('gun')?'gun':brought()[0]
-// Alone, Robbers come as a pair. Pricier classes come as one.
-const starterCount=k=>k==='gun'&&!room?.ready?2:1
-const starterText=()=>starterCount(starterClass())+' free '+classNames[starterClass()]
+// In a party each player starts with one free crew member from this list. Falls back to Robber, which everyone owns.
+const starterClasses=['gun','hunting','rifle','smg','shotgun']
+const starterClass=()=>starterClasses.includes(profile.starter)&&brought().includes(profile.starter)?profile.starter:'gun'
+// Alone, it is two Robbers or a Robber and a Hunter, whoever else they bring.
+const soloPair=()=>['gun',profile.pair==='hunting'?'hunting':'gun']
+const starterText=()=>room?.ready?'1 free '+classNames[starterClass()]:profile.pair==='hunting'?'a free Robber and Hunter':'2 free Robbers'
 const nextUp=k=>{
  const team=acting?acting.p.team:isGuest()?room.team:null
  if(team)return team[k]?.bring?team[k]:undefined
@@ -2516,7 +2525,7 @@ function gainXp(a,n){
  if(m.level>=maxLevel)m.xp=0
 }
 function power(a,b){
- return (b.k==='drone'?traitMul(a.who,'drone'):1)*(dist(a,b)>250?traitMul(a.who,'far'):1)*fxMul(a.who,'dmg')*(dist(b,base)<170?fxMax(a.who,'overwatch')||1:1)
+ return (b.k==='drone'?traitMul(a.who,'drone'):1)*(dist(a,b)>250?traitMul(a.who,'far'):1)*fxMul(a.who,'dmg')*(dist(b,base)<170?fxMax(a.who,'overwatch')||1:1)*huntPower(a.who,a,b)
 }
 // Some officers drop pocket cash. It goes to whoever took them down, as job cash.
 // The safecracker belongs to everyone, so theirs goes to a random player.
@@ -2612,20 +2621,27 @@ function moreStats(m){
   ['Triple damage chance',fxMax(m,'crit')&&share(fxMax(m,'crit'))],
   ['Free second shot chance',fxMax(m,'double')&&share(fxMax(m,'double'))],
   ['Also hits',extra.join(', ')],
-  ['Damage to drones',traitMul(m,'drone')>1&&share(traitMul(m,'drone'))],
+  ['Damage to drones',traitMul(m,'drone')*fxMul(m,'beast')>1&&share(traitMul(m,'drone')*fxMul(m,'beast'))],
   ['Walking speed',(94*skillSpeed(m)/15).toFixed(1)+' steps a second'],
   ['Damage taken',taken<1&&share(taken)],
   ['Police aim against them',dodge<1&&share(dodge)],
   ['Healing',fxMax(m,'regen')&&fxMax(m,'regen')+' HP a second'],
+  ['Heals per takedown',fxMax(m,'leech')&&fxMax(m,'leech')+' HP'],
+  ['Damage to SWAT and specialists',fxMul(m,'elite')>1&&share(fxMul(m,'elite'))],
+  ['Damage within '+steps(closeQuarters),fxMul(m,'close')>1&&share(fxMul(m,'close'))],
+  ['Damage taken standing still',fxMul(m,'still')<1&&share(taken*fxMul(m,'still'))],
+  ['Crew nearby take',fxMul(m,'squadHurt')<1&&share(fxMul(m,'squadHurt'))+' damage'],
+  ['Crew nearby fire',fxMul(m,'squadFire')<1&&share(1/fxMul(m,'squadFire')-1)+' faster'],
   ['Takedowns',m.takedowns],['Long-range takedowns',m.longshots],['Drones shot down',m.drones],
   ['Jobs',m.jobs],['Arrests',m.arrests]].filter(([name,v])=>v!==''&&v!==false&&!(v===0&&/chance|Healing/.test(name)))
 }
+const roleText=k=>'<p class="role"><b>Good at</b> '+classRoles[k][0]+'<br><i>Weak at</i> '+classRoles[k][1]+'</p>'
 function classCards(cards){
  for(const k of classIds){
   const m=profile.classes[k],mineNow=owns(k),card=document.createElement('article'),gun=gunStats(m)
   card.innerHTML='<div><div class="top"><canvas></canvas><div><small>'+(mineNow?'UNLOCKED':'LOCKED')+'</small><h3>'+classNames[k]+'</h3></div></div>'
    +'<div class="lvl"><b>Level '+m.level+'</b><span>'+(m.level>=maxLevel?'Max level':m.xp+' / '+xpFor(m.level)+' XP')+'</span></div>'+xpBar(m)
-   +'<p>'+classInfo[k]+'</p><small>'+cashText(price[k])+' TO DEPLOY</small>'
+   +'<p>'+classInfo[k]+'</p>'+roleText(k)+'<small>'+cashText(price[k])+' TO DEPLOY</small>'
    +'<div class="dps" title="'+dpsHelp+'"><b>DPS</b><span><strong>'+Math.round(gun.at(closeShot))+'</strong> close</span><span><strong>'+Math.round(gun.at(farShot))+'</strong> far</span></div>'
    +'<dl><dt title="'+hitHelp+'">Hit chance</dt><dd class="wide">'+hitText(m)+'</dd><dt>Rate of fire</dt><dd class="wide">'+gun.rate.toFixed(1)+' shots a second</dd><dt>Damage</dt><dd>'+Math.round(gun.hit)+'</dd><dt>Health</dt><dd>'+healthOf(m)+'</dd><dt>Armour</dt><dd>'+skillArmor(m)+'</dd><dt>Cut each</dt><dd>'+cutText(m).replace(' cut','')+'</dd></dl>'
    +'<details class="all"><summary>All stats</summary><dl>'+moreStats(m).map(([name,v])=>'<dt>'+name+'</dt><dd>'+v+'</dd>').join('')+'</dl></details>'
@@ -2824,19 +2840,31 @@ function crewCards(cards,editing){
    row.append(b)
   })
   cards.append(title,row)
-  if(!tools)cards.append(starterRow(editing))
+  if(!tools)cards.append(pairRow(editing),starterRow(editing))
  }
 }
-// Pick which class in the crew starts the job for free.
+function pairRow(editing){
+ const row=document.createElement('div')
+ row.className='starterRow';row.id='pairRow'
+ row.innerHTML='<b>Free starters · Solo</b>'
+ for(const [k,text] of [['gun','2 Robbers'],['hunting','Robber + Hunter']]){
+  const b=document.createElement('button'),on=(profile.pair==='hunting'?'hunting':'gun')===k
+  b.textContent=(on?'✓ ':'')+text;b.setAttribute('aria-pressed',String(on))
+  b.onclick=()=>{profile.pair=k;save();hub(3,'',editing);$('#pairRow [aria-pressed=true]').focus()}
+  row.append(b)
+ }
+ return row
+}
+// Pick which class in the crew starts a co-op job for free.
 function starterRow(editing){
  const row=document.createElement('div')
  row.className='starterRow'
- row.innerHTML='<b>Free starter</b>'
- for(const k of brought()){
+ row.id='starterRow';row.innerHTML='<b>Free starter · Co-op</b>'
+ for(const k of starterClasses.filter(k=>k==='gun'||brought().includes(k))){
   const b=document.createElement('button'),on=k===starterClass()
-  b.textContent=(on?'✓ ':'')+classNames[k]+(starterCount(k)>1?' ×'+starterCount(k):'')
+  b.textContent=(on?'✓ ':'')+classNames[k]
   b.setAttribute('aria-pressed',String(on))
-  b.onclick=()=>{profile.starter=k;save();hub(3,'',editing);$('.starterRow [aria-pressed=true]').focus()}
+  b.onclick=()=>{profile.starter=k;save();hub(3,'',editing);$('#starterRow [aria-pressed=true]').focus()}
   row.append(b)
  }
  return row
@@ -4420,7 +4448,7 @@ function useKit(p){
  if(!a)return note('Click a crew member or the safecracker')
  if(k==='medkit'){
   if(a===base?hp>=100:a.life>=a.top)return note('Already at full health')
-  heal(a,kits[k].amount)
+  heal(a,kits[k].amount+Math.max(0,...crew.map(p=>fxMax(p.who,'kitBonus'))))
  }else{
   const full=Math.max(a.armorTop||0,50),had=a.armor||0
   if(had>=full)return note('Already at full armour')
@@ -4843,12 +4871,7 @@ function drawEscape(){
 const tierPrice=[300,700,1400,2500,4000],tierLevel=[1,2,3,5,7]
 const branches={power:'#ff9a5c',move:'#6edde9',guard:'#8df0a8'}
 // Each class names its own three branches. Saves always use the slots power, move and guard.
-const branchNames={
- smg:{power:'Firepower',move:'Mobility',guard:'Defence'},
- gun:{power:'Gunplay',move:'Thief',guard:'Grit'},
- rifle:{power:'Marksman',move:'Spotter',guard:'Ghost'},
- heavy:{power:'Firepower',move:'Suppression',guard:'Armour'}
-}
+const branchNames={}
 const branchName=(m,b)=>branchNames[m.k][b]
 // Icons are [x, y, width, height, shade] on a 16 × 16 grid. Shade 0 is the branch colour.
 const icons={
@@ -4887,128 +4910,275 @@ const icons={
  lock:[[5,2,6,1,0],[4,3,2,4,0],[10,3,2,4,0],[3,7,10,7,0],[7,9,2,3,1]]
 }
 // Name, description, icon, effects. Multipliers combine; armor, hp and cut add up.
-const skillTrees={
- smg:{
-  power:[
-   ['Heavy rounds','+35% damage.','bullets',{dmg:1.35}],
-   ['Extended magazine','Longer bursts: fires 15% faster.','mag',{fire:.87}],
-   ['Dual SMGs','Every shot also fires at a second officer in sight for 60% damage.','dual',{extra:1}],
-   ['Rapid fire','Fires another 33% faster.','rapid',{fire:.75}],
-   ['Bullet storm','Every shot also sprays up to five officers within close range for 60% damage.','storm',{storm:1}]
-  ],
-  move:[
-   ['Lightweight gear','Moves 20% faster.','boot',{speed:1.2}],
-   ['Faster movement','Moves another 25% faster.','chevrons',{speed:1.25}],
-   ['Run and gun','Fires 40% faster while moving.','rungun',{runGun:.714}],
-   ['Combat roll','Rolls clear of 1 in 5 hits, taking no damage.','roll',{roll:1}],
-   ['The Phantom','Police aim at anyone else in sight first, and hit 35% less often.','ghost',{shy:1,dodge:.65}]
-  ],
-  guard:[
-   ['Vest','Starts every job with 25 armour.','vest',{armor:25}],
-   ['Improved armour','25 more armour, 50 in total.','plate',{armor:25}],
-   ['Tactical helmet','Flashbangs last half as long.','helmet',{stun:.5}],
-   ['Suppression resistance','Tear gas doesn’t stun them, and drone and helicopter marks fade twice as fast.','shield',{noGas:1,mark:.5}],
-   ['The Enforcer','Draws police fire from the rest of the crew. Takes 40% less damage and gains 40 health.','enforcer',{taunt:1,hurt:.6,hp:40}]
-  ]
- },
- gun:{
-  power:[
-   ['Hollow points','+20% damage.','bullets',{dmg:1.2}],
-   ['Quick draw','Fires 20% faster.','pistol',{fire:.833}],
-   ['Double tap','1 in 4 shots fires a free second round.','mag',{double:.25}],
-   ['Magnum','+40% damage.','pierce',{dmg:1.4}],
-   ['Gunslinger','Fires 40% faster, and every shot also fires at a second officer for 60% damage.','dual',{fire:.714,extra:1}]
-  ],
-  move:[
-   ['Fair share','Takes 1% less cut.','coin',{cut:-1}],
-   ['Quick feet','Moves 25% faster.','boot',{speed:1.25}],
-   ['Pack mule','Carries two bags without slowing down.','bag',{carry:2}],
-   ['Drill assistant','A jammed drill takes half as many hits to clear, and hacking is 15% faster. Doesn’t stack.','drill',{drill:1.15}],
-   ['Vault Expert','Bring Robbers to raise the vault max by 15% from the start. Does not stack. Deploy one to boost other loot too.','crown',{loot:1.15}]
-  ],
-  guard:[
-   ['Vest','Starts every job with 25 armour.','vest',{armor:25}],
-   ['Street tough','+30 health.','heart',{hp:30}],
-   ['Second wind','Heals 3 health a second after 4 seconds without being hit.','cross',{regen:3}],
-   ['Never surrender','Once per job, survives a hit that would get them arrested and stands back up with 40 health.','phoenix',{cheat:1}],
-   ['Ringleader','They and any crew close by take 20% less damage and fire 15% faster.','star',{aura:1}]
-  ]
- },
- rifle:{
-  power:[
-   ['Match rounds','+20% damage.','bullets',{dmg:1.2}],
-   ['Steady aim','+25% effective range.','scope',{aim:1.25}],
-   ['Armour piercing','Shots ignore riot shields and police cover.','pierce',{pierce:1}],
-   ['Fast bolt','Fires 30% faster.','rapid',{fire:.77}],
-   ['Kill shot','1 in 4 hits does triple damage.','skull',{crit:.25}]
-  ],
-  move:[
-   ['Relocate','Moves 30% faster.','boot',{speed:1.3}],
-   ['Spotting rounds','Officers they hit are 25% easier for the whole crew to hit for 3 seconds.','flag',{spot:1}],
-   ['Crippling shot','Officers they hit move 60% slower for 2 seconds.','slow',{slow:2}],
-   ['Overwatch','+50% damage to police close to the safecracker.','shield',{overwatch:1.5}],
-   ['Eye in the sky','Every officer they can see is 25% easier for the whole crew to hit.','eye',{command:1}]
-  ],
-  guard:[
-   ['Camouflage','Police hit 15% less often.','ghost',{dodge:.85}],
-   ['Light vest','Starts every job with 25 armour.','vest',{armor:25}],
-   ['Nerves of steel','Flashbangs last half as long.','helmet',{stun:.5}],
-   ['Off the grid','Drones and searchlights can’t mark them.','lock',{mark:0}],
-   ['Unseen','Police aim at anyone else in sight first, and hit half as often.','eye',{shy:1,dodge:.5}]
-  ]
- },
- heavy:{
-  power:[
-   ['Big rounds','+20% damage.','bullets',{dmg:1.2}],
-   ['Belt feed','Fires 15% faster.','mag',{fire:.87}],
-   ['Explosive rounds','Hits also do 30% damage to officers right beside the target.','blast',{splash:.3,radius:45}],
-   ['Overdrive','Fires another 20% faster.','rapid',{fire:.833}],
-   ['Devastator','+20% damage, and explosions reach twice as far.','storm',{dmg:1.2,radius:90}]
-  ],
-  move:[
-   ['Strong legs','Moves 20% faster.','boot',{speed:1.2}],
-   ['Covering fire','Officers they hit move 60% slower for 1.5 seconds.','slow',{slow:1.5}],
-   ['Pinned down','Officers they hit can’t shoot back for half a second.','pin',{pin:.5}],
-   ['Wide sweep','Every shot also fires at a second officer in sight for 60% damage.','dual',{extra:1}],
-   ['Lockdown','1 in 4 hits stops an officer completely for 1.5 seconds.','lock',{freeze:.25}]
-  ],
-  guard:[
-   ['Plate vest','Starts every job with 40 armour.','vest',{armor:40}],
-   ['Thick skin','Takes 15% less damage.','plate',{hurt:.85}],
-   ['Blast visor','Flashbangs last half as long.','helmet',{stun:.5}],
-   ['Immovable','+30 health. Tear gas doesn’t stun them, and drone and helicopter marks fade twice as fast.','shield',{hp:30,noGas:1,mark:.5}],
-   ['Juggernaut','Draws police fire from the rest of the crew. Takes 40% less damage and gains 60 armour.','enforcer',{taunt:1,hurt:.6,armor:60}]
-  ]
- }
+const skillTrees={}
+// Three branches per class: name, then five tiers of [name, description, icon, effects]. No class borrows another's tree.
+// A branch leans on what the class is good at. None of them removes the weakness in classRoles.
+function classTree(k,...list){
+ branchNames[k]={};skillTrees[k]={}
+ Object.keys(branches).forEach((b,i)=>{[branchNames[k][b],skillTrees[k][b]]=list[i]})
 }
-// Each new class has a five-tier specialty and a choice of two established training paths.
-const specialties={
- hunting:['Fieldcraft','scope','Quick bolt','Cycle the rifle 15% faster.',{fire:1/1.15},'Leg shot','Hits slow officers by 60% for one second.',{slow:1},'Clean shot','One in five hits deals triple damage.',{crit:.2}],
- medic:['First aid','cross','Better dressings','+8 HP per heal.',{heal:8},'Resuscitation','Revive two teammates per wave instead of one.',{revives:1},'Trauma team','Revived allies return at full health. Heal every 2s.',{fullRevive:1,interval:1}],
- shotgun:['Scattershot','bullets','Long barrel','Spread reaches 14 steps instead of 11.',{reach:40},'Wide choke','Hit two more officers in the spread.',{pellets:2},'Both barrels','Fire a second blast at the primary target.',{double:1}],
- engineer:['Workshop','plate','Repair kit','Double the amount repaired.',{repair:2},'Cross braces','Add another 10 points of cover, up to 90%.',{brace:.1},'Field workshop','Repair all damaged barriers, cameras and gear in reach every 3s.',{workshop:1,interval:2}],
- hacker:['Drone defence','lock','Antenna','Destroy visible drones within 17 steps.',{reach:45},'Quick reset','Drone defence recharges in 7 seconds.',{interval:1},'Shutdown','Drone defence recharges in 5 seconds.',{interval:2}],
- shieldman:['Phalanx','shield','Steel frame','Start with 40 more armour.',{armor:40},'Wide shield','Protects allies up to 8 steps behind instead of 5.',{reach:40},'Bulwark','Block 70% of frontal hits and 85% for allies behind.',{block:.3}],
- demo:['Explosives','blast','Larger charge','Grenades deal 25 more damage.',{blast:25},'Wide blast','Blasts reach a third farther, about 6 steps.',{radiusPlus:22},'Chain reaction','Throw every 4s. Grenades bypass shields.',{interval:2,breachBlast:1}],
- assassin:['Stealth','ghost','Soft steps','Police must be 2 steps closer to spot them.',{stealth:30},'Vital shot','One in five shots deals triple damage.',{crit:.2},'Vanish','Police must be another 3 steps closer to spot them. Ignores cover and shields.',{stealth:45,pierce:1}],
- jugger:['Minigun','rapid','Belt feed','Fire 20% faster.',{fire:.833},'Heavy plate','Start with 80 more armour.',{armor:80},'Sweeping fire','Each shot also hits a second target for 60% damage.',{extra:1}]
-}
-// The Robber's path stacks too much damage on a minigun, so the Juggernaut has a gentler one.
-const juggerMove=[
- ['Hot loads','+10% damage.','bullets',{dmg:1.1}],
- ['Strong legs','Moves 25% faster.','boot',{speed:1.25}],
- ['Covering fire','Officers they hit move 60% slower for 1.5 seconds.','slow',{slow:1.5}],
- ['Heavy belts','+15% damage.','mag',{dmg:1.15}],
- ['Armour piercing','Shots ignore riot shields and police cover.','pierce',{pierce:1}]
-]
-for(const [k,[name,icon,a,b,c,d,e,f,g,h,i]] of Object.entries(specialties)){
- const mobile=['assassin','shotgun','hunting'].includes(k)
- branchNames[k]={power:name,move:mobile?'Mobility':'Gunplay',guard:'Grit'}
- skillTrees[k]={
-  power:[[a,b,icon,c],['Steady aim','+20% weapon accuracy range.','scope',{aim:1.2}],[d,e,icon,f],['Hard hitter','+30% weapon damage.','bullets',{dmg:1.3}],[g,h,icon,i]],
-  move:k==='jugger'?juggerMove:mobile?skillTrees.smg.move:skillTrees.gun.power,
-  guard:skillTrees.gun.guard
- }
+classTree('gun',
+ ['Gunplay',[
+  ['Hollow points','+15% damage.','bullets',{dmg:1.15}],
+  ['Quick draw','Fires 15% faster.','pistol',{fire:1/1.15}],
+  ['Double tap','1 in 7 shots fires a free second round.','mag',{double:.15}],
+  ['Magnum','+15% damage.','pierce',{dmg:1.15}],
+  ['Gunslinger','Fires another 15% faster.','dual',{fire:1/1.15}]]],
+ ['Thief',[
+  ['Fair share','Takes 1% less cut.','coin',{cut:-1}],
+  ['Quick feet','Moves 25% faster.','boot',{speed:1.25}],
+  ['Pack mule','Carries two bags without slowing down.','bag',{carry:2}],
+  ['Drill assistant','A jammed drill takes half as many hits to clear, and hacking is 15% faster. Doesn’t stack.','drill',{drill:1.15}],
+  ['Vault Expert','Bring Robbers to raise the vault max by 15% from the start. Does not stack. Deploy one to boost other loot too.','crown',{loot:1.15}]]],
+ ['Leader',[
+  ['Vest','Starts every job with 25 armour.','vest',{armor:25}],
+  ['Street tough','+20 health.','heart',{hp:20}],
+  ['Second wind','Heals 1 health a second after 4 seconds without being hit.','cross',{regen:1}],
+  ['Never surrender','Once per job, survives a hit that would get them arrested and stands back up with 40 health.','phoenix',{cheat:1}],
+  ['Ringleader','They and crew within 9 steps take 8% less damage and fire 8% faster. Doesn’t stack.','star',{squadHurt:.92,squadFire:1/1.08}]]])
+classTree('hunting',
+ ['Marksman',[
+  ['Quick bolt','Fires 15% faster.','rapid',{fire:1/1.15}],
+  ['Steady aim','+20% effective range.','scope',{aim:1.2}],
+  ['Heavy game rounds','+20% damage.','bullets',{dmg:1.2}],
+  ['Heart shot','1 in 5 hits does triple damage.','skull',{crit:.2}],
+  ['Big game hunter','+30% damage to SWAT, elites and specialists.','crown',{elite:1.3}]]],
+ ['Tracker',[
+  ['Bird shot','+75% damage to drones and K9s.','flag',{beast:1.75}],
+  ['Trail boots','Moves 20% faster.','boot',{speed:1.2}],
+  ['Leg shot','Officers they hit move 60% slower for 1.5 seconds.','slow',{slow:1.5}],
+  ['Blood trail','Officers they hit are 25% easier for the whole crew to hit for 3 seconds.','eye',{spot:1}],
+  ['Trophy hunter','+45% damage to officers who are slowed or tracked.','crown',{prey:1.45}]]],
+ ['Survivalist',[
+  ['Thick coat','+20 health.','heart',{hp:20}],
+  ['Low profile','Police hit 10% less often.','ghost',{dodge:.9}],
+  ['Field dressing','Heals 1 health a second after 4 seconds without being hit.','cross',{regen:1}],
+  ['Outdoorsman','Tear gas doesn’t stun them, and drone and helicopter marks fade twice as fast.','shield',{noGas:1,mark:.5}],
+  ['Dug in','Takes 20% less damage and fires 10% faster while standing still.','plate',{still:.8,stillFire:1/1.1}]]])
+classTree('rifle',
+ ['Marksman',[
+  ['Match rounds','+20% damage.','bullets',{dmg:1.2}],
+  ['Steady aim','+25% effective range.','scope',{aim:1.25}],
+  ['Armour piercing','Shots ignore riot shields and police cover.','pierce',{pierce:1}],
+  ['Fast bolt','Fires 20% faster.','rapid',{fire:1/1.2}],
+  ['Kill shot','1 in 4 hits does triple damage.','skull',{crit:.25}]]],
+ ['Spotter',[
+  ['Relocate','Moves 30% faster.','boot',{speed:1.3}],
+  ['Spotting rounds','Officers they hit are 25% easier for the whole crew to hit for 3 seconds.','flag',{spot:1}],
+  ['Crippling shot','Officers they hit move 60% slower for 2.5 seconds.','slow',{slow:2.5}],
+  ['Overwatch','+60% damage to police close to the safecracker.','shield',{overwatch:1.6}],
+  ['Weak points','Officers they hit take 30% more damage from the whole crew for 3 seconds.','eye',{expose:1.3}]]],
+ ['Ghost',[
+  ['Camouflage','Police hit 10% less often.','ghost',{dodge:.9}],
+  ['Light vest','Starts every job with 25 armour.','vest',{armor:25}],
+  ['Nerves of steel','Flashbangs last half as long.','helmet',{stun:.5}],
+  ['Off the grid','Drones and searchlights can’t mark them.','lock',{mark:0}],
+  ['Unseen','Police aim at anyone else in sight first, and hit 30% less often.','eye',{shy:1,dodge:.7}]]])
+classTree('smg',
+ ['Firepower',[
+  ['Heavy rounds','+25% damage.','bullets',{dmg:1.25}],
+  ['Extended magazine','Longer bursts: fires 15% faster.','mag',{fire:1/1.15}],
+  ['Dual SMGs','Every shot also fires at a second officer in sight for 60% damage.','dual',{extra:1}],
+  ['Rapid fire','Fires another 25% faster.','rapid',{fire:1/1.25}],
+  ['Bullet storm','Every shot also sprays up to five officers within close range for 60% damage.','storm',{storm:1}]]],
+ ['Mobility',[
+  ['Lightweight gear','Moves 20% faster.','boot',{speed:1.2}],
+  ['Faster movement','Moves another 25% faster.','chevrons',{speed:1.25}],
+  ['Run and gun','Fires 40% faster while moving.','rungun',{runGun:.714}],
+  ['Combat roll','Rolls clear of 1 in 5 hits, taking no damage.','roll',{roll:1}],
+  ['The Phantom','Police aim at anyone else in sight first, and hit 35% less often.','ghost',{shy:1,dodge:.65}]]],
+ ['Close quarters',[
+  ['Vest','Starts every job with 25 armour.','vest',{armor:25}],
+  ['Tactical helmet','Flashbangs last half as long.','helmet',{stun:.5}],
+  ['Point blank','+30% damage to officers within 8 steps.','bullets',{close:1.3}],
+  ['Adrenaline','Heals 8 health for every takedown.','heart',{leech:8}],
+  ['Room clearer','Takes 25% less damage, and officers they hit can’t shoot back for a quarter of a second.','enforcer',{hurt:.75,pin:.25}]]])
+classTree('heavy',
+ ['Firepower',[
+  ['Big rounds','+20% damage.','bullets',{dmg:1.2}],
+  ['Belt feed','Fires 15% faster.','mag',{fire:1/1.15}],
+  ['Explosive rounds','Hits also do 30% damage to officers right beside the target.','blast',{splash:.3,radius:45}],
+  ['Overdrive','Fires another 20% faster.','rapid',{fire:1/1.2}],
+  ['Devastator','+20% damage, and explosions reach twice as far.','storm',{dmg:1.2,radius:90}]]],
+ ['Suppression',[
+  ['Strong legs','Moves 20% faster.','boot',{speed:1.2}],
+  ['Covering fire','Officers they hit move 60% slower for 1.5 seconds.','slow',{slow:1.5}],
+  ['Pinned down','Officers they hit can’t shoot back for half a second.','pin',{pin:.5}],
+  ['Wide sweep','Every shot also fires at a second officer in sight for 60% damage.','dual',{extra:1}],
+  ['Lockdown','1 in 4 hits stops an officer completely for 1.5 seconds.','lock',{freeze:.25}]]],
+ ['Armour',[
+  ['Plate vest','Starts every job with 40 armour.','vest',{armor:40}],
+  ['Thick skin','Takes 15% less damage.','plate',{hurt:.85}],
+  ['Blast visor','Flashbangs last half as long.','helmet',{stun:.5}],
+  ['Immovable','+30 health. Tear gas doesn’t stun them, and drone and helicopter marks fade twice as fast.','shield',{hp:30,noGas:1,mark:.5}],
+  ['Wall of lead','Draws police fire from the rest of the crew. Takes 40% less damage and gains 60 armour.','enforcer',{taunt:1,hurt:.6,armor:60}]]])
+classTree('medic',
+ ['First aid',[
+  ['Better dressings','+4 HP per heal.','cross',{heal:4}],
+  ['Long reach','Heals and revives up to 11 steps away instead of 8.','scope',{medReach:40}],
+  ['Resuscitation','Revives two teammates per wave instead of one.','heart',{revives:1}],
+  ['Full recovery','Revived teammates return at full health.','phoenix',{fullRevive:1}],
+  ['Trauma team','Heals every 2s instead of 3s.','star',{interval:1}]]],
+ ['Combat medic',[
+  ['Fast responder','Moves 25% faster.','boot',{speed:1.25}],
+  ['Patch plates','Each heal also gives crew 5 armour, up to 25.','vest',{healArmor:5}],
+  ['Kit bag','Health kits heal 25 more HP while a Medic is on the job. Doesn’t stack.','bag',{kitBonus:25}],
+  ['Painkillers','They and crew within 9 steps take 10% less damage. Doesn’t stack.','shield',{squadHurt:.9}],
+  ['Two hands','Heals two people at once.','dual',{hands:1}]]],
+ ['Neutral ground',[
+  ['White cross','Police hit 10% less often.','ghost',{dodge:.9}],
+  ['Vest','Starts every job with 25 armour.','vest',{armor:25}],
+  ['Gas mask','Tear gas doesn’t stun them, and flashbangs last half as long.','helmet',{noGas:1,stun:.5}],
+  ['Treat yourself','Heals 1 health a second after 4 seconds without being hit.','heart',{regen:1}],
+  ['Hands off','Police aim at anyone else in sight first, and hit 15% less often.','eye',{shy:1,dodge:.85}]]])
+classTree('shotgun',
+ ['Scattershot',[
+  ['Long barrel','Spread reaches 14 steps instead of 11.','scope',{reach:40}],
+  ['Buckshot','+20% damage.','bullets',{dmg:1.2}],
+  ['Wide choke','Hits two more officers in the spread.','blast',{pellets:2}],
+  ['Quick pump','Fires 20% faster.','rapid',{fire:1/1.2}],
+  ['Both barrels','Fires a second blast at the main target.','dual',{double:1}]]],
+ ['Breacher',[
+  ['Rush','Moves 20% faster and starts every job with 30 armour.','boot',{speed:1.2,armor:30}],
+  ['Stopping power','+25% damage, and officers they hit move 60% slower for 1.5 seconds.','slow',{slow:1.5,dmg:1.25}],
+  ['Slugs','Shots ignore riot shields and police cover.','pierce',{pierce:1}],
+  ['Shell shock','Officers they hit can’t shoot back for 0.8 seconds.','pin',{pin:.8}],
+  ['Door kicker','+60% damage to officers within 8 steps, 1 in 4 hits stops an officer for 1.5 seconds, and takes 20% less damage.','lock',{close:1.6,freeze:.25,hurt:.8}]]],
+ ['Brawler',[
+  ['Heavy vest','Starts every job with 40 armour.','vest',{armor:40}],
+  ['Bruiser','+30 health.','heart',{hp:30}],
+  ['Ear plugs','Flashbangs last half as long.','helmet',{stun:.5}],
+  ['Fired up','Heals 12 health for every takedown.','cross',{leech:12}],
+  ['Front line','Draws police fire from the rest of the crew and takes 35% less damage.','enforcer',{taunt:1,hurt:.65}]]])
+classTree('engineer',
+ ['Workshop',[
+  ['Repair kit','Doubles the amount repaired.','plate',{repair:2}],
+  ['Long tools','Repairs and strengthens cover up to 11 steps away instead of 8.','scope',{engReach:40}],
+  ['Plate welder','Another 10 points of cover, up to 90%. Repairs also give crew in reach 5 armour, up to 30.','shield',{brace:.1,weld:5}],
+  ['Welded steel','Barricades in reach take half damage.','lock',{hardy:.5}],
+  ['Field workshop','Repairs all damaged barriers, cameras and gear in reach every 3s, and gives crew 10 armour each time.','star',{workshop:1,interval:2,weld:10}]]],
+ ['Gunsmith',[
+  ['Rivet gun','+30% damage.','bullets',{dmg:1.3}],
+  ['Oiled parts','Fires 20% faster.','rapid',{fire:1/1.2}],
+  ['Tuned weapons','They and crew within 9 steps fire 10% faster. Doesn’t stack.','mag',{squadFire:1/1.1}],
+  ['Steel rivets','Shots ignore riot shields and police cover.','pierce',{pierce:1}],
+  ['Master gunsmith','They and crew within 9 steps fire another 15% faster. Doesn’t stack.','star',{squadFire:1/1.15}]]],
+ ['Site boss',[
+  ['Hard hat','Flashbangs last half as long.','helmet',{stun:.5}],
+  ['Work vest','Starts every job with 25 armour.','vest',{armor:25}],
+  ['Drill technician','A jammed drill takes half as many hits to clear, and hacking is 15% faster. Doesn’t stack.','drill',{drill:1.15}],
+  ['Built tough','+40 health.','heart',{hp:40}],
+  ['Bunker','Takes half damage while standing still.','plate',{still:.5}]]])
+classTree('hacker',
+ ['Drone defence',[
+  ['Antenna','Destroys visible drones within 17 steps.','flag',{reach:45}],
+  ['Quick reset','Recharges in 7 seconds instead of 8.','rapid',{interval:1}],
+  ['Signal scrub','Clears drone and helicopter marks from crew in reach.','lock',{scrub:1}],
+  ['Wide band','Reaches another 4 steps, 21 in total.','scope',{reach:60}],
+  ['Shutdown','Recharges in 3 seconds. Police radios jam, so they and crew within 9 steps take 12% less damage. Doesn’t stack.','storm',{interval:5,squadHurt:.88}]]],
+ ['Police radio',[
+  ['Call out targets','Officers they hit are 25% easier for the whole crew to hit for 3 seconds.','flag',{spot:1}],
+  ['Vault software','Hacking is 15% faster, and a jammed drill takes half as many hits to clear. Doesn’t stack.','drill',{drill:1.15}],
+  ['Safe codes','Cracks side safes and bonus targets twice as fast.','coin',{crack:2}],
+  ['Weak points','Officers they hit take 25% more damage from the whole crew for 3 seconds.','skull',{expose:1.25}],
+  ['Eye in the sky','Every officer they can see is 25% easier for the whole crew to hit. They fire 40% faster.','eye',{command:1,fire:1/1.4}]]],
+ ['Off the grid',[
+  ['Burner phone','Drone and helicopter marks fade twice as fast.','lock',{mark:.5}],
+  ['Light vest','Starts every job with 25 armour.','vest',{armor:25}],
+  ['Keep moving','Moves 25% faster.','boot',{speed:1.25}],
+  ['Bad signal','Police hit 15% less often.','ghost',{dodge:.85}],
+  ['Anonymous','Drones and searchlights can’t mark them. Police aim at anyone else in sight first, and hit 25% less often.','eye',{mark:0,shy:1,dodge:.75}]]])
+classTree('shieldman',
+ ['Phalanx',[
+  ['Steel frame','Starts with 40 more armour.','plate',{armor:40}],
+  ['Wide shield','Protects allies up to 8 steps behind instead of 5.','shield',{reach:40}],
+  ['Braced stance','Takes 25% less damage while standing still.','boot',{still:.75}],
+  ['Reinforced glass','Blocks 10% more hits, for them and for allies behind.','lock',{block:.1}],
+  ['Bulwark','Blocks 70% of frontal hits, and 85% for allies behind.','enforcer',{block:.3}]]],
+ ['Riot control',[
+  ['Rubber rounds','+40% damage.','bullets',{dmg:1.4}],
+  ['Push back','Officers they hit move 60% slower for 1.5 seconds.','slow',{slow:1.5}],
+  ['Quick hands','Fires 25% faster.','rapid',{fire:.8}],
+  ['Stand down','Officers they hit can’t shoot back for 0.6 seconds.','pin',{pin:.6}],
+  ['Crowd breaker','1 in 4 hits stops an officer completely for 1.5 seconds. Every shot also fires at a second officer for 60% damage.','lock',{freeze:.25,extra:1}]]],
+ ['Bodyguard',[
+  ['Iron will','+40 health.','heart',{hp:40}],
+  ['Visor','Flashbangs last half as long, and tear gas doesn’t stun them.','helmet',{stun:.5,noGas:1}],
+  ['Shake it off','Heals 3 health a second after 4 seconds without being hit.','cross',{regen:3}],
+  ['Close ranks','They and crew within 9 steps take 10% less damage. Doesn’t stack.','shield',{squadHurt:.9}],
+  ['Take the hit','Draws police fire. They and crew within 9 steps take another 15% less damage. Doesn’t stack.','star',{taunt:1,squadHurt:.85}]]])
+classTree('demo',
+ ['Explosives',[
+  ['Larger charge','Grenades deal 35 more damage.','blast',{blast:35}],
+  ['Wide blast','Blasts reach a third farther, about 6 steps.','storm',{radiusPlus:22}],
+  ['Shaped charge','Grenades bypass shields.','pierce',{breachBlast:1}],
+  ['Strong arm','Throws grenades 22 steps instead of 18.','scope',{throwReach:65}],
+  ['Chain reaction','Throws every 4s instead of 6s.','rapid',{interval:2}]]],
+ ['Shock and awe',[
+  ['Concussion','Officers hit by blasts or shots move 60% slower for 2 seconds.','slow',{slow:2}],
+  ['Ringing ears','Officers they hit can’t shoot back for a second.','pin',{pin:1}],
+  ['Quick fuse','Throws every 5s instead of 6s.','rapid',{interval:1}],
+  ['Stun powder','1 in 3 hits stops an officer completely for 1.5 seconds.','lock',{freeze:.33}],
+  ['Double trouble','Throws a second grenade at another officer.','dual',{twin:1}]]],
+ ['Blast suit',[
+  ['Padded suit','Starts every job with 30 armour.','vest',{armor:30}],
+  ['Ear defenders','Flashbangs last half as long.','helmet',{stun:.5}],
+  ['Ceramic plates','Takes 15% less damage.','plate',{hurt:.85}],
+  ['Sealed helmet','+30 health, and tear gas doesn’t stun them.','heart',{hp:30,noGas:1}],
+  ['Walking bunker','35 more armour, and takes 25% less damage.','enforcer',{armor:35,hurt:.75}]]])
+classTree('assassin',
+ ['Stealth',[
+  ['Soft steps','Police must be 2 steps closer to spot them.','ghost',{stealth:30}],
+  ['Long suppressor','+20% effective range.','scope',{aim:1.2}],
+  ['Vital shot','1 in 5 shots deals triple damage.','skull',{crit:.2}],
+  ['Subsonic rounds','+20% damage.','bullets',{dmg:1.2}],
+  ['Vanish','Police must be another 3 steps closer to spot them. Shots ignore cover and shields.','eye',{stealth:45,pierce:1}]]],
+ ['Executioner',[
+  ['Opening move','The first shot each wave deals four times damage instead of double.','bullets',{first:2}],
+  ['Light feet','Moves 25% faster.','boot',{speed:1.25}],
+  ['Contract','+25% damage to SWAT, elites and specialists.','flag',{elite:1.25}],
+  ['Quick trigger','Fires 20% faster.','rapid',{fire:1/1.2}],
+  ['Headhunter','Another 45% damage to SWAT, elites and specialists.','crown',{elite:1.45}]]],
+ ['Escape artist',[
+  ['Dark clothes','Police hit 10% less often.','ghost',{dodge:.9}],
+  ['Jammer chip','Drone and helicopter marks fade twice as fast.','lock',{mark:.5}],
+  ['Tumble','Rolls clear of 1 in 5 hits, taking no damage.','roll',{roll:1}],
+  ['Slip the cuffs','Once per job, survives a hit that would get them arrested and stands back up with 40 health.','phoenix',{cheat:1}],
+  ['Smoke and mirrors','Police hit 35% less often. Heals 10 health for every takedown.','star',{dodge:.65,leech:10}]]])
+classTree('jugger',
+ ['Minigun',[
+  ['Belt feed','Fires 15% faster.','mag',{fire:1/1.15}],
+  ['Stabiliser','+20% effective range.','scope',{aim:1.2}],
+  ['Heavy belts','+15% damage.','bullets',{dmg:1.15}],
+  ['Overheat','Fires another 15% faster.','rapid',{fire:1/1.15}],
+  ['Sweeping fire','Every shot also fires at a second officer for 60% damage.','storm',{extra:1}]]],
+ ['Steamroller',[
+  ['Strong legs','Moves 40% faster.','boot',{speed:1.4}],
+  ['Covering fire','Officers they hit move 60% slower for 1.5 seconds.','slow',{slow:1.5}],
+  ['Heads down','Officers they hit can’t shoot back for half a second.','pin',{pin:.5}],
+  ['Hot loads','+30% damage.','bullets',{dmg:1.3}],
+  ['Tungsten rounds','Shots ignore riot shields and police cover.','pierce',{pierce:1}]]],
+ ['Fortress',[
+  ['Extra plates','Starts with 40 more armour.','plate',{armor:40}],
+  ['Sealed suit','Flashbangs last half as long, and tear gas doesn’t stun them.','helmet',{stun:.5,noGas:1}],
+  ['Iron lungs','+40 health.','heart',{hp:40}],
+  ['Dense armour','Takes 15% less damage.','shield',{hurt:.85}],
+  ['Walking tank','Draws police fire from the rest of the crew. 60 more armour, and takes 25% less damage.','enforcer',{taunt:1,armor:60,hurt:.75}]]])
+// Shown on the class card. Keep these true when stats change.
+const classRoles={
+ gun:['Low price, small cut and extra loot','Long range and armoured police'],
+ hunting:['Medium lanes, drones and K9s','Crowds and close pressure'],
+ rifle:['Long lanes and tough single targets','Anyone close, and crowds'],
+ smg:['Close groups and fighting on the move','Long range'],
+ heavy:['Crowded lanes and pinning police down','Price and a big cut'],
+ medic:['Healing and revives','Damage'],
+ shotgun:['Doorways and packed groups up close','Anything past 11 steps'],
+ engineer:['Barricades, gear and tuning crew weapons','Fighting alone'],
+ hacker:['Drones, marks, safes and spotting','Damage and taking hits'],
+ shieldman:['Protecting the crew behind them','Damage'],
+ demo:['Groups, shields and stopping a rush','Lone targets that get close'],
+ assassin:['Staying unseen and killing key police','Crowds, and K9s that sniff them out'],
+ jugger:['Holding a door and soaking up fire','Speed, price and Armour Piercers']
 }
 const tier=(m,branch)=>m?.skills?.[branch]||0
 // Effects of every skill someone owns.
@@ -5017,9 +5187,22 @@ const fxMul=(m,key)=>owned(m).reduce((v,fx)=>v*(fx[key]??1),1)
 const fxSum=(m,key)=>owned(m).reduce((v,fx)=>v+(fx[key]||0),0)
 const fxMax=(m,key)=>owned(m).reduce((v,fx)=>Math.max(v,fx[key]||0),0)
 const bestOnJob=key=>Math.max(1,...crew.map(a=>fxMax(a.who,key)))
-const inspired=a=>crew.some(l=>dist(l,a)<130&&fxMax(l.who,'aura'))
+// The best team boost from anyone standing close by, including themselves. Boosts never stack.
+const squadBoost=(a,key)=>a.who?Math.min(1,...crew.filter(l=>dist(l,a)<130&&!incapacitated(l)).map(l=>fxMul(l.who,key))):1
+const medReach=a=>125+fxSum(a.who,'medReach'),engReach=a=>125+fxSum(a.who,'engReach'),throwReach=a=>265+fxSum(a.who,'throwReach')
+// Damage that depends on who is being shot, or how close they are.
+const closeQuarters=120
+function huntPower(m,a,b){
+ if(!m?.skills)return 1
+ let v=1
+ if(b.k==='drone'||b.role==='k9')v*=fxMul(m,'beast')
+ else if(b.k==='swat'||b.role)v*=fxMul(m,'elite')
+ if(dist(a,b)<=closeQuarters)v*=fxMul(m,'close')
+ if(b.slowUntil>t||b.spotUntil>t||b.frozenUntil>t)v*=fxMul(m,'prey')
+ return v
+}
 const skillArmor=m=>fxSum(m,'armor')+(specialists[m.k]?.armor||0)
-const skillPace=a=>fxMul(a.who,'fire')*(a.path?.length?fxMul(a.who,'runGun'):1)*(inspired(a)?.87:1)
+const skillPace=a=>fxMul(a.who,'fire')*fxMul(a.who,a.path?.length?'runGun':'stillFire')*squadBoost(a,'squadFire')
 const skillSpeed=m=>fxMul(m,'speed')*(m.k==='jugger'?.5:1)
 const carryMax=2
 // Those who draw fire are picked first and hidden ones last; otherwise the nearest target wins.
@@ -5033,12 +5216,12 @@ function rangesOf(a){
  if(a.k==='assassin')add(spotRange(a),'SPOTTED WITHIN','#ff5c7a')
  if(a.k==='rifle')add(sniperClose,'WEAK INSIDE','#ff5c7a')
  if(a.k==='shotgun')add(165+fxSum(m,'reach'),'SPREAD')
- if(a.k==='medic')add(125,'HEALS')
- if(a.k==='engineer')add(125,'REPAIRS')
+ if(a.k==='medic')add(medReach(a),'HEALS')
+ if(a.k==='engineer')add(engReach(a),'REPAIRS')
   if(a.k==='hacker')add(210+fxSum(m,'reach'),'DESTROY DRONES')
  if(a.k==='shieldman')add(80+fxSum(m,'reach'),'PROTECTS BEHIND')
- if(a.k==='demo')add(265,'THROWS')
- if(fxMax(m,'aura'))add(130,'BOOSTS CREW','#ffce54')
+ if(a.k==='demo')add(throwReach(a),'THROWS')
+ if(fxMul(m,'squadFire')<1||fxMul(m,'squadHurt')<1)add(130,'BOOSTS CREW','#ffce54')
  return list
 }
 let shiftHeld=false
@@ -5072,8 +5255,8 @@ function drawRanges(){
 const onDuty=a=>!spinning(a)&&!incapacitated(a)&&a!==countSafe.busy
 const inReach=(a,b,r)=>dist(a,b)<=r&&visible(a,b)
 function engineerCover(box){
- const a=crew.find(p=>p.k==='engineer'&&onDuty(p)&&inReach(p,box,125))
- return a ? .15+fxMax(a.who,'brace') : 0
+ const list=crew.filter(p=>p.k==='engineer'&&onDuty(p)&&inReach(p,box,engReach(p)))
+ return list.length?.15+Math.max(...list.map(a=>fxMax(a.who,'brace'))):0
 }
 function shieldCover(from,target){
  let chance=0
@@ -5089,21 +5272,25 @@ function shieldCover(from,target){
  }
  return chance
 }
+// Nobody can be revived twice in one wave, however many Medics are close by.
 function rescue(p){
- const a=crew.find(a=>a!==p&&a.k==='medic'&&onDuty(a)&&inReach(a,p,125)&&
+ if(p.savedWave===w)return false
+ const a=crew.find(a=>a!==p&&a.k==='medic'&&onDuty(a)&&inReach(a,p,medReach(a))&&
   (a.rescueWave!==w||a.usedRescues<1+fxMax(a.who,'revives')))
  if(!a)return false
  a.usedRescues=a.rescueWave===w?a.usedRescues+1:1;a.rescueWave=w
+ p.savedWave=w
  p.life=fxMax(a.who,'fullRevive')?p.top:Math.ceil(p.top*.45)
  effects.push({x:p.x,y:p.y,s:'REVIVED',time:1})
  return true
 }
 // Prioritise damaged defences over gear that constantly uses battery power.
 function repairGear(a){
- const amount=fxMax(a.who,'repair')||1,all=fxMax(a.who,'workshop')
+ const amount=fxMax(a.who,'repair')||1,all=fxMax(a.who,'workshop'),weld=fxMax(a.who,'weld')
  let fixed=false
+ if(weld)for(const p of crew)if((p.armor||0)<30&&inReach(a,p,engReach(a))){p.armor=Math.min(30,(p.armor||0)+weld);p.armorTop=Math.max(p.armorTop||0,30);fixed=true}
  for(const d of [...barriers,...cameras,...devices]){
-  if(!inReach(a,d,125))continue
+  if(!inReach(a,d,engReach(a)))continue
   let lift=25
   if(d.barrier){
    if(!(d.life>0&&d.life<barrierHP(d)))continue
@@ -5140,16 +5327,19 @@ function drawRepair(e){
 function detonate(a){
  const bomb=a.bomb
  a.bomb=null
- for(const o of cops){
-  if(o.life<=0||dist(bomb,o)>bomb.radius||!lineClear(bomb,o))continue
-  strike(a,o,65+fxSum(a.who,'blast'),!!fxMax(a.who,'breachBlast'))
+ for(const at of [bomb,bomb.twin].filter(Boolean)){
+  for(const o of cops){
+   if(o.life<=0||dist(at,o)>bomb.radius||!lineClear(at,o))continue
+   strike(a,o,tune.grenade+fxSum(a.who,'blast'),!!fxMax(a.who,'breachBlast'))
+  }
+  effects.push({x:at.x,y:at.y,burst:bomb.radius,color:classColor[a.k],time:.55})
  }
- effects.push({x:bomb.x,y:bomb.y,burst:bomb.radius,color:classColor[a.k],time:.55})
 }
 function specialistStep(a,dt){
  const k=a.k,m=a.who
  if(a.bomb&&a.bomb.at<=t)detonate(a)
  if(!onDuty(a))return
+ if(k==='hacker'&&fxMax(m,'scrub'))for(const p of [base,...crew])if(p.markUntil>t&&p.markUntil>(p.trailUntil||0)&&inReach(a,p,210+fxSum(m,'reach')))p.markUntil=p.trailUntil>t?p.trailUntil:0
  if(k==='shieldman'){
   const target=cops.filter(o=>o.life>0&&visible(a,o)).sort((u,v)=>dist(u,a)-dist(v,a))[0]
   if(target)a.facing=Math.atan2(target.y-a.y,target.x-a.x)
@@ -5160,9 +5350,14 @@ function specialistStep(a,dt){
  a.readyAt=t+.25
  if(k==='medic'){
   const health=p=>p===base?hp/100:p.life/p.top
-  const p=[base,...crew].filter(p=>p!==a&&!(p===base&&base.aboard)&&health(p)<1&&inReach(a,p,125)).sort((u,v)=>health(u)-health(v))[0]
-  if(!p)return
-  heal(p,25+fxSum(m,'heal'));a.readyAt=t+3-interval
+  const hurt=[base,...crew].filter(p=>p!==a&&!(p===base&&base.aboard)&&health(p)<1&&inReach(a,p,medReach(a))).sort((u,v)=>health(u)-health(v)).slice(0,1+fxMax(m,'hands'))
+  if(!hurt.length)return
+  const plates=fxMax(m,'healArmor')
+  for(const p of hurt){
+   heal(p,tune.heal+fxSum(m,'heal'))
+   if(plates&&p!==base&&(p.armor||0)<25){p.armor=Math.min(25,(p.armor||0)+plates);p.armorTop=Math.max(p.armorTop||0,25)}
+  }
+  a.readyAt=t+3-interval
  }else if(k==='engineer'){
   if(repairGear(a))a.readyAt=t+5-interval
  }else if(k==='hacker'){
@@ -5172,16 +5367,18 @@ function specialistStep(a,dt){
    a.readyAt=t+8-interval
   }
  }else if(k==='demo'){
-  const p=cops.find(o=>o.life>0&&inReach(a,o,265))
+  const seen=cops.filter(o=>o.life>0&&inReach(a,o,throwReach(a))),p=seen[0]
   if(!p)return
-  a.bomb={x:p.x,y:p.y,sx:a.x,sy:a.y,at:t+.45,radius:65+fxSum(m,'radiusPlus')}
+  const radius=65+fxSum(m,'radiusPlus'),second=fxMax(m,'twin')&&(seen.find(o=>dist(o,p)>radius)||seen[1])
+  a.bomb={x:p.x,y:p.y,sx:a.x,sy:a.y,at:t+.45,radius}
+  if(second)a.bomb.twin={x:second.x,y:second.y}
   a.readyAt=t+6-interval
  }
 }
 function drawSpecialist(a){
  if(a.bomb){
   const b=a.bomb,f=Math.max(0,Math.min(1,1-(b.at-t)/.45))
-  disk(b.sx+(b.x-b.sx)*f,b.sy+(b.y-b.sy)*f-36*Math.sin(f*Math.PI),4,classColor[a.k])
+  for(const at of [b,b.twin].filter(Boolean))disk(b.sx+(at.x-b.sx)*f,b.sy+(at.y-b.sy)*f-36*Math.sin(f*Math.PI),4,classColor[a.k])
  }
 }
 function combatRoll(p){
@@ -5191,7 +5388,7 @@ function combatRoll(p){
 // Hurts a crew member. True means they're out.
 function hurtCrew(a,amount,pierce=0){
  a.hitAt=t
- if(damage(a,amount*fxMul(a.who,'hurt')*(inspired(a)?.8:1),pierce)>0)return false
+ if(damage(a,amount*fxMul(a.who,'hurt')*(a.path?.length?1:fxMul(a.who,'still'))*squadBoost(a,'squadHurt'),pierce)>0)return false
  return crewDown(a)
 }
 function crewDown(a){
@@ -5216,10 +5413,17 @@ const baseDamage=a=>(specialists[a.k]?.damage??({gun:21,smg:11,heavy:38,rifle:68
 function strike(a,o,amount,bypass=false){
  if(o.life<=0)return
  if(o.role==='piercer'&&a.k==='rifle')amount*=1.75
+ if(o.exposeUntil>t)amount*=o.exposed
  if(bypass)o.life-=amount;else hitOfficer(o,a,amount)
- if(o.life<=0)return takedown(a,o)
  const m=a.who
+ if(o.life<=0){
+  const gain=fxMax(m,'leech')
+  if(gain&&a.life>0)a.life=Math.min(a.top,a.life+gain)
+  return takedown(a,o)
+ }
  if(!m?.skills)return
+ const weak=fxMax(m,'expose')
+ if(weak){o.exposed=o.exposeUntil>t?Math.max(o.exposed,weak):weak;o.exposeUntil=t+3}
  if(fxMax(m,'spot'))o.spotUntil=t+3
  if(o.k!=='drone'){
   const slow=fxMax(m,'slow'),pin=fxMax(m,'pin'),freeze=fxMax(m,'freeze')
@@ -5229,7 +5433,7 @@ function strike(a,o,amount,bypass=false){
  }
 }
 function fireAt(a,b,scale=1){
- if(a.k==='assassin'&&a.firstWave!==w){a.firstWave=w;scale*=2}
+ if(a.k==='assassin'&&a.firstWave!==w){a.firstWave=w;scale*=2+fxSum(a.who,'first')}
  if(!shoot(a,b))return
  const m=a.who,amount=baseDamage(a)*scale,crit=Math.random()<fxMax(m,'crit')
  if(crit)effects.push({x:b.x,y:b.y,s:'KILL SHOT',time:.7,subject:b})
@@ -5279,10 +5483,11 @@ function skillIcon(v,art,color,dim){
 // Resetting a tree hands back what its skills cost, less a quarter.
 const respecFee=.25
 const spentOn=m=>Object.keys(branches).reduce((sum,b)=>sum+tierPrice.slice(0,tier(m,b)).reduce((n,p)=>n+p,0),0)
-const respecCost=m=>Math.round(spentOn(m)*respecFee)
+const freeRespec=m=>!!profile.freeReset?.includes(m.k)
+const respecCost=m=>freeRespec(m)?0:Math.round(spentOn(m)*respecFee)
 function respec(m){
  if(profile.classes[m.k]!==m||!trained(m))return false
- profile.cash+=spentOn(m)-respecCost(m);m.skills={power:0,move:0,guard:0};save();return true
+ profile.cash+=spentOn(m)-respecCost(m);m.skills={power:0,move:0,guard:0};profile.freeReset=(profile.freeReset||[]).filter(k=>k!==m.k);save();return true
 }
 let treeFor=null,treePick=null,respecAsked=false
 const treeBox=$('#skillTree')
@@ -5324,7 +5529,7 @@ function drawTree(){
   +(why&&why!=='Owned'?'<p class="why">'+why+'</p>':'')+(main?'<p class="why">This makes '+branchName(m,b)+' the main branch. The others stop at tier 2.</p>':'')
  const undo=$('#respec'),fee=respecCost(m)
  undo.hidden=!trained(m)
- undo.textContent=respecAsked?'Confirm · Get '+cashText(spentOn(m)-fee)+' back':'Reset skills · Costs '+cashText(fee)
+ undo.textContent=respecAsked?'Confirm · Get '+cashText(spentOn(m)-fee)+' back':freeRespec(m)?'New skill tree · Reset once for free':'Reset skills · Costs '+cashText(fee)
  buy.textContent=why==='Owned'?'✓ Owned':'Unlock '+cashText(tierPrice[n-1]);buy.disabled=!!why
 }
 $('#buySkill').onclick=()=>{
@@ -5453,7 +5658,7 @@ function crackSafe(dt){
  countSafe.threat=cops.some(p=>p.life>0&&dist(a,p)<200&&visible(a,p))
  if(countSafe.threat)return
  countSafe.busy=a
- countSafe.work+=dt*(mission===4&&a.k==='hacker'?2:1)
+ countSafe.work+=dt*Math.max(mission===4&&a.k==='hacker'?2:1,fxMax(a.who,'crack'))
  if(mission===3&&!countSafe.alarm){countSafe.alarm=true;announce('SILENT ALARM','Some police from the right door are going for the count room')}
  const parts=mission===0||isData()?3:mission===5?2:1
  while(countSafe.parts<parts&&countSafe.work+1e-8>=safeTime*(countSafe.parts+1)/parts){
@@ -5813,8 +6018,8 @@ function reset(){
  doors.forEach(clearDoor);base.defending=false;base.cd=0;barriers.length=positions.length=0;solids.length=fixedCount;buildGraph();aim=null;cameras=[];crew=[];jobLog=new Map();cops=[];effects=[];money=stake;hp=100;w=t=until=jailed=work=bonusLoot=0;running=done=false;sel=mode=null;if(isGuest())return;
  // Each player's free starter.
  const offset=mission===0?22:98,y=mission===0?155:112,own=nextUp(starterClass())
- const starterOf=p=>{const team=Object.values(p.team).filter(m=>m.bring);return team.find(m=>m.starter)||team.find(m=>m.k==='gun')||team[0]}
- const starters=isHost()?[own,...friends().map(starterOf)]:Array(starterCount(own.k)).fill(own)
+ const starterOf=p=>Object.values(p.team).find(m=>m.starter&&starterClasses.includes(m.k))||p.team.gun
+ const starters=isHost()?[own,...friends().map(starterOf)]:soloPair().map(k=>profile.classes[k])
  starters.forEach((who,i)=>{
   if(!who)return
   const usual={x:area.m+(i?offset:-offset),y}
@@ -7963,7 +8168,7 @@ function readSave(o){
  const bring=fixedSlots(Array.isArray(o.bring)?o.bring:[],mine,maxBring)
  if(!bring.some(Boolean))bring[0]='gun'
  return {v:2,season,home:readHome(o.home),career:readCareer(o.career),cash:o.cash+monitorRefund(o.specials),mapCash:amount(o.mapCash)?o.mapCash:0,owned:mine,bring,classes,specials,tools:fixedSlots(Array.isArray(o.tools)?o.tools:[],specials,maxSpecials),
-  starter:mine.includes(o.starter)?o.starter:undefined,card:readCard(o.card),name:cleanName(o.name),best:jobs.map((_,i)=>amount(o.best?.[i])?o.best[i]:0)}
+  trees:treeVersion,freeReset:freeResets(o),pair:o.pair==='hunting'?'hunting':'gun',starter:starterClasses.includes(o.starter)&&mine.includes(o.starter)?o.starter:undefined,card:readCard(o.card),name:cleanName(o.name),best:jobs.map((_,i)=>amount(o.best?.[i])?o.best[i]:0)}
 }
 const savesBox=$('#saves'),oldSaveKey=saveKey+'.before-move'
 const aboutSave=p=>cashText(p.cash)+', '+(p.mapCash?cashText(p.mapCash)+' map cash, ':'')+p.owned.length+' classes, best level '+Math.max(...p.owned.map(k=>p.classes[k].level))
@@ -8513,7 +8718,7 @@ updateBar.lastElementChild.onclick=()=>location.replace(location.pathname+'?buil
 checkUpdate();setInterval(checkUpdate,120000)
 addEventListener('focus',checkUpdate)
 // Raise this when old and new builds cannot play together. Rooms compare it before anything else.
-const netVersion=60
+const netVersion=61
 // The room code is a short alias for the normalized name. Neither is a password.
 const roomBytes=s=>new TextEncoder().encode(s)
 async function roomAlias(name){
