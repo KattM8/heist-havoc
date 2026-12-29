@@ -337,7 +337,7 @@ body:has(#hub:not([hidden])){background:radial-gradient(ellipse at 52% 28%,#2031
  <div class="presets"><button data-funds="0">Clear</button><button data-funds="250">+$250</button><button data-funds="500">+$500</button><button data-funds="all">All</button></div>
  <div class="balance"><b id="protected"></b><span id="riskText"></span></div>
 </section><div id="bringRow" hidden></div><div id="groups" hidden><button>Heist</button><button>Intel</button><button>Defense</button></div><div id="parking" hidden></div>
-<div id="cards"></div><div id="picked" hidden></div><div id="checkout" hidden><button id="backJobs">‹ Missions</button><span id="readyRow" hidden></span><span id="bill"></span><button id="deployNow" hidden title="Players who are not ready come with no cash or upgrades of their own">Start without waiting ▶</button><button id="deploy">Enter bank ▶</button></div><div id="message" role="status"></div>
+<div id="cards"></div><div id="picked" hidden></div><div id="checkout" hidden><button id="backJobs">‹ Missions</button><span id="readyRow" hidden></span><span id="bill"></span><button id="deployNow" hidden title="Players who are not ready come with no cash or upgrades of their own">Start without waiting ▶</button><button id="deploy">Start job ▶</button></div><div id="message" role="status"></div>
 <div id="hubFoot"><button id="openSaves" title="Move your progress to another browser">Move save to another browser</button></div>
 </div>
 <dialog id="abort"><h2>Leave this job?</h2><p>You’ll lose the cash you brought and all loot. Used upgrades won’t be refunded. Your classes keep the XP they earned.</p><button id="resume">Keep playing</button><button id="quit">Leave job</button></dialog>
@@ -607,7 +607,7 @@ body.partyWaits #hub{padding-bottom:84px}dialog:has(>#waiting:not([hidden])):aft
  <div id="slotLog" aria-live="polite"></div>
  <div class="row"><button id="roll">SPIN</button><button id="repeatSlot" aria-pressed="false">Auto off</button></div>
  <small style="margin-top:6px">Crew cannot shoot while spinning.<br>Moving or leaving settles the bet.<br>Average return ≈ 92.5% · Includes bet</small>
-</div><footer><nav aria-label="Deployment"><button id="crewTab" class="active" aria-controls="crewPanel">Crew</button><button id="gear" aria-controls="equipment" aria-expanded="false">Specials</button></nav><div id="equipment" hidden><button id="medkit"><canvas></canvas><div>Health kit <b>$75</b><small>+50 HP</small></div></button><button id="platekit"><canvas></canvas><div>Armour kit <b>$100</b><small>+50 armour</small></div></button><button id="mat"><canvas></canvas><div>Slow mat <b>$25</b><small>−60% speed · 5 uses</small></div></button><button id="jam"><canvas></canvas><div>Drone jammer <b>$100</b><small>Blocks marks · 45s</small></div></button><button id="ammo"><canvas></canvas><div>Ammo station <b>$125</b><small>+25% fire rate · No limit</small></div></button><button id="aid"><canvas></canvas><div>Medical station <b>$150</b><small>+20 HP · 10 uses</small></div></button><button id="light"><canvas></canvas><div>Floodlight <b>$75</b><small>Lights a 135px radius</small></div></button><button id="sensor"><canvas></canvas><div>Motion sensor <b>$25</b><small>Alerts only · 110px</small></div></button><button id="dummy"><canvas></canvas><div>Fake robber <b>$100</b><small>Draws fire · 60 HP</small></div></button><button id="smoke"><canvas></canvas><div>Smoke generator <b>$75</b><small>Auto trigger · 6s</small></div></button><button id="fort"><canvas></canvas><div>Reinforced barricade <b>$125</b><small>180 HP · Up to 80% cover</small></div></button><button id="powerbox"><canvas></canvas><div>Portable generator <b>$125</b><small>Local power · 145px</small></div></button><button id="mirror"><canvas></canvas><div>Deployable mirror <b>$25</b><small>60° view · 150px</small></div></button></div>
+</div><footer><nav aria-label="Deployment"><button id="crewTab" class="active" aria-controls="crewPanel">Crew</button><button id="gear" aria-controls="equipment" aria-expanded="false">Specials</button></nav><div id="equipment" hidden><button id="medkit"><canvas></canvas><div>Health kit <b>$75</b><small>+50 HP</small></div></button><button id="platekit"><canvas></canvas><div>Armour kit <b>$100</b><small>+50 armour</small></div></button><button id="mat"><canvas></canvas><div>Slow mat <b>$25</b><small>−60% speed · 5 uses</small></div></button><button id="jam"><canvas></canvas><div>Drone jammer <b>$100</b><small>Blocks drone and helicopter marks · 45s</small></div></button><button id="ammo"><canvas></canvas><div>Ammo station <b>$125</b><small>+25% fire rate · No limit</small></div></button><button id="aid"><canvas></canvas><div>Medical station <b>$150</b><small>+20 HP · 10 uses</small></div></button><button id="light"><canvas></canvas><div>Floodlight <b>$75</b><small>Lights a 135px radius</small></div></button><button id="sensor"><canvas></canvas><div>Motion sensor <b>$25</b><small>Alerts only · 110px</small></div></button><button id="dummy"><canvas></canvas><div>Fake robber <b>$100</b><small>Draws fire · 60 HP</small></div></button><button id="smoke"><canvas></canvas><div>Smoke generator <b>$75</b><small>Auto trigger · 6s</small></div></button><button id="fort"><canvas></canvas><div>Reinforced barricade <b>$125</b><small>180 HP · Up to 80% cover</small></div></button><button id="powerbox"><canvas></canvas><div>Portable generator <b>$125</b><small>Local power · 145px</small></div></button><button id="mirror"><canvas></canvas><div>Deployable mirror <b>$25</b><small>60° view · 150px</small></div></button></div>
 <div id="crewPanel"><button id="tech"><canvas></canvas><div>Safecracker<small id="status"></small></div></button><button id="gun"><canvas></canvas><div>Robber <b>$200</b><small>3% crew cut</small><span class="next"></span></div></button><button id="rifle"><canvas></canvas><div>Sniper <b>$450</b><small>6% crew cut</small><span class="next"></span></div></button><button id="smg" hidden><canvas></canvas><div>SMG <b>$350</b><small>5% crew cut</small><span class="next"></span></div></button><button id="heavy" hidden><canvas></canvas><div>Heavy <b>$600</b><small>8% crew cut</small><span class="next"></span></div></button><button id="cam"><canvas></canvas><div>Camera <b>$50</b><small>40° · 45s</small></div></button><button id="door"><span class="toolIcon" aria-hidden="true">▥</span><div>Door barrier <b>$100</b><small>Shuts 1 wave</small></div></button><button id="bar"><span class="toolIcon" aria-hidden="true">▰</span><div>Barricade <b>$75</b><small>90 HP · Aim to place</small></div></button><button id="up"><span class="toolIcon" aria-hidden="true">↑</span><div>Upgrade<small id="cost">Select crew</small></div></button><div id="dossier"><div id="squadBox" hidden><div><b id="squadCount"></b><button id="followBtn" title="Then click who to follow">Follow · F</button><button id="unlinkBtn">Unlink</button></div><div id="forms"><button data-form="follow" title="Walk behind the leader">Behind</button><button data-form="guard" title="Surround the leader">Defensive</button><button data-form="escort" title="Walk ahead of and behind the leader">Escort</button><button data-form="line" title="Spread out beside the leader">Line</button></div></div><div id="bagBox" hidden><button id="takeBtn" title="Two bags each"></button><button id="dropBtn" title="Shift drops both"></button></div><div id="file"></div></div></div><div id="actions"><button id="out">Escape</button><button id="autoReady" aria-pressed="false" title="Ready up five seconds after each wave. Click again to switch off.">Auto Ready</button><button id="go"></button></div></footer></main>
 <style>
 #maker{position:fixed;inset:0;width:100vw;height:100dvh;max-width:none;max-height:none;margin:0;padding:0;border:0;border-radius:0;background:#0b131f;color:#eef5fa;text-align:left;overflow:hidden}
@@ -686,9 +686,12 @@ body.partyWaits #hub{padding-bottom:84px}dialog:has(>#waiting:not([hidden])):aft
 #cards .officerStats div+div{border-left:1px solid #2e435d}
 #cards .officerCard p{margin:0;color:#dce6f3;font:14px/1.45 system-ui}
 #cards .officerCard .counter{margin-top:auto;color:#90eacb;font-size:13px}
+#cards .officerCard .kitLine{display:flex;gap:10px;align-items:baseline;font:600 13px/1.4 system-ui;color:#edf3fc}
+#cards .kitLine b{font:700 11px monospace;letter-spacing:1px;color:var(--unit)}
 #cards .deckStatus{margin-top:12px;display:block;font:700 14px system-ui;color:#ffd063}
 #hub #heading{margin:18px 0 4px;font-size:26px}
 #hub #intro{font-size:14px;max-width:880px}
+#hub #intro:empty{display:none}
 #hub #cards.jobs{grid-template-columns:repeat(5,minmax(0,1fr));grid-auto-flow:dense;gap:14px;margin:14px 0 6px}
 #hub #cards.jobs .tier{display:grid;grid-template-columns:subgrid;grid-template-rows:auto 1fr;grid-column:span var(--n);gap:8px 14px;min-width:0;margin:0;padding:0;border:0;border-radius:0;background:none;box-shadow:none}
 #hub #cards.jobs .tier h2{grid-column:1/-1;margin:0;padding-bottom:5px;border-bottom:2px solid;font:700 15px system-ui;letter-spacing:.2px}
@@ -772,9 +775,11 @@ body.partyWaits #hub{padding-bottom:84px}dialog:has(>#waiting:not([hidden])):aft
 
 </style><script>
 // release.ps1 counts this up with every release. Do not change it by hand.
-const buildNumber=109
+const buildNumber=111
 // The Updates tab, newest first. Every release adds a line here for its own build number, in plain words for players.
 const updates=[
+ [111,'Police tracking and drone defence',['K9 marks last 12 seconds and ignore jammers. Drones mark for 8 seconds. Helicopter marks last 30 seconds. The countdown starts when tracking stops.','Hackers destroy nearby drones instead of jamming police guns and shields. Existing Hacker training carries over.','Police Deck shows the weapon and gear for each unit.']],
+ [110,'Cleaner mission cards',['Mission cards now focus on the objective, reward and your best payout.','Shorter instructions in Crew, Classes and match setup.']],
  [109,'Season 2 fresh start',['Everyone starts with $0, Robber and Hunter. Sniper costs $2,000. All four equipment slots start empty.','Map cash, skills, research, hideout upgrades and career records reset once. You keep your account, friends and custom maps.']],
  [108,'New player loadout',['New accounts start with Robber and Hunter. Sniper costs $2,000 in Classes.','If you already play as a guest, choose whether to carry your progress into the account.']],
  [107,'Hunter and Sniper',['Start with the Robber and the Hunter. The Hunter uses a hunting rifle that works at close and medium range.','Unlock the Sniper in Classes for $2,000. If you already own one, you keep it and all its training.','Existing crews can equip the free Hunter in Crew.']],
@@ -871,7 +876,7 @@ const equipment={
  powerbox:{cost:125,r:145,color:'#ffc95a',cap:Infinity,hint:'Powers cameras and jammers without battery drain · Keeps cameras on during outages'},
  mirror:{cost:25,r:150,color:'#aabfff',cap:Infinity,hint:'Place at a corner, then aim · A crew member must see the mirror'},
  mat:{cost:25,r:36,cap:5,color:'#ffae57',hint:'Slows ground police for 3s · 5 uses'},
- jam:{cost:100,r:120,cap:45,color:'#b697ff',hint:'Protects crew from drone marks · 45 combat seconds'},
+ jam:{cost:100,r:120,cap:45,color:'#b697ff',hint:'Blocks drone and helicopter marks for 45 combat seconds. K9s can still track you.'},
  ammo:{cost:125,r:94,cap:Infinity,color:'#ffdc64',hint:'Crew in range fires 25% faster · Never runs out'},
  aid:{cost:150,r:85,cap:10,color:'#60f4b4',hint:'Restores 20 HP every 3s to one injured teammate · 10 uses'}
 }
@@ -1276,25 +1281,36 @@ const hitHelp='Chance to hit someone in the open. Close is '+steps(closeShot)+' 
 function hitOfficer(a,from,amount){
  if(fxMax(from.who,'pierce')){a.life-=amount;return}
  const lead=a.leader
- if(lead?.shield&&!(lead.jammedUntil>t)&&lead.life>0&&dist(a,lead)<57&&dist(from,lead)<dist(from,a)&&lineClear(from,lead)&&Math.cos(Math.atan2(from.y-lead.y,from.x-lead.x)-lead.facing)>.5){
+ if(lead?.shield&&lead.life>0&&dist(a,lead)<57&&dist(from,lead)<dist(from,a)&&lineClear(from,lead)&&Math.cos(Math.atan2(from.y-lead.y,from.x-lead.x)-lead.facing)>.5){
   const absorbed=Math.min(lead.shield,Math.round(amount*.75))
   lead.shield-=absorbed;amount-=absorbed
  }
- if(a.shield&&!(a.jammedUntil>t)&&Math.cos(Math.atan2(from.y-a.y,from.x-a.x)-a.facing)>.5){
+ if(a.shield&&Math.cos(Math.atan2(from.y-a.y,from.x-a.x)-a.facing)>.5){
   const blocked=Math.min(a.shield,Math.round(amount*.75))
   amount-=blocked;a.shield-=blocked
   if(!a.shield)effects.push({x:a.x,y:a.y,s:'SHIELD BROKEN',time:.8,subject:a})
  }
  a.life-=amount
 }
+const markSeconds={k9:12,drone:8,chopper:30}
+// The host tracks the physical trail separately. Only the final expiry is needed to draw it.
+function markCrew(p,source){
+ const duration=markSeconds[source]*(source==='k9'?1:fxMul(p.who,'mark'))
+ if(!duration)return false
+ const until=t+duration
+ if(source==='k9')p.trailUntil=until
+ p.markUntil=Math.max(p.markUntil||0,until)
+ return true
+}
 function specialOrders(a){
  if(a.role==='riot'||a.role==='boss'){
   for(const p of cops)if(p!==a&&dist(a,p)<135&&lineClear(a,p))p.rally=t+.25
  }
  if(a.role==='k9'){
-  for(const p of crew)if(p.k==='assassin'&&dist(p,a)<180&&!protectedByJammer(p))
-   p.markUntil=Math.max(p.markUntil||0,t+1.5*fxMul(p.who,'mark'))
-  if(stage(w)>=6)for(const p of crew)if(dist(p,a)<100&&visible(a,p)&&!protectedByJammer(p))p.markUntil=Math.max(p.markUntil||0,t+fxMul(p.who,'mark'))
+  for(const p of crew){
+   const gap=dist(a,p)
+   if((p.k==='assassin'&&gap<180)||(stage(w)>=6&&gap<100&&visible(a,p)))markCrew(p,'k9')
+  }
  }
  if(a.role==='emp'&&(!a.pulsed||stage(w)>=11&&t>=a.pulsed+15)&&(cameras.some(p=>dist(a,p)<200)||devices.some(p=>electronic(p.k)&&dist(a,p)<200))){
   a.pulsed=t;empUntil=t+5;announce('EMP','Electronics down for 5 seconds')
@@ -1331,7 +1347,7 @@ function supportOfficer(a,b,dt){
  if(b!==a.lock){a.lock=b;a.scanTime=0}
  if(b.k==='cam'||!visible(a,b)){a.scanTime=0;return}
  a.scanTime+=dt
- if(a.scanTime>=1)b.markUntil=t+2*fxMul(b.who,'mark')
+ if(a.scanTime>=1)markCrew(b,'drone')
 }
 function shoot(a,b){
  if(a.k!=='assassin'&&(!a.max||spotted(a)))sound.shot(a)
@@ -1522,16 +1538,16 @@ function walk(a,speed){
  }
 }
 const jobs=[
- ['Union Bank','Easy','Slower first two waves. Bring Robbers for a fresh start with an empty stash.',4000,'#65f2bc'],
- ['Harbor Trust','Challenging','Guard both sides of the aquarium. All three doors open on wave one.',7000,'#ffcc62'],
- ['Crown Reserve','Hard','Divided lanes funnel a heavier police response toward the vault.',9000,'#ff8e97'],
- ['Lucky Sevens Casino','Challenging','Slot machines split the floor into lanes. Send someone to crack the count room safe for extra cash.',7000,'#ff8fd0'],
- ['Head Office','Hard','A bigger building of hallways and rooms. Some police take the back way in, so watch both routes.',10000,'#7fd4ff'],
- ['Grand Museum','Very hard','The biggest map. Police pick one of three routes from every door, so hold the rooms they share.',13000,'#e6c27a'],
- ['Metro Terminal','Challenging','Two parked trains make three long platforms. Hold the gaps between the carriages.',8000,'#ffd257'],
- ['Meridian Trust','Hard','Two floors joined by stairs and a lift. Find the keycard in the basement, then send the safecracker to a second vault worth $12,000 more.',8000,'#8fb8ff'],
- ['Data Centre','Hard','No vault. Guard the hacker, who puts $250 a wave on a hard drive. Get the drive into the van or nobody is paid. The drive is full at wave 25.',0,'#61f0c8'],
- ['Stormport Freight','Challenging','A crane keeps moving a container. It shuts lanes and crushes anyone below. Watch the timer and stay off the pads.',8000,'#ff9a4d']
+ ['Union Bank','Easy','Police arrive slowly at first. A good place to start with an empty stash.',4000,'#65f2bc'],
+ ['Harbor Trust','Challenging','Police use all three doors from the start. Cover both sides of the aquarium.',7000,'#ffcc62'],
+ ['Crown Reserve','Hard','Cover both lanes as police close in on the vault.',9000,'#ff8e97'],
+ ['Lucky Sevens Casino','Challenging','Watch the gaps between the rows of slot machines.',7000,'#ff8fd0'],
+ ['Head Office','Hard','Guard the main halls and watch for police coming through the back rooms.',10000,'#7fd4ff'],
+ ['Grand Museum','Very hard','Each entrance leads to three routes. Hold the rooms where they meet.',13000,'#e6c27a'],
+ ['Metro Terminal','Challenging','Hold the gaps between carriages to cover all three platforms.',8000,'#ffd257'],
+ ['Meridian Trust','Hard','Find the basement keycard to reach the second vault. Use the stairs or lift.',8000,'#8fb8ff'],
+ ['Data Centre','Hard','Protect the hacker. Load the hard drive into the van to get paid.',0,'#61f0c8'],
+ ['Stormport Freight','Challenging','The crane moves containers between lanes. Leave the marked pad or get crushed.',8000,'#ff9a4d']
 ]
 // Vaults open by waves. Clearing a wave opens one lock, and once they are all open each wave packs a bag.
 // `work` runs from 0 to 24 while a vault is shut, split evenly between its locks, then adds `packStep` for each bag.
@@ -1576,7 +1592,7 @@ function vaultWave(){
 // Vault upgrades do different jobs on different missions, so the shop says what they do on this one.
 function perkText(key,text){
  const n=lockSkip(),waves=n+(n>1?' waves':' wave')
- if(isData())return {tools:'The hack runs 33% faster. Useful when waves are short.',drill:'The hack runs 40% faster. Useful when waves are short.',cool:'Does nothing here. The Data Centre has no drill.'}[key]||text
+ if(isData())return {tools:'Hack 33% faster.',drill:'Hack 40% faster.',cool:'No effect here. The Data Centre has no drill.'}[key]||text
  return {tools:'Start with '+n+(n>1?' locks':' lock')+' already open. The vault opens '+waves+' sooner.',drill:'Opens two locks at once '+(n>1?'for the first '+waves:'after wave 1')+'. The vault opens '+waves+' sooner.'}[key]||text
 }
 const jobTiers=[['Easy','#65f2bc'],['Challenging','#ffcc62'],['Hard','#ff8e97'],['Very hard','#d9a2ff']]
@@ -1587,7 +1603,7 @@ const perks=[
  ['drill','Industrial drill','Opens two locks at once for the first waves. Stacks with vault tools.',300,'Drill upgrade'],
  ['cool','Liquid cooling','The drill never jams. A jam you do not clear before the wave ends costs you a lock.',100,'No jams'],
  ['loyal','Professional crew','Halve the crew cut on vault and bonus earnings.',300,'Half crew cut'],
- ['scan','Police scanner','See icons of every officer coming next, at the door they will use. Point at one for details.',200,'Units at each door'],
+ ['scan','Police scanner','See incoming units at each entrance. Hover over an icon for details.',200,'Units at each door'],
  ['cells','Battery pack','Extend camera life from 45 to 75 seconds of combat.',100,'+30 seconds'],
  ['spares','Spare batteries','Every camera you place swaps its own flat battery, up to three times.',50,'3 swaps per camera'],
  ['power','Backup generator','Keep cameras online during blackouts, including every odd wave from wave 5.',150,'Outage protection'],
@@ -1962,7 +1978,7 @@ const specialists={
  engineer:{name:'Engineer',cost:3000,deploy:450,cut:5,color:'#ffd256',damage:18,delay:.64,range:240,
   info:'Repairs one item within 8 steps every 5s. Restores 15 HP to barricades, 25 HP to reinforced ones. Also services cameras and gear. Adds 15 points of barricade cover.'},
  hacker:{name:'Hacker',cost:3500,deploy:500,cut:6,color:'#62e5ff',damage:17,delay:.61,range:275,
-  info:'Every 8s, disables drones and jams police weapons and shields within 14 steps for 3s.'},
+  info:'Destroys all visible drones within 14 steps. Recharges in 8 seconds.'},
  shieldman:{name:'Shield Specialist',cost:4000,deploy:550,cut:8,color:'#739fff',damage:19,delay:.72,range:190,armor:50,
   info:'Faces incoming fire. Blocks 40% of frontal hits and shields teammates up to 5 steps behind.'},
  demo:{name:'Demolition Expert',cost:4500,deploy:600,cut:9,color:'#ff7958',damage:17,delay:.65,range:220,
@@ -2063,15 +2079,32 @@ function intelSelect(label,values,selected){
  return '<label>'+label+'<select>'+Object.entries(values).map(([key,v])=>'<option value="'+key+'"'+(key==selected?' selected':'')+'>'+v+'</option>').join('')+'</select></label>'
 }
 // Entries follow the order in which a player usually meets them.
+// Weapon names describe the existing combat profiles. Equipment is role-specific.
+const policeLoadouts={
+ cop:'Service pistol',
+ swat:'SWAT rifle · Body armour',
+ breacher:'Service pistol · Battering ram',
+ shield:'SWAT rifle · Riot shield',
+ drone:'Mounted gun · Tracking camera',
+ medic:'Service pistol · Medical kits',
+ tactical:'Service pistol · Heavy breaching tool',
+ k9:'Service pistol · Tracking dog',
+ elite:'SWAT rifle · Heavy armour',
+ sniper:'Sniper rifle · Laser sight',
+ riot:'SWAT rifle · Command radio',
+ emp:'Service pistol · EMP device',
+ boss:'Automatic rifle · Heavy armour · Command radio',
+ piercer:'Armour-piercing rifle'
+}
 const deckNotes={
  cop:['Standard patrol. SWAT replaces more patrols from wave 14. None remain from wave 22.','Put low cover between your crew and the entrance.'],
  swat:['Heavy infantry with more health than patrols. Some follow a shield officer into the room.','Place shooters on opposite sides of the lane.'],
  breacher:['Stops beside a barricade and hits it for 30 damage every 1.25 seconds.','Cover the barricade with a clear shot from a second angle.'],
  shield:['Blocks up to 75% of frontal damage while the shield holds. Can also protect an escort.','Shoot from the side or use a crew member with piercing shots.'],
- drone:['Tracks a visible target for one second, then marks it for two seconds. Also fires at the crew.','Use a drone jammer or break sight before the scan finishes.'],
+ drone:['Scans for 1 second, then marks the target for '+markSeconds.drone+' seconds after losing sight. Also fires at the crew.','Use a jammer, break sight during the scan or send a Hacker within range.'],
  medic:['Revives downed police at 40% health. Can spend spare kits healing wounded allies.','Take out the Medic before shooting the group around it.'],
  tactical:['Enters through a breach and hits barricades for 60 damage every 1.25 seconds.','Watch the weak wall and cover its exit from a distance.'],
- k9:['Tracks hidden Assassins within '+steps(180)+'. From wave 10 it also marks nearby visible crew.','A jammer protects your crew from K9 marks.'],
+ k9:['Tracks hidden Assassins within '+steps(180)+'. From wave 10 it also marks visible crew within '+steps(100)+'. Marks last '+markSeconds.k9+' seconds after tracking stops.','Keep your distance. Jammers cannot block or clear a K9 mark.'],
  elite:['Heavy SWAT arrive together at the end of every fifth wave, starting on wave 10. They can move through gas unharmed.','Keep a second firing position covering the squad’s entrance.'],
  sniper:['Aims a red laser for 1.5 seconds before firing. The cooldown starts after the shot.','Move behind a wall to break the lock.'],
  riot:['Speeds up nearby police and shortens their firing cooldown within '+steps(135)+' of clear sight.','Split the group with walls or take the commander out first.'],
@@ -2122,6 +2155,7 @@ function policeDeck(cards){
    card.className='officerCard'
    card.style.setProperty('--unit',accent)
    card.innerHTML='<div class="officerHead"><canvas width="44" height="36" aria-hidden="true"></canvas><div><b>'+(count?'WAVE '+n+' × '+count:'NOT IN WAVE '+n)+'</b><strong>'+policeFacts[id][0]+'</strong><small>'+(first?'First wave '+first+' · ':'')+mask+'</small></div></div>'+
+    '<p class="kitLine"><b>LOADOUT</b><span>'+policeLoadouts[id]+(gasMask(a)?' · Gas mask':'')+'</span></p>'+
     '<div class="officerStats">'+stats.map(([key,value])=>'<div><small>'+key+'</small>'+value+'</div>').join('')+'</div><p>'+ability+extra+'</p><p class="counter"><b>Counter</b> · '+counter+'</p>'
    deckPortrait(card.querySelector('canvas'),a)
    list.append(card)
@@ -2397,7 +2431,7 @@ const upgradedHints={
  bar:'90 HP · Up to 70% crew cover',fort:'180 HP · Up to 90% crew cover',
  sensor:'Motion alerts · +25% range',light:'Floodlight · +25% range',mirror:'60° view · +25% range',
  powerbox:'Local power · +25% range',mat:'−60% speed · 8 uses',
- dummy:'Draws fire · 105 HP',smoke:'Blocks sight for both sides · 9s',jam:'Blocks marks · 60s',
+ dummy:'Draws fire · 105 HP',smoke:'Blocks sight for both sides · 9s',jam:'Blocks drone and helicopter marks · 60s',
  ammo:'+25% fire rate · +25% range',aid:'+20 HP every 2s · 12 uses'
 }
 const kitsLeft=(k,seat=seatOf())=>kitLimit(k)-(kitUses[seat+k]||0)
@@ -4300,7 +4334,7 @@ const eventList={
  }},
  chopper:{from:3,ready:()=>crew.length>0,run(){
   chopper={left:15,x:area.m,y:area.h/2+20,phase:Math.random()*6}
-  announce('POLICE HELICOPTER','Its light marks crew at once · Keep out of it')
+  announce('POLICE HELICOPTER','Searchlight marks you instantly for '+markSeconds.chopper+'s · Stay clear')
  }}
 }
 function clearEvents(){
@@ -4346,11 +4380,12 @@ function updateCache(dt){
 }
 function updateChopper(dt){
  if(chopper){
-  // The light marks at once, and the mark stays 1.5 seconds after it has moved on.
+  // A mark from another source must not turn the searchlight red.
+  chopper.spotted=false
   chopper.left-=dt;chopper.phase+=dt/1.5
   chopper.x=area.m+(area.m-130)*Math.sin(chopper.phase*.55);chopper.y=area.h/2+25+(area.h/2-115)*Math.sin(chopper.phase*.83)
   for(const p of crew){
-   if(dist(p,chopper)<lightSize&&!protectedByJammer(p))p.markUntil=Math.max(p.markUntil||0,t+1.5*fxMul(p.who,'mark'))
+   if(dist(p,chopper)<lightSize&&!protectedByJammer(p)&&markCrew(p,'chopper'))chopper.spotted=true
   }
   if(chopper.left<=0)chopper=null
  }
@@ -4418,7 +4453,7 @@ function drawEvents(){
  if(chopper){
   const {x,y}=chopper
   disk(x,y,lightSize,'#fff7c938');disk(x,y,44,'#fff7c92c');ring(x,y,lightSize,'#fff3b0')
-  if(crew.some(p=>dist(p,chopper)<lightSize&&p.markUntil>t)){
+  if(chopper.spotted){
    const color='#ff5c5c',words='SPOTTED'
    c.save();c.lineWidth=6;ring(x,y,lightSize,color);c.restore()
    const top=y+lightSize+18>area.h?y-lightSize-20:y+lightSize+5,wide=words.length*9+12
@@ -4862,7 +4897,7 @@ const skillTrees={
    ['Vest','Starts every job with 25 armour.','vest',{armor:25}],
    ['Improved armour','25 more armour, 50 in total.','plate',{armor:25}],
    ['Tactical helmet','Flashbangs last half as long.','helmet',{stun:.5}],
-   ['Suppression resistance','Tear gas doesn’t stun them, and drone marks fade twice as fast.','shield',{noGas:1,mark:.5}],
+   ['Suppression resistance','Tear gas doesn’t stun them, and drone and helicopter marks fade twice as fast.','shield',{noGas:1,mark:.5}],
    ['The Enforcer','Draws police fire from the rest of the crew. Takes 40% less damage and gains 40 health.','enforcer',{taunt:1,hurt:.6,hp:40}]
   ]
  },
@@ -4931,7 +4966,7 @@ const skillTrees={
    ['Plate vest','Starts every job with 40 armour.','vest',{armor:40}],
    ['Thick skin','Takes 15% less damage.','plate',{hurt:.85}],
    ['Blast visor','Flashbangs last half as long.','helmet',{stun:.5}],
-   ['Immovable','+30 health. Tear gas doesn’t stun them, and drone marks fade twice as fast.','shield',{hp:30,noGas:1,mark:.5}],
+   ['Immovable','+30 health. Tear gas doesn’t stun them, and drone and helicopter marks fade twice as fast.','shield',{hp:30,noGas:1,mark:.5}],
    ['Juggernaut','Draws police fire from the rest of the crew. Takes 40% less damage and gains 60 armour.','enforcer',{taunt:1,hurt:.6,armor:60}]
   ]
  }
@@ -4942,7 +4977,7 @@ const specialties={
  medic:['First aid','cross','Better dressings','+8 HP per heal.',{heal:8},'Resuscitation','Revive two teammates per wave instead of one.',{revives:1},'Trauma team','Revived allies return at full health. Heal every 2s.',{fullRevive:1,interval:1}],
  shotgun:['Scattershot','bullets','Long barrel','Spread reaches 14 steps instead of 11.',{reach:40},'Wide choke','Hit two more officers in the spread.',{pellets:2},'Both barrels','Fire a second blast at the primary target.',{double:1}],
  engineer:['Workshop','plate','Repair kit','Double the amount repaired.',{repair:2},'Cross braces','Add another 10 points of cover, up to 90%.',{brace:.1},'Field workshop','Repair all damaged barriers, cameras and gear in reach every 3s.',{workshop:1,interval:2}],
- hacker:['Disruption','lock','Antenna','Jams police 3 steps farther away.',{reach:50},'Signal lock','Jam police for 1s longer.',{duration:1},'Shutdown','Jam every 6s and destroy disabled drones.',{shutdown:1,interval:2}],
+ hacker:['Drone defence','lock','Antenna','Destroy visible drones within 17 steps.',{reach:45},'Quick reset','Drone defence recharges in 7 seconds.',{interval:1},'Shutdown','Drone defence recharges in 5 seconds.',{interval:2}],
  shieldman:['Phalanx','shield','Steel frame','Start with 40 more armour.',{armor:40},'Wide shield','Protects allies up to 8 steps behind instead of 5.',{reach:40},'Bulwark','Block 70% of frontal hits and 85% for allies behind.',{block:.3}],
  demo:['Explosives','blast','Larger charge','Grenades deal 25 more damage.',{blast:25},'Wide blast','Blasts reach a third farther, about 6 steps.',{radiusPlus:22},'Chain reaction','Throw every 4s. Grenades bypass shields.',{interval:2,breachBlast:1}],
  assassin:['Stealth','ghost','Soft steps','Police must be 2 steps closer to spot them.',{stealth:30},'Vital shot','One in five shots deals triple damage.',{crit:.2},'Vanish','Police must be another 3 steps closer to spot them. Ignores cover and shields.',{stealth:45,pierce:1}],
@@ -4990,7 +5025,7 @@ function rangesOf(a){
  if(a.k==='shotgun')add(165+fxSum(m,'reach'),'SPREAD')
  if(a.k==='medic')add(125,'HEALS')
  if(a.k==='engineer')add(125,'REPAIRS')
- if(a.k==='hacker')add(210+fxSum(m,'reach'),'JAMS')
+  if(a.k==='hacker')add(210+fxSum(m,'reach'),'DESTROY DRONES')
  if(a.k==='shieldman')add(80+fxSum(m,'reach'),'PROTECTS BEHIND')
  if(a.k==='demo')add(265,'THROWS')
  if(fxMax(m,'aura'))add(130,'BOOSTS CREW','#ffce54')
@@ -5121,12 +5156,9 @@ function specialistStep(a,dt){
  }else if(k==='engineer'){
   if(repairGear(a))a.readyAt=t+5-interval
  }else if(k==='hacker'){
-  for(const o of cops)if(o.life>0&&inReach(a,o,210+fxSum(m,'reach'))){
-   o.jammedUntil=t+3+fxSum(m,'duration');o.scanTime=0
-   if(o.k==='drone'){
-    o.frozenUntil=o.jammedUntil
-    if(fxMax(m,'shutdown'))strike(a,o,o.life,true)
-   }
+  const reach=210+fxSum(m,'reach')
+  for(const o of cops)if(o.k==='drone'&&o.life>0&&inReach(a,o,reach)){
+   strike(a,o,o.life,true)
    a.readyAt=t+8-interval
   }
  }else if(k==='demo'){
@@ -5619,7 +5651,7 @@ function updateDevices(dt){
    sightVersion++;note('Smoke active · Both sides lose sight for '+(d.upgraded?9:6)+' seconds')
   }
   if(d.k==='jam'){
-   for(const p of [base,...crew])if(reaches(d,p))p.markUntil=0
+   for(const p of [base,...crew])if(p.markUntil>t&&reaches(d,p))p.markUntil=p.trailUntil>t?p.trailUntil:0
    if(!station('powerbox',d))d.charge=Math.max(0,d.charge-dt)
   }else if(d.k==='mat'){
    for(const a of cops){
@@ -6670,7 +6702,7 @@ const vaultMax=(i,boost=teamLoot(),party=partySize())=>Math.round(jobs[i][3]*(bo
 function refreshVaultCards(){
  const boost=teamLoot(),party=partySize()
  for(const el of document.querySelectorAll('[data-vault]')){
-  if(Number(el.dataset.vault)===8){el.textContent='$250 a wave';el.title='Before bonuses and crew cut. Paid only if the hard drive gets out.';continue}
+  if(Number(el.dataset.vault)===8){el.textContent=cashText(wavePay*payScale(party))+' per wave';el.title='Team earnings before bonuses and crew cut. Load the drive to get paid.';continue}
   if(el.closest('.jobs')){el.textContent='Vault '+cashText(vaultMax(el.dataset.vault,boost));el.title='The most this vault can hold'+(boost?', with your 15% Robber boost':'')+(party>1?', for '+party+' players':'')+'. Before crew cut.';continue}
   el.textContent='Vault max '+cashText(vaultMax(el.dataset.vault,boost))+(boost?' (+15%)':'')+(party>1?' · '+party+' players':'')+(el.closest('#bringRow')?' · '+Math.ceil(vaultMax(mission,boost)/capacity(party))+' bags':'')
  }
@@ -6777,7 +6809,6 @@ if(a.life<=0)continue
 if(a.role==='sniper')a.laser=null
 if(a.frozenUntil>t){if(a.role==='sniper')a.target=null;continue}
 if(specialPolice[a.role])specialOrders(a)
-if(a.jammedUntil>t)a.cd=Math.max(a.cd,.1)
 if(smashBarrier(a))continue
 if(a.grab||a.swag!=null){robStep(a,dt);continue}
 const lure=a.k!=='drone'&&station('dummy',a)
@@ -6830,7 +6861,7 @@ a.moving=a.x!==xBefore||a.y!==yBefore
 if(cops.some(a=>a.gone))cops=cops.filter(a=>!a.gone)
 if(hp<=0&&!base.lost&&!loseCracker()){hp=0;jailed++;finish(true)}
 else if(base.lost&&!crew.length&&!escape.aboard.length)finish(true)
-else if(!escape&&!left&&!cops.length){const vaultText=vaultWave();packHidden();for(const d of doors)d.remaining=Math.max(0,d.remaining-1);base.defending=false;for(const p of [...crew,base])p.blind=p.gassed=p.markUntil=0;hazards=hazards.filter(h=>h.lastWave>w&&h.delay<=0);downed=[];clouds=[];sightVersion++;running=false;backupTime=0;clearEvents();if(mission===0&&w>=10&&!hidden.open){hidden.open=true;announce('HIDDEN VAULT','A second vault is open in the top right · Leave someone beside it to pack',true)}for(let a of crew)waveSurvived(a)
+else if(!escape&&!left&&!cops.length){const vaultText=vaultWave();packHidden();for(const d of doors)d.remaining=Math.max(0,d.remaining-1);base.defending=false;for(const p of [...crew,base])p.blind=p.gassed=0;hazards=hazards.filter(h=>h.lastWave>w&&h.delay<=0);downed=[];clouds=[];sightVersion++;running=false;backupTime=0;clearEvents();if(mission===0&&w>=10&&!hidden.open){hidden.open=true;announce('HIDDEN VAULT','A second vault is open in the top right · Leave someone beside it to pack',true)}for(let a of crew)waveSurvived(a)
  save()
  if(loadout.has('med'))for(const a of [...crew,base]){const short=a===base?80-hp:a.top*.8-a.life;if(short>0)heal(a,short)}
  policeFor=partySize()
@@ -6929,19 +6960,16 @@ drawEvents()
 drawEscape()
 drawBags()
 if(running)drawLasers()
-if(running)for(const p of [base,...crew]){
-
+for(const p of [base,...crew]){
  if(p.markUntil>t){
   const x=p.x,y=p.y-27
-  rect(x-22,y-9,44,13,ink);label('MARKED',x,y,'#ff876c',10)
-  rect(x-22,y+4,Math.ceil(44*(p.markUntil-t)/2),2,'#ff876c')
+  rect(x-32,y-9,64,13,ink);label('MARK '+Math.ceil(p.markUntil-t)+'s',x,y,'#ff876c',10)
  }else if(cops.some(a=>a.lock===p&&a.scanTime>0))ring(p.x,p.y,15,'#ffbd6a')
 }
 for(let a of [...crew,...cops.filter(spotted)]){
  if(a.who)drawSpecialist(a)
  if(a.who&&coop())ownerRing(a)
  unit(a)
- if(a.jammedUntil>t)ring(a.x,a.y,15,'#62e5ff')
  if(a.frozenUntil>t)ring(a.x,a.y,14,'#6edde9')
  else if(a.slowUntil>t)ring(a.x,a.y,12,'#ffae57')
  if(a.max&&a.k!=='drone'&&spotBonus(base,a)>1){rect(a.x-1,a.y-24,3,3,'#6edde9');rect(a.x-3,a.y-22,7,1,'#6edde9')}
@@ -7349,8 +7377,16 @@ function hub(tab=0,msg='',editing=false){
   updateDeploy()
  }
  $('#heading').textContent=['Choose a mission',jobs[mission][0]+' · Match upgrades','Unlock and train classes','Choose your crew','Unlock specials','What’s changed','Criminal hideout','Career record'][tab]
- $('#intro').textContent=[(party?'Vaults, bags and police all grow with your party.':'Jobs last about 25 waves. Bags hold $500 and each person carries two. Elite SWAT come every fifth wave from wave 10.')+(profile.home.briefing?' Intel: blackouts from wave 5, K9 from wave 6.':''),'Choose your own crew and gear budget. Wave 1 charges your stash. If caught, you lose everything you brought.','Buy classes and train their skills here. Pick who comes along in Crew. A step is about one character wide. Hold Shift on a job to see ranges.','Pick up to four classes and four specials. Keep at least one class.','Unlock each special once with stash cash. Equip it in Crew and pay job cash each time you place it.','Newest first.','Spend stash cash once. Upgrades stay unlocked even after an arrest. Shared upgrades apply once per party.','Money stolen is your share of loaded bags. Profit includes job costs and refunds. Favourite class counts deployments. Only class records include earlier jobs.'][tab]
- if(tab===1&&party)$('#intro').textContent='Anyone can add upgrades and everyone gets them. You pay for the ones you add. The job starts when everyone is ready. Wave 1 charges your stash. If caught, you lose the cash you brought.'
+ $('#intro').textContent=[
+  profile.home.briefing?'Intel · Blackouts from wave 5 · K9 from wave 6':'',
+  party?'Upgrades help everyone. You pay for your picks when wave 1 starts. Escape to keep unused cash.':'Set your budget for crew and gear. Pay on wave 1. Escape to keep unused cash.',
+  'Unlock and train classes here. Choose who to bring in Crew.',
+  'Choose 1–4 classes and up to 4 specials. Pick your free starter below.',
+  'Unlock gear with stash cash and equip it in Crew. Each use costs job cash.',
+  'Newest first.',
+  'Upgrades are permanent. Shared bonuses apply once per party.',
+  'Money stolen is your share of recovered loot. Profit includes costs and refunds. Your favourite class is the one you deploy most.'
+ ][tab]||''
  $('#message').textContent=(msg||'')+(persistent?'':' Progress is only available for this session.')
  document.querySelectorAll('#hub nav button').forEach((b,i)=>{const target=[0,3,2,4,6,8,7,11,5,10][i]
   b.classList.toggle('active',target===tab||tab===1&&i===0)
@@ -7379,8 +7415,8 @@ function hub(tab=0,msg='',editing=false){
  const card=document.createElement('article')
  const unlocked=tab===1?loadout.has(key):owns(key)
  if(tab===1&&unlocked)card.classList.add('selected')
- if(tab===0)card.innerHTML='<canvas></canvas><div><h3>'+key+'</h3><p>'+desc+'</p>'+sideBrief(i)+'<aside><span><strong data-vault="'+i+'"></strong>'+(i===8?'<em>Full at wave '+hackWaves+'</em>':'<em title="The first wave you pack bags, without drill upgrades">Packs from wave '+(locksOn(i)+1)+'</em>')+'<em>'+(profile.best[i]?'Best '+cashText(profile.best[i]):'No payout yet')+'</em></span><button></button></aside></div>'
- else card.innerHTML='<canvas></canvas><div><small style="color:'+(tab?unlocked?mint:gold:tag)+'">'+(tab?unlocked?(tab===1?'SELECTED':'OWNED'):tab===1?'ONE MATCH':'SPECIALIST':'0'+(i+1)+' / '+name.toUpperCase())+'</small><h3>'+(tab?name:key)+'</h3><p>'+(tab?perkText(key,desc):desc)+'</p>'+(tab?'':sideBrief(i))+'<aside>'+(tab?(tab===1?'':'Deploy')+'<b>'+tag+'</b>':'<span><strong data-vault="'+i+'"></strong><br><small>Before crew cut</small></span><b>Best job '+cashText(profile.best[i])+'</b>')+'</aside><button></button></div>'
+ if(tab===0)card.innerHTML='<canvas></canvas><div><h3>'+key+'</h3><p>'+desc+'</p>'+sideBrief(i)+'<aside><span><strong data-vault="'+i+'"></strong><em>'+(profile.best[i]?'Best payout '+cashText(profile.best[i]):'No payout yet')+'</em></span><button></button></aside></div>'
+ else card.innerHTML='<canvas></canvas><div><small style="color:'+(unlocked?mint:gold)+'">'+(unlocked?'SELECTED':'THIS JOB ONLY')+'</small><h3>'+name+'</h3><p>'+perkText(key,desc)+'</p><aside><b>'+tag+'</b></aside><button></button></div>'
  const b=card.querySelector('button')
  if(tab===0){
   b.textContent='Select ▶';b.setAttribute('aria-label','Select '+key)
@@ -7401,7 +7437,7 @@ function updateDeploy(){
  const r=room,party=!!r?.ready&&(r.host||seesPlan()),row=$('#readyRow'),own=mission==='custom'
  $('#deploy').disabled=party&&!r.host&&r.plan.site==='custom'&&!!r.mapTrouble
  row.hidden=!party;$('#deployNow').hidden=true
- if(!party){$('#deploy').classList.remove('callout');$('#deploy').textContent=own?r?.host?'Play alone ▶':'Play ▶':r?.host?'Enter bank alone ▶':'Enter bank ▶';return}
+ if(!party){$('#deploy').classList.remove('callout');$('#deploy').textContent=own?r?.host?'Play alone ▶':'Play ▶':r?.host?'Start solo ▶':'Start job ▶';return}
  const ready=prepSeats(),me=mySeat(),at=performance.now(),seen=r.readySeen||(r.readySeen={})
  const fresh=ready.filter(seat=>!seen[seat])
  r.readySeen=Object.fromEntries(ready.map(seat=>[seat,seen[seat]||at]))
@@ -7477,7 +7513,7 @@ function ownerRing(a){
 }
 // Your own crew gets a YOU arrow. Everyone else gets their name, or P and a number.
 function drawOwner(a){
- const seat=ownerOf(a.who),color=seatColor[seat],own=mine(a),y=a.y-(running&&a.markUntil>t?42:25)
+ const seat=ownerOf(a.who),color=seatColor[seat],own=mine(a),y=a.y-(a.markUntil>t?42:25)
  c.save()
  if(own){
 
@@ -8456,7 +8492,7 @@ updateBar.lastElementChild.onclick=()=>location.replace(location.pathname+'?buil
 checkUpdate();setInterval(checkUpdate,120000)
 addEventListener('focus',checkUpdate)
 // Raise this when old and new builds cannot play together. Rooms compare it before anything else.
-const netVersion=57
+const netVersion=58
 // The room code is a short alias for the normalized name. Neither is a password.
 const roomBytes=s=>new TextEncoder().encode(s)
 async function roomAlias(name){
@@ -8759,7 +8795,7 @@ const near=v=>Math.round(v*10)/10
 const points=path=>path?.map(p=>({x:near(p.x),y:near(p.y)}))||[]
 const some=(a,keys)=>Object.fromEntries(keys.map(k=>[k,a[k]]))
 const crewKeys=['lead','form','num','bomb','facing','id','k','lv','life','top','armor','armorTop','dir','blind','gassed','markUntil','bags','toVan','helping','toSafe','cargo']
-const copKeys=['swag','laser','rally','jammedUntil','id','k','role','shield','facing','kits','life','max','dir','slowUntil','frozenUntil','spotUntil','scanTime']
+const copKeys=['swag','laser','rally','id','k','role','shield','facing','kits','life','max','dir','slowUntil','frozenUntil','spotUntil','scanTime']
 const camKeys=['wide','swaps','nvg','upgraded','id','k','lv','heading','life','power','glitch','x','y']
 const gearKeys=['upgraded','id','k','heading','charge','ready','alert','x','y']
 const baseKeys=['cargo','dir','blind','gassed','armor','markUntil','defending','bags','aboard','toVan','helping','lost']
@@ -8829,7 +8865,7 @@ function packState(){
   t,batteryLife,empUntil,allFunded,votes,earned,committedCut,hp,w,running,left,work,bonusLoot,jailed,vests,backupTime,forecast,waveTime,jammed,
   kitUses,packs:packs.map(at),
   banner,cache,hazards:hazards.map(h=>some(h,['x','y','kind','radius','delay','life','lastWave'])),clouds,downed:downed.map(at),
-  chopper:chopper&&{...at(chopper),left:chopper.left},
+  chopper:chopper&&{...at(chopper),left:chopper.left,spotted:!!chopper.spotted},
   cutRows:cutRows.map(r=>({...r,paid:Math.round(r.paid)})),loose:loose.map(b=>({...at(b),value:b.value})),piled:{vault:lootBags.length,deep:second.bags.length,safe:safeBags.length,hid:hidden.bags.length},
   hid:{open:hidden.open,work:near(hidden.work)},hack:{work:hack.work,gross:hack.gross,servers:hack.servers},taken:takenBags,
   walls:weakWalls.map(p=>p.open),breach:weakWalls.indexOf(breach),
@@ -8963,7 +8999,7 @@ function applyState(r,d){
  if(!held){kitUses=d.kitUses;money=d.money;committedCut=d.committedCut}
  if(clouds.length!==d.clouds.length)sightVersion++
  clouds=d.clouds
- if(d.chopper){chopper??={};chopper.left=d.chopper.left;glide(chopper,d.chopper.x,d.chopper.y)}else chopper=null
+ if(d.chopper){chopper??={};chopper.left=d.chopper.left;chopper.spotted=d.chopper.spotted;glide(chopper,d.chopper.x,d.chopper.y)}else chopper=null
  d.walls.forEach((open,i)=>{if(open&&!weakWalls[i].open){breach=weakWalls[i];openWall()}})
  breach=weakWalls[d.breach]||null
  if(d.crane){const was=crane?.at??null;crane=d.crane;if(was!==crane.at){setCrate(crane.at);craneRoutes()}}
