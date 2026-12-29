@@ -785,9 +785,10 @@ body.partyWaits #hub{padding-bottom:84px}dialog:has(>#waiting:not([hidden])):aft
 
 </style><script>
 // release.ps1 counts this up with every release. Do not change it by hand.
-const buildNumber=125
+const buildNumber=126
 // The Updates tab, newest first. Every release adds a line here for its own build number, in plain words for players.
 const updates=[
+ [126,'Black Unit descriptions',['Shortened the Black Unit descriptions in the Police Deck, scanner and wave preview.']],
  [125,'Black Unit armour',['Black Unit Operators still start with 120 armour. Damage to their armour is now permanent.']],
  [124,'Hideout levels and escape intel',['Your permanent purchases count towards seven hideout levels. See your progress in Hideout and your rank in Party.','Fit a second attachment, salvage old equipment for 20%, hire crew for 25% less or insure 10% of unused starting cash. Signal interference cuts helicopter marks from 30 to 10 seconds.','Buy Escape intelligence under Intel for $800 per job to see blockades two waves ahead.']],
  [123,'Black Unit and a bigger Police Deck',['Black Unit Operators can arrive from wave 18 and always lead the wave 25 squad. They are tougher than Elite SWAT, and their armour comes back after 4 seconds without a hit. Focus fire.','Police Deck now has cards for tear gas, purple gas, flashbangs, wall breaches, the helicopter, blackouts, drill jams, the van delay and more.']],
@@ -1915,7 +1916,7 @@ function previewWave(n){
  if(newStage(n,12))rows.push('Armour Piercers · Use Snipers or keep moving')
  if(n===12)rows.push('Riot Grenadiers can turn up from now on · They knock crew down')
  if(n===14)rows.push('Hazmat Officers and Firearms Specialists can turn up from now on')
- if(n===18)rows.push('Black Unit can turn up from now on · Armour damage is permanent')
+ if(n===18)rows.push('Black Unit Operators can appear from this wave')
  if(blackFinal(n))rows.push('Black Unit leads the elite squad · Focus fire')
  if(lastingWave(n))rows.push('Purple gas lasts two waves, including the break')
  if(eliteWave(n))rows.push('Elite squad · '+eliteCount(n)+' heavy SWAT')
@@ -1949,7 +1950,7 @@ function incoming(){
  return scanned=[...at].map(([spot,units])=>[spot,[...units.values()]])
 }
 const policeFacts={
- black:['Black Unit Operator',plateFull+' armour · No regeneration'],
+ black:['Black Unit Operator',plateFull+' armour'],
  grenadier:['Riot Grenadier','Knocks crew down for 2 seconds · Rush it while it reloads'],
  hazmat:['Hazmat Officer','Immune to gas · Moves faster inside it'],
  firearms:['Firearms Specialist','Shotgun up close · Rifle from further away'],
@@ -2224,7 +2225,7 @@ const deckNotes={
  grenadier:['Fires two shots, then reloads for 4 seconds. A hit knocks crew down for 2 seconds. They cannot be knocked down again for 5 seconds after getting up.','Spread your crew out and push during the reload.'],
  hazmat:['Immune to gas and moves 35% faster inside it. Walks straight through gas other police go around.','Do not rely on gas to slow it. Hold a second line behind the cloud.'],
  firearms:['Uses a shotgun for 28 damage within '+steps(shotgunReach)+', and a rifle beyond that.','Fight it from a distance or from behind a barricade.'],
- black:['Has '+plateFull+' armour on top of its health. Armour does not regenerate. Always in the wave 25 squad and never beside the commander.','Focus fire with two or three crew. Armour-piercing shots go straight to its health.']
+ black:['Has '+plateFull+' armour on top of its health. Always in the wave 25 squad and never beside the commander.','Focus fire with two or three crew. Armour-piercing shots go straight to its health.']
 }
 // Everything else police and bad luck can throw at a job. on(n) says whether it can happen that wave.
 const throwCount=(n,...kinds)=>throwsFor(n).filter(k=>kinds.includes(k)).length
