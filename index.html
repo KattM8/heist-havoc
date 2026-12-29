@@ -137,6 +137,7 @@ body:has(#hub:not([hidden])){background:radial-gradient(ellipse at 52% 28%,#2031
 #login label{display:block;font:bold 13px system-ui;margin:12px 0 5px;color:#d7e3ed}
 #login input{display:block;width:100%;padding:12px;font:bold 16px system-ui;color:#eef5ff;background:#091320;border:1px solid #40516c;border-radius:8px}
 #login input:focus{outline:2px solid #ffcf58}
+#login #importGuest{display:inline-block;width:auto;vertical-align:middle;margin:0 7px 0 0;accent-color:#ffce59}
 #login button{width:100%;margin-top:12px;padding:12px;justify-content:center;background:#20334b;border:1px solid #3a5270;color:#dbe9fb}
 #login button:disabled{opacity:.6}
 #login .switch{display:flex;gap:6px}
@@ -182,7 +183,9 @@ body:has(#hub:not([hidden])){background:radial-gradient(ellipse at 52% 28%,#2031
 <label for="loginName">Username</label><input id="loginName" name="username" maxlength="12" autocomplete="username" autocapitalize="off" spellcheck="false">
 <label for="loginPass">Password</label><input id="loginPass" name="password" type="password" maxlength="100" autocomplete="current-password">
 <div id="repeatRow" hidden><label for="loginRepeat">Password again</label><input id="loginRepeat" type="password" maxlength="100" autocomplete="new-password">
-<p>Make up a password just for this game. A forgotten password cannot be reset, so write it down.</p></div>
+<p>Make up a password just for this game. A forgotten password cannot be reset, so write it down.</p>
+<p>New players start with Robber and Hunter. Unlock Sniper for $2,000 in Classes.</p>
+<div id="guestTransfer" hidden><label><input type="checkbox" id="importGuest">Continue my existing guest save</label><p id="guestSummary"></p></div></div>
 <button id="enter" type="submit">Log in ▶</button>
 </form>
 <div id="saveChoice" hidden><h2>Which progress do you want?</h2><p id="choiceText"></p>
@@ -769,9 +772,10 @@ body.partyWaits #hub{padding-bottom:84px}dialog:has(>#waiting:not([hidden])):aft
 
 </style><script>
 // release.ps1 counts this up with every release. Do not change it by hand.
-const buildNumber=107
+const buildNumber=108
 // The Updates tab, newest first. Every release adds a line here for its own build number, in plain words for players.
 const updates=[
+ [108,'New player loadout',['New accounts start with Robber and Hunter. Sniper costs $2,000 in Classes.','If you already play as a guest, choose whether to carry your progress into the account.']],
  [107,'Hunter and Sniper',['Start with the Robber and the Hunter. The Hunter uses a hunting rifle that works at close and medium range.','Unlock the Sniper in Classes for $2,000. If you already own one, you keep it and all its training.','Existing crews can equip the free Hunter in Crew.']],
  [106,'25-wave jobs',['Vaults open one lock after each wave you clear. Then you pack one bag a wave, or two at the Grand Museum. Union Bank starts packing on wave 5, most vaults on wave 9 and the Grand Museum on wave 11.','Vault tools and the industrial drill each open the vault two waves sooner, or one at Union Bank. If the drill is jammed when a wave ends, no lock opens. Liquid cooling stops jams.','Every lock you open pays each player cash to spend during the job: $200 solo, $150 with two players and $100 with three or four.','Vaults, Meridian’s second vault and Union Bank’s hidden vault are worth double, and bags hold $500. Bigger bags now hold 50% more.','Data Centre is no longer endless. It pays $250 a wave and the hard drive is full at wave 25.','Tougher police arrive more slowly, with new types spread from wave 3 to wave 20.']],
  [105,'Start with empty equipment slots',['New players start with no specials. Buy equipment in Specials, then equip it in Crew.','Existing players keep their unlocked and equipped gear.']],
@@ -8043,7 +8047,10 @@ function loginMode(fresh){
  $('#logTab').setAttribute('aria-pressed',!fresh);$('#newTab').setAttribute('aria-pressed',fresh)
  $('#repeatRow').hidden=!fresh;$('#enter').textContent=fresh?'Create account ▶':'Log in ▶'
  $('#loginPass').autocomplete=fresh?'new-password':'current-password'
- loginNote(fresh&&hasProgress(profile)?'Your progress in this browser goes into the new account.':'')
+ $('#importGuest').checked=false
+ $('#guestTransfer').hidden=!fresh||!hasProgress(profile)
+ $('#guestSummary').textContent=$('#guestTransfer').hidden?'':aboutSave(profile)+'. Leave unchecked to start fresh. Your guest save will be backed up in Move save.'
+ loginNote()
 }
 function showLogin(){
  if(acct){$('#whoText').textContent='Logged in as '+acct.name;loginPart('account');return}
@@ -8075,14 +8082,21 @@ async function enterAccount(){
  if(password.length<(fresh?8:1))return loginNote(fresh?'Use at least 8 characters for the password.':'Enter your password.')
  if(fresh&&password!==$('#loginRepeat').value)return loginNote('The two passwords are different.')
  if(room||inJob)return loginNote('Leave the party first.')
+ const transfer=fresh&&!$('#guestTransfer').hidden&&$('#importGuest').checked
  $('#enter').disabled=$('#playGuest').disabled=true;loginNote(fresh?'Creating your account…':'Logging in…')
  try{
   const [taken,key]=[await nameAddress(name),await saveAddress(name,password)],used=(await database('names/'+taken)).data
   const next={name,key,n:1,dirty:false,w:''}
   if(fresh){
-   const made=used||(await database('',{method:'PATCH',body:JSON.stringify({['names/'+taken]:true,['saves/'+key]:packOnline(1,nonce(),{...profile,name})})})).denied
+   if(used)return loginNote('That username is taken. Pick another one, or log in if it is yours.')
+   const initial={...(transfer?profile:freshSave()),name}
+   if(!transfer&&hasProgress(profile)){
+    try{localStorage.setItem(oldSaveKey,JSON.stringify(profile))}
+    catch{return loginNote('Could not back up your guest save. Allow browser storage or choose to continue your guest save.')}
+   }
+   const made=(await database('',{method:'PATCH',body:JSON.stringify({['names/'+taken]:true,['saves/'+key]:packOnline(1,nonce(),initial)})})).denied
    if(made)return loginNote('That username is taken. Pick another one, or log in if it is yours.')
-   acct=next;profile.name=name
+   acct=next;profile=initial
    try{localStorage.setItem(saveKey,JSON.stringify(profile))}catch{persistent=false}
   }else{
    if(!used)return loginNote('No account has that username. Check it, or create an account.')
