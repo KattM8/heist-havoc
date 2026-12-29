@@ -328,7 +328,7 @@ body:has(#hub:not([hidden])){background:radial-gradient(ellipse at 52% 28%,#2031
 <header><h1>HEIST <em>HAVOC</em></h1><input class="myName" aria-label="Your name" title="Your name in co-op" maxlength="12" placeholder="Your name" autocomplete="off" spellcheck="false"><button id="account" hidden>Log in</button><button id="friendsBtn" hidden>Friends</button><button id="online">Online co-op</button><button class="soundToggle">♫ Sound</button><div><small>STASH</small><b id="stash"></b></div></header>
 <div id="alerts" role="status"></div>
 <div id="update" role="status" hidden><span></span><button>Refresh</button></div>
-<nav><button>Missions</button><button>Crew</button><button>Classes</button><button>Specials</button><button>Hideout</button><button>Party</button><button>Career</button><button>Updates</button></nav>
+<nav><button>Missions</button><button>Crew</button><button>Classes</button><button>Specials</button><button>Hideout</button><button>Party</button><button>Career</button><button>Police Intel</button><button>Updates</button></nav>
 <h2 id="heading"></h2><p id="intro"></p><section id="budget" hidden>
  <div><label for="stake">BRING FROM STASH</label><div class="cashField">$<input type="number" min="0" step="1" id="stake" value="0"></div></div>
  <div class="presets"><button data-funds="0">Clear</button><button data-funds="250">+$250</button><button data-funds="500">+$500</button><button data-funds="all">All</button></div>
@@ -606,7 +606,7 @@ body.partyWaits #hub{padding-bottom:84px}dialog:has(>#waiting:not([hidden])):aft
  <small style="margin-top:6px">Crew cannot shoot while spinning.<br>Moving or leaving settles the bet.<br>Average return ≈ 92.5% · Includes bet</small>
 </div><footer><nav aria-label="Deployment"><button id="crewTab" class="active" aria-controls="crewPanel">Crew</button><button id="gear" aria-controls="equipment" aria-expanded="false">Specials</button></nav><div id="equipment" hidden><button id="medkit"><canvas></canvas><div>Health kit <b>$75</b><small>+50 HP</small></div></button><button id="platekit"><canvas></canvas><div>Armour kit <b>$100</b><small>+50 armour</small></div></button><button id="mat"><canvas></canvas><div>Slow mat <b>$25</b><small>−60% speed · 5 uses</small></div></button><button id="jam"><canvas></canvas><div>Drone jammer <b>$100</b><small>Blocks marks · 45s</small></div></button><button id="ammo"><canvas></canvas><div>Ammo station <b>$125</b><small>+25% fire rate · No limit</small></div></button><button id="aid"><canvas></canvas><div>Medical station <b>$150</b><small>+20 HP · 10 uses</small></div></button><button id="light"><canvas></canvas><div>Floodlight <b>$75</b><small>Lights a 135px radius</small></div></button><button id="sensor"><canvas></canvas><div>Motion sensor <b>$25</b><small>Alerts only · 110px</small></div></button><button id="dummy"><canvas></canvas><div>Fake robber <b>$100</b><small>Draws fire · 60 HP</small></div></button><button id="smoke"><canvas></canvas><div>Smoke generator <b>$75</b><small>Auto trigger · 6s</small></div></button><button id="fort"><canvas></canvas><div>Reinforced barricade <b>$125</b><small>180 HP · Up to 80% cover</small></div></button><button id="powerbox"><canvas></canvas><div>Portable generator <b>$125</b><small>Local power · 145px</small></div></button><button id="mirror"><canvas></canvas><div>Deployable mirror <b>$25</b><small>60° view · 150px</small></div></button></div>
 <div id="crewPanel"><button id="tech"><canvas></canvas><div>Safecracker<small id="status"></small></div></button><button id="gun"><canvas></canvas><div>Robber <b>$200</b><small>3% crew cut</small><span class="next"></span></div></button><button id="rifle"><canvas></canvas><div>Sniper <b>$450</b><small>6% crew cut</small><span class="next"></span></div></button><button id="smg" hidden><canvas></canvas><div>SMG <b>$350</b><small>5% crew cut</small><span class="next"></span></div></button><button id="heavy" hidden><canvas></canvas><div>Heavy <b>$600</b><small>8% crew cut</small><span class="next"></span></div></button><button id="cam"><canvas></canvas><div>Camera <b>$50</b><small>40° · 45s</small></div></button><button id="door"><span class="toolIcon" aria-hidden="true">▥</span><div>Door barrier <b>$100</b><small>Shuts 1 wave</small></div></button><button id="bar"><span class="toolIcon" aria-hidden="true">▰</span><div>Barricade <b>$75</b><small>90 HP · Aim to place</small></div></button><button id="up"><span class="toolIcon" aria-hidden="true">↑</span><div>Upgrade<small id="cost">Select crew</small></div></button><div id="dossier"><div id="squadBox" hidden><div><b id="squadCount"></b><button id="followBtn" title="Then click who to follow">Follow · F</button><button id="unlinkBtn">Unlink</button></div><div id="forms"><button data-form="follow" title="Walk behind the leader">Behind</button><button data-form="guard" title="Surround the leader">Defensive</button><button data-form="escort" title="Walk ahead of and behind the leader">Escort</button><button data-form="line" title="Spread out beside the leader">Line</button></div></div><div id="bagBox" hidden><button id="takeBtn" title="Two bags each"></button><button id="dropBtn" title="Shift drops both"></button></div><div id="file"></div></div></div><div id="actions"><button id="out">Escape</button><button id="go"></button></div></footer></main>
-<dialog id="results"><h2></h2><p></p><div id="crewReport"></div><button id="again">Back to missions</button></dialog>
+<dialog id="results"><h2></h2><p></p><div id="crewReport"></div><button id="again">Back to missions</button><section class="intel" id="waveReview"></section></dialog>
 <dialog id="skillTree"><header><h2 id="treeName"></h2><div><small>STASH</small><b id="treeCash"></b></div></header><div class="body"><div id="treeField"></div><div id="skillPanel"><div id="skillInfo" aria-live="polite"></div><button id="buySkill"></button><p class="rule">One branch can go all the way to tier 5 and a second to tier 2. Skills work for everyone in the class. A reset returns the cash you spent, less 25%.</p><button id="respec"></button><button id="closeTree">Done</button></div></div></dialog>
 <dialog id="decision"><h2 id="decisionTitle"></h2><p id="decisionText"></p><button id="acceptDecision">Confirm</button><button id="cancelDecision">Back</button></dialog>
 
@@ -698,11 +698,41 @@ body.partyWaits #hub{padding-bottom:84px}dialog:has(>#waiting:not([hidden])):aft
 #lucky #slotFunds{margin:5px 0;color:#ffda76}
 #lucky.jack{box-shadow:0 0 24px #ffba34,inset 0 0 14px #ffba34}
 </style>
-<script>
+<style>.intel{grid-column:1/-1;min-width:0;padding:16px;border:1px solid #334961;background:#101e30;border-radius:12px;color:#d9e6f7;font:14px/1.65 system-ui;text-align:left}
+.intel strong,.intel b,.intel label:first-child,.intel label:nth-child(2){color:#73edd2}
+.intel small{display:block;font:13px/1.5 system-ui;color:#aabbcf;margin-top:5px}
+.intel .ic,.ikey{display:flex;flex-wrap:wrap;align-items:center;gap:8px 14px}
+.intel label{font:600 12px system-ui;color:#bdcee1;flex:1}
+.intel select,.intel input{display:block;margin-top:4px;background:#0b1522;color:#edf4ff;border:1px solid #415a76;border-radius:6px;padding:8px;width:100%;min-width:90px;font:14px system-ui}
+.intel .ikey{margin:14px 0 4px}
+.intel .ib{display:flex;gap:2px;overflow:auto;margin:8px 0 12px;background:repeating-linear-gradient(#3b506477 0 1px,transparent 1px 25%);padding-top:3px}
+.intel .ib button{flex:1;min-width:27px;padding:2px 3px;color:#bcd0e6;background:transparent;font:12px/20px monospace;border:1px solid transparent;border-radius:4px;box-shadow:none}
+.intel .ib button:hover,.intel .ib button[aria-pressed=true]{border-color:#ffcd61;background:#ffca4012;color:#ffcd61}
+.ib span{display:flex;height:136px;gap:2px;align-items:end;justify-content:center}
+.ib i{flex:1;max-width:24px;background:#62ddc3;border-radius:2px 2px 0 0}
+.ib i+i{background:#ffbd62}
+.intel .ikey b+b,.intel .ipair div+div strong,.intel label:nth-child(3),.intel label:nth-child(4){color:#ffbd62}
+.ipair{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:12px;margin:10px 0}
+.ipair>div{background:#091523;padding:12px;border-radius:8px}
+.ipair strong{font-size:17px}
+#results .intel{margin-bottom:12px;padding:10px}
+.intel .ic strong{flex:1}
+.intel .ic strong+label{max-width:210px}
+.intel .ic strong+label select{display:inline;width:auto;margin-left:6px}
+.history+.latest .ib span,#results .ib span{height:76px}
+#results{max-height:90vh;overflow:auto}
+#cards .intel small{letter-spacing:0}
+:is(#cards,#results) .intel .ib button{display:block;flex:1;width:auto;background:transparent;border:1px solid transparent;padding:2px 3px;color:#bcd0e6;font:12px/20px monospace}
+:is(#cards,#results) .intel .ib button:is(:hover,[aria-pressed=true]){border-color:#ffcd61;background:#ffca4012;color:#ffcd61}
+#results .intel{margin:14px 0 0}
+.intel .ib button{text-align:center}
+
+</style><script>
 // release.ps1 counts this up with every release. Do not change it by hand.
-const buildNumber=91
+const buildNumber=92
 // The Updates tab, newest first. Every release adds a line here for its own build number, in plain words for players.
 const updates=[
+ [92,'Police Intel',['Compare police numbers, health, damage and arrival times across missions and party sizes.','Check the results graph for arrests, takedowns and cash by wave. Police Intel keeps your latest job and trends for up to 30 jobs.']],
  [91,'Fewer, stronger police',['There is now a limit on how many police can be on the map at once: 14 solo, 17 for two players, 20 for three and 22 for four. The rest wait outside.','Later waves and bigger parties face fewer police, but each one has more health and hits harder. The forecast shows how much tougher they are.','Later waves bring more shield teams, medics, snipers and drones, and more gas and flashbangs.','K9 units mark crew close to them from wave 6. From wave 11, EMP officers can fire again and medics carry an extra kit.','Wave 5 is a little smaller.']],
  [90,'Stormport is tougher',['The crane now moves every 30 seconds.','The cash container takes 40 seconds to cut open, up from 24. Drill upgrades and skills still speed it up.']],
  [89,'Stormport crane timer',['The first container now drops as wave 1 starts, with the usual 5 second warning.','The crane now moves every 60 seconds, and its timer counts down in seconds to the landing.']],
@@ -1605,10 +1635,11 @@ function openEntrance(door,turn,sidesOnly){
  const open=[0,1,2].filter(d=>!doors[d].remaining&&!(sidesOnly&&d===2))
  return open.length?open[turn%open.length]:door
 }
-function officerFor(n,i){
+function officerFor(n,i,statsOnly=false){
  const harbor=mission===1
  const rank=waveSize(n)-i
  if(i<=eliteCount(n)){
+  if(statsOnly)return {role:'elite',life:Math.round(230*policeStrength(n))}
   const door=openEntrance((n/5-1)%3,n/5),[x,y]=entries[door]
   return {i,k:'swat',role:'elite',life:Math.round(230*policeStrength(n)),harbor,door,x,y}
  }
@@ -1617,6 +1648,7 @@ function officerFor(n,i){
  const role=policeRole(n,rank)||(n>=2&&rank===0?'breacher':n>=3&&(rank===1||n>=5&&rank===7)?'shield':n>=4&&rank===3?'medic':'')
  const k=role==='boss'||role==='riot'||role==='shield'||escort||flank&&rank===5?'swat':role?'cop':n>=(harbor?3:4)&&(rank===6||rank===11||n>=11&&rank===19)?'drone':n>=(harbor?2:3)&&i%3===0?'swat':'cop'
  const life=Math.round((specialPolice[role]?.[2]??(k==='swat'?155:k==='drone'?55:65))*(role==='boss'||k==='drone'?1:policeStrength(n)))
+ if(statsOnly)return {k,role,life}
  let door=flank?3:(i+n+(escort?1:0))%(n===1&&!harbor?2:3)
  // Meridian Trust also has the loading ramp (4) in the basement. Shield teams stay together.
  if(mission===7&&!flank&&!escort&&role!=='shield'){
@@ -1834,10 +1866,119 @@ function readHome(o){
  home.fit=['scope','mag','torch'].includes(o?.fit)&&home[o.fit]?o.fit:''
  return home
 }
+// Optional results data travels once with settlement. Only the latest breakdown is saved.
+let intelLog=[]
+function closeIntelWave(){
+ const r=intelLog.at(-1)
+ if(r){r.health=Math.max(0,Math.round(hp));r.lost=jailed-r.start;r.loot=Math.max(0,Math.round(vaultGross()+bonusLoot-r.gross))}
+}
+function intelFor(seat){
+ return intelLog.slice(-60).map(({n,size,team,kills,cash,health,lost,loot,total})=>({n,size,team,mine:kills[seat],drops:cash[seat],health,lost,loot,total}))
+}
+function readIntel(data){
+ const ok=x=>Number.isSafeInteger(x)&&x>=0&&x<=1e9
+ const recent=Array.isArray(data?.recent)?data.recent.slice(-30).filter(a=>Array.isArray(a)&&a.length===4&&a.every(ok)&&a[0]<jobs.length&&a[3]<=1):[]
+ const rows=[]
+ if(Array.isArray(data?.rows))for(const r of data.rows.slice(-60)){
+  if(!r)continue
+  const {n,size,team,mine,drops,health,lost,loot,total}=r
+  if([n,size,team,mine,drops,health,lost,loot,total].every(ok)&&n>0&&size>=1&&size<=4)rows.push({n,size,team,mine,drops,health,lost,loot,total})
+ }
+ return {recent,rows}
+}
+const hitScale=strength=>1+(strength-1)*.35
+// Synchronous preview uses the same wave rules. Never resolve doors on an unloaded map.
+function intelSeries(site,size,start,count){
+ const original=mission,party=policeFor
+ try{
+  mission=site;policeFor=size
+  return Array.from({length:count},(_,j)=>{
+   const n=start+j,total=waveSize(n),mix={},strength=policeStrength(n)
+   let life=0,special=0
+   for(let i=total;i;i--){
+    const a=officerFor(n,i,true),id=a.role||a.k
+    mix[id]=(mix[id]||0)+1
+    life+=a.life
+    if(a.role)special++
+   }
+   return {n,total,cap:policeCap(),mix,life,special,shields:(mix.shield||0)*Math.round(70*strength),gap:entryDelay(n),damage:hitScale(strength)*100,health:strength*100}
+  })
+ }finally{mission=original;policeFor=party}
+}
+const intelMetrics={total:'Scheduled police',cap:'Active limit',life:'Total starting HP',health:'Standard HP scale',damage:'Hit damage scale',gap:'Base entry gap',special:'Specialists',shields:'Shield capacity'}
+function intelValue(key,v){
+ if(key==='gap')return v.toFixed(2)+'s'
+ if(key==='damage'||key==='health')return v.toFixed(1)+'%'
+ if(key==='drops'||key==='loot')return cashText(v)
+ return v.toLocaleString('en-US')
+}
+function intelSelect(label,values,selected){
+ return '<label>'+label+'<select>'+Object.entries(values).map(([key,v])=>'<option value="'+key+'"'+(key==selected?' selected':'')+'>'+v+'</option>').join('')+'</select></label>'
+}
+function intelBars(el,rows,other,key,selected,onPick){
+ const peak=Math.max(1,...rows.concat(other).map(a=>a[key]))
+ const bar=v=>'<i style="height:'+100*v/peak+'%"></i>'
+ el.innerHTML=rows.map((r,i)=>'<button type="button" aria-pressed="'+(i===selected)+'" title="Wave '+r.n+' · '+intelValue(key,r[key])+(other.length?' / '+intelValue(key,other[i][key]):'')+'"><span>'+bar(r[key])+(other.length?bar(other[i][key]):'')+'</span>'+r.n+'</button>').join('')
+ Array.from(el.children).forEach((b,i)=>b.onclick=()=>{
+  for(const x of el.children)x.setAttribute('aria-pressed',String(x===b))
+  onPick(i)
+ })
+ el.children[selected].click()
+}
+function jobGraph(box,rows){
+ if(!rows.length)return
+ const metrics={team:'Team takedowns',mine:'My crew takedowns',lost:'Team arrests',hp:'Safecracker HP',loot:'Gross loot',drops:'My cash drops'}
+ box.innerHTML='<div class="ic"><strong>Wave report</strong>'+intelSelect('Show',metrics,'team')+'</div><div class="ib"></div><div class="idetail"></div><small>Last '+rows.length+' waves · Final wave includes escape. Gross loot is before cuts and losses. Drops are spending cash.</small>'
+ let index=rows.length-1
+ const menu=box.querySelector('select')
+ function render(){
+  intelBars(box.querySelector('.ib'),rows.map(r=>({...r,hp:r.health})),menu.value==='team'?rows.map(r=>({...r,team:r.total})):[],menu.value,index,i=>{
+   index=i
+   const r=rows[i]
+   box.querySelector('.idetail').innerHTML='<b>Wave '+r.n+' · '+r.team+' down</b> ('+r.mine+' by you) · <span style="color:#ffbd62">'+r.total+' scheduled</span><br>'+r.lost+' arrested · '+r.health+' HP · '+cashText(r.loot)+' gross loot · '+cashText(r.drops)+' personal drops'
+  })
+ }
+ menu.onchange=render;render()
+ const graph=box.querySelector('.ib')
+ graph.scrollLeft=graph.scrollWidth
+}
+function intelPage(cards){
+ $('#heading').textContent='Police Intel'
+ $('#intro').textContent='Compare any two squads or missions. Select a wave to see who arrives.'
+ cards.innerHTML='<section class="intel"><div class="ic"></div><div class="ikey"></div><div class="ib"></div><div class="ipair"></div><small>Base schedule only. Events, revives, escape squads and delays at the active limit can change the fight. Specialists include elite SWAT. Drones and armoured commanders have fixed HP.</small></section><section class="intel history"></section><section class="intel latest"></section>'
+ const panel=cards.firstChild,controls=panel.querySelector('.ic'),sites=jobs.map(j=>j[0]),sizes={1:'Solo',2:'2 players',3:'3 players',4:'4 players'}
+ const size=partySize(),site=room?.plan?.site??mission
+ controls.innerHTML=intelSelect('Mission A',sites,site)+intelSelect('Party A',sizes,size)+intelSelect('Compare B',sites,site)+intelSelect('Party B',sizes,size===1?4:1)+intelSelect('Measure',intelMetrics,'total')+'<label>First wave<input type="number" value="1" min="1" max="9999"></label>'
+ let pick=4
+ function refresh(){
+  const [a,p,b,q,metric,start]=controls.querySelectorAll('select,input')
+  start.value=Math.max(1,Math.min(9999,Math.floor(+start.value)||1))
+  const rows=intelSeries(+a.value,+p.value,+start.value,20),other=intelSeries(+b.value,+q.value,+start.value,20),key=metric.value
+  const name=(m,n)=>sites[m.value]+' · '+sizes[n.value]
+  panel.querySelector('.ikey').innerHTML='<b>A &nbsp;'+name(a,p)+'</b><b>B &nbsp;'+name(b,q)+'</b><span>'+intelMetrics[key]+' by wave</span>'
+  intelBars(panel.querySelector('.ib'),rows,other,key,pick,i=>{
+   pick=i
+   panel.querySelector('.ipair').innerHTML=[rows[i],other[i]].map((r,j)=>'<div><strong>'+(j?'B':'A')+' · Wave '+r.n+' &nbsp; '+intelValue(key,r[key])+'</strong><div>'+r.total+' scheduled · '+r.cap+' active limit · '+r.gap.toFixed(2)+'s gap</div><div>'+r.life.toLocaleString('en-US')+' HP + '+r.shields+' shield · '+r.damage.toFixed(1)+'% damage</div><small>'+Object.entries(r.mix).map(([id,n])=>n+'× '+policeFacts[id][0]).join(' · ')+'</small></div>').join('')
+  })
+ }
+ controls.onchange=refresh;refresh()
+ const {recent,rows}=profile.career.intel,last=recent.at(-1),fails={}
+ for(const [,n,,lost] of recent)if(lost)fails[n]=(fails[n]||0)+1
+ const top=Math.max(0,...Object.values(fails))
+ const stats=cards.querySelector('.history')
+ stats.innerHTML='<strong>Your record</strong> · Career best '+profile.career.wave+' cleared'+(last?'<div>Last '+recent.length+' jobs · Highest reached '+Math.max(...recent.map(r=>r[1]))+' · Average cleared '+(recent.reduce((s,r)=>s+r[2],0)/recent.length).toFixed(1)+' · Most frequent bust wave '+(top?Object.keys(fails).filter(k=>fails[k]===top).join(', ')+' ('+top+' each)':'—')+'</div>':'')+'<small>Wave history starts with Build 92. Up to 30 jobs with results are counted.</small>'
+ const latest=cards.querySelector('.latest')
+ if(last&&rows.length){
+  latest.innerHTML='<strong>Last job · '+sites[last[0]]+' · '+(last[3]?'Busted':'Escaped')+'</strong><section></section>'
+  jobGraph(latest.lastChild,rows)
+ }else latest.textContent='Finish a job to see your wave report here.'
+}
+
+
 function readCareer(o){
  const count=v=>Number.isSafeInteger(v)&&v>=0?v:0
  const money=v=>Number.isSafeInteger(v)?v:0
- return {stolen:count(o?.stolen),profit:money(o?.profit),wins:count(o?.wins),losses:count(o?.losses),wave:count(o?.wave),coop:count(o?.coop),
+ return {intel:readIntel(o?.intel),stolen:count(o?.stolen),profit:money(o?.profit),wins:count(o?.wins),losses:count(o?.losses),wave:count(o?.wave),coop:count(o?.coop),
   prizes:jobs.map((_,i)=>!!o?.prizes?.[i]),records:jobs.map((_,i)=>o?.records?.[i]==null?null:money(o.records[i])),
   uses:Object.fromEntries(classIds.map(k=>[k,count(o?.uses?.[k])]))}
 }
@@ -1848,6 +1989,14 @@ const profitText=n=>(n<0?'−':'')+cashText(Math.abs(n))
 const jobProfit=(o,pay)=>pay+o.returned+o.refund-o.stake-o.upgrades
 function recordJob(o,pay,site){
  const r=profile.career
+ if(o?.intel&&Number.isSafeInteger(o.cleared)&&o.cleared>=0){
+  const data=readIntel({rows:o.intel})
+  if(data.rows.length){
+   const row=data.rows.at(-1)
+   data.recent=[...r.intel.recent,[site,row.n,o.cleared,Number(o.title===1)]].slice(-30)
+   r.intel=data
+  }
+ }
  if(!o){if(paidIn){r.losses++;r.profit-=totalCost();r.wave=Math.max(r.wave,w-((escape?escape.early:running)?1:0))}return}
  const profit=jobProfit(o,pay)
  r.stolen+=pay;r.profit+=profit
@@ -2185,6 +2334,8 @@ function power(a,b){
 // The safecracker belongs to everyone, so theirs goes to a random player.
 const dropChance=.27,bigDrop=.4,packChance=.06
 function dropCash(a,b){
+ const row=intelLog.at(-1)
+ if(row){row.team++;if(a!==base)row.kills[ownerOf(a.who)]++}
  if(b.k==='drone'||b.revived)return
  if(b.role==='medic'||Math.random()<packChance)packs=[...packs,dropSpot(b)].slice(-6)
  if(Math.random()>=dropChance)return
@@ -2193,6 +2344,7 @@ function dropCash(a,b){
  if(escape){if(friend)friend.unspent+=n;else escape.unspent+=n}
  else if(friend)friend.money+=n
  else money+=n
+ if(row)row.cash[friend?.seat||1]+=n
  effects.push({x:b.x,y:b.y,s:'+'+cashText(n)+(friend&&coop()?' '+playerName(friend.seat):coop()?' '+playerName(1):''),time:1.6})
 }
 function takedown(a,b){
@@ -5337,6 +5489,7 @@ function drawDoors(){
 }
 
 function reset(){
+ intelLog=[]
  resetCrane()
  slots=operator=slotTarget=null;slotReady=heardWin=0;lucky.hidden=true
  deployments={}
@@ -6124,7 +6277,11 @@ function nextWave(){if(escape||running)return
  }
  if(overtime>0){drillFor(overtime,true);overtime=0}
  votes={};running=true;for(const a of crew)a.fought=true
- left=waveSize(++w);backupTime=blackoutWave(w)?6:0;prepareAssault()
+ closeIntelWave()
+ left=waveSize(++w)
+ if(intelLog.length>=60)intelLog.shift()
+ intelLog.push({n:w,size:policeFor,total:left,team:0,kills:[0,0,0,0,0],cash:[0,0,0,0,0],start:jailed,gross:vaultGross()+bonusLoot})
+ backupTime=blackoutWave(w)?6:0;prepareAssault()
  timer=0;aim=mode=null
  if(w%10===0)return tell("Armoured commander · 480 HP · Focus your fire")
  if(eliteWave(w))return tell('Elite squad · '+['Two','Three','Four'][eliteCount(w)-2]+' heavy SWAT at the '+doors[officerFor(w,1).door].name+' door · Watch the '+(breach.x<area.m?'left':'right')+' wall')
@@ -6148,7 +6305,8 @@ function finish(bust){
  const pay=gross-friends().length*friendShare(gross)
  const returned=!bust&&escape?escape.unspent:0,refund=!bust&&escape?crewRefund(1):0
  profile.cash+=pay+returned+refund;profile.best[mission]=Math.max(pay,profile.best[mission])
- const end={taken:takenBags,takenCash,used:deployments[1],cleared:Math.max(0,w-((escape?escape.early:running)?1:0)),prize:isData()?countSafe.open&&!bust:countSafe.open&&!!countSafe.bags&&escape?.safeLoaded===countSafe.bags,title:bust?1:escape&&!jailed&&escape.loaded===escape.count&&!takenBags?2:clearedFive?3:4,wave:w,jailed,stake,returned,refund,upgrades:upgradeCost(),vaultGross:vaultGross(),bonusLoot,net:netLoot(),gross,bags:!!escape,loaded:escape?.loaded||0,count:escape?.count||0}
+ closeIntelWave()
+ const end={intel:intelFor(1),taken:takenBags,takenCash,used:deployments[1],cleared:Math.max(0,w-((escape?escape.early:running)?1:0)),prize:isData()?countSafe.open&&!bust:countSafe.open&&!!countSafe.bags&&escape?.safeLoaded===countSafe.bags,title:bust?1:escape&&!jailed&&escape.loaded===escape.count&&!takenBags?2:clearedFive?3:4,wave:w,jailed,stake,returned,refund,upgrades:upgradeCost(),vaultGross:vaultGross(),bonusLoot,net:netLoot(),gross,bags:!!escape,loaded:escape?.loaded||0,count:escape?.count||0}
  recordJob(end,pay,mission);closeJob(bust?'bust':clearedFive?'clear':'cash')
  settleRoom(gross,end);showResults(end,pay)
 }
@@ -6176,7 +6334,7 @@ function enterOfficer({i,escort,k,role,life,x,y,harbor}){
   const trip={via:oneOf(backWays[mission][side]).map(([x,y])=>({x,y}))},way=wayTo(trip,{x,y})
   if(way.length){path=way;via=trip.via}
  }
- cops.push({i,leader,raid,via,x,y,path,k,role,shield:role==='shield'?Math.round(70*strength):0,hits:1+(strength-1)*.35,facing:Math.atan2(goal.y-y,goal.x-x),kits:w>=11?3:2,life,max:life,cd:.4})
+ cops.push({i,leader,raid,via,x,y,path,k,role,shield:role==='shield'?Math.round(70*strength):0,hits:hitScale(strength),facing:Math.atan2(goal.y-y,goal.x-x),kits:w>=11?3:2,life,max:life,cd:.4})
 }
 function sendOfficer(){
  const officer=officerFor(w,left--)
@@ -6907,12 +7065,13 @@ function hub(tab=0,msg='',editing=false){
  $('#intro').textContent=[(party?'Vaults, bags and police all grow with your party.':'Bags hold $250 and each person carries two. Elite SWAT come every fifth wave.')+(profile.home.briefing?' Intel: blackouts from wave 3, K9 on wave 4.':''),'Choose your own crew and gear budget. Wave 1 charges your stash. If caught, you lose everything you brought.','Buy classes and train their skills here. Pick who comes along in Crew. A step is about one character wide. Hold Shift on a job to see ranges.','Pick up to four classes and four specials. Keep at least one class.','Unlock each special once with stash cash. Equip it in Crew and pay job cash each time you place it.','Newest first.','Spend stash cash once. Upgrades stay unlocked even after an arrest. Shared upgrades apply once per party.','Money stolen is your share of loaded bags. Profit includes job costs and refunds. Favourite class counts deployments. Only class records include earlier jobs.'][tab]
  if(tab===1&&party)$('#intro').textContent='Anyone can add upgrades and everyone gets them. You pay for the ones you add. The job starts when everyone is ready. Wave 1 charges your stash. If caught, you lose the cash you brought.'
  $('#message').textContent=(msg||'')+(persistent?'':' Progress is only available for this session.')
- document.querySelectorAll('#hub nav button').forEach((b,i)=>{const target=[0,3,2,4,6,8,7,5][i]
+ document.querySelectorAll('#hub nav button').forEach((b,i)=>{const target=[0,3,2,4,6,8,7,9,5][i]
   b.classList.toggle('active',target===tab||tab===1&&i===0)
   b.onclick=()=>target===0&&hubTab!==1&&room?.host&&room.ready&&planOpen(room)?hub(1):hub(target,'',target===3&&(tab===1||editing))})
  const cards=$('#cards');cards.replaceChildren()
  if(tab===6)return hideoutPage(cards)
  if(tab===7)return careerPage(cards)
+ if(tab===9)return intelPage(cards)
  if(tab===2)return classCards(cards)
  if(tab===3)return crewCards(cards,editing)
  if(tab===4)return specialsShop(cards)
@@ -8550,6 +8709,10 @@ function showResults(o,pay){
  $('#again').textContent=room?.ready?'Back to party':'Back to missions'
  decision.close()
  $('#crewReport').innerHTML=crewReport()
+ const review=$('#waveReview')
+ review.replaceChildren()
+ review.hidden=!o.intel?.length
+ if(o.intel)jobGraph(review,profile.career.intel.rows)
  $('#results h2').textContent=isData()&&o.title===1?'HACK OVER':endings[o.title]
  const loot=o.vaultGross+o.bonusLoot,profit=jobProfit(o,pay)
  $('#results p').innerHTML=[
@@ -8562,7 +8725,7 @@ function showResults(o,pay){
   ...(o.stake||o.returned||o.upgrades?['You brought '+cashText(o.stake)+(o.upgrades?' + '+cashText(o.upgrades)+' upgrades':'')+' · Unused cash returned '+cashText(o.returned)+(o.refund?' · Crew refund '+cashText(o.refund):'')]:[]),
   (room?.ready?'Your share ':'Payout ')+'<b>'+cashText(pay)+'</b> · Stash '+cashText(profile.cash)
  ].join('<br>')+'<span class="total'+(profit<0?' loss':'')+'"><span>'+(profit<0?'TOTAL LOSS':'TOTAL PROFIT')+'</span><span>'+(profit<0?'−':profit?'+':'')+cashText(Math.abs(profit))+'</span></span>'
- dlg.showModal()
+ dlg.showModal();dlg.scrollTop=0
 }
 function settleRoom(pay,end=null){
  if(!isHost())return
@@ -8570,7 +8733,7 @@ function settleRoom(pay,end=null){
  stopStream(r)
  for(const p of r.players){
   const log=[...jobLog].filter(([m])=>m.seat===p.seat).map(([m,v])=>[m.k,v])
-  const friendEnd=end&&{...end,used:deployments[p.seat],stake:p.stake,upgrades:costFor(p.seat),returned:end.title===1?0:p.unspent,refund:end.title===1?0:crewRefund(p.seat)}
+  const friendEnd=end&&{...end,intel:intelFor(p.seat),used:deployments[p.seat],stake:p.stake,upgrades:costFor(p.seat),returned:end.title===1?0:p.unspent,refund:end.title===1?0:crewRefund(p.seat)}
   p.away=true
   sendTo(p,{type:'result',pay:share,stats:Object.values(p.team).map(m=>[m.k,progressOf(m)]),end:friendEnd,log})
  }
