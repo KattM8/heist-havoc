@@ -770,9 +770,10 @@ body.partyWaits #hub{padding-bottom:84px}dialog:has(>#waiting:not([hidden])):aft
 
 </style><script>
 // release.ps1 counts this up with every release. Do not change it by hand.
-const buildNumber=98
+const buildNumber=99
 // The Updates tab, newest first. Every release adds a line here for its own build number, in plain words for players.
 const updates=[
+ [99,'Fresh start and Data Centre rework',['Everyone starts again. Data Centre paid far too much, so cash, classes, skills, specials, hideout and career are reset. Your name, friends, profile card and custom maps are kept.','Data Centre now pays a flat $400 a wave before bonuses, instead of $50 more every wave.','The money goes on a hard drive. Someone has to carry it to the van, and nobody is paid if it does not get out. Police can steal it if it is left alone.','Medical supplies now heals up to 80% health after each wave instead of all of it.']],
  [98,'Custom maps have their own cash',['Custom maps now use map cash, which is saved separately from your stash. It starts at $0 and grows with what you earn on custom maps.','Choose how much map cash to bring, like on a normal job. If you are caught you lose what you brought. You always start with your free crew.','Map cash can only be spent on custom maps, and your stash cannot be used there. Playtests from the editor still use $3,000 of test cash.']],
  [97,'Missions by difficulty',['Missions are now grouped by difficulty: Easy, Challenging, Hard, Very hard and Endless.']],
  [96,'Custom maps with friends',['Custom Maps: press Play on a map to play it alone, or with your party if you are the host. Friends get the map automatically, so nobody needs a file.','Everyone gets $3,000 of test cash and brings their own crew. Nobody’s real cash, XP or records change.','Friends can press Save a copy to keep the host’s map. The Open button on your maps is now called Edit.']],
@@ -1507,7 +1508,7 @@ const jobs=[
  ['Grand Museum','Very hard','The biggest map. Police pick one of three routes from every door, so hold the rooms they share.',6500,'#e6c27a'],
  ['Metro Terminal','Challenging','Two parked trains make three long platforms. Hold the gaps between the carriages.',4000,'#ffd257'],
  ['Meridian Trust','Hard','Two floors joined by stairs and a lift. Find the keycard in the basement, then send the safecracker to a second vault worth $6,000 more.',4000,'#8fb8ff'],
- ['Data Centre','Endless','No vault and no bags. Guard the hacker: wave 1 pays $250 and every wave after pays $50 more. 75% is safe at once, and escaping keeps the rest.',0,'#61f0c8'],
+ ['Data Centre','Endless','No vault. Guard the hacker, who puts $400 a wave on a hard drive. Get the drive into the van or nobody is paid.',0,'#61f0c8'],
  ['Stormport Freight','Challenging','A crane keeps moving a container. It shuts lanes and crushes anyone below. Watch the timer and stay off the pads.',4000,'#ff9a4d']
 ]
 const jobTiers=[['Easy','#65f2bc'],['Challenging','#ffcc62'],['Hard','#ff8e97'],['Very hard','#d9a2ff'],['Endless','#61f0c8']]
@@ -1524,7 +1525,7 @@ const perks=[
  ['power','Backup generator','Keep cameras online during blackouts, including every odd wave from wave 3.',150,'Outage protection'],
  ['doors','Reinforced doors','Door barriers hold their door for one extra wave.',50,'+1 wave'],
  ['vest','Bulletproof vests','A crate of 5 vests beside the vault. Send crew to it for 50 armour each.',400,'5 vests'],
- ['med','Medical supplies','Heal the whole crew and the safecracker to full health after every wave.',200,'Full heal'],
+ ['med','Medical supplies','Heal the whole crew and the safecracker up to 80% health after every wave.',200,'Heal to 80%'],
  ['park','Paid parking','Choose which door the van parks at. In co-op everyone votes.',200,'Pick the exit'],
  ['decoy','Decoy vault','A fake vault near the front door draws nearby officers’ fire for three seconds each.',400,'Diversion']
 ]
@@ -1790,11 +1791,16 @@ const saveKey='heist-havoc.stash.v1',cashText=n=>'$'+n.toLocaleString('en-US')
 // map cash (`mapCash`), a separate balance that only custom maps earn and spend. Editor playtests keep nothing.
 let sandbox=null
 const realProfile=()=>sandbox?sandbox.real:profile
-let profile={v:2,cash:0,owned:['gun','rifle'],bring:['gun','rifle'],classes:{},best:[]},persistent=true,mission=0,inJob=false,freshStart=false
+// Raise this to give everyone a fresh start. Saves from an earlier season are set aside, never read.
+const season=1
+let profile={v:2,season,cash:0,owned:['gun','rifle'],bring:['gun','rifle'],classes:{},best:[]},persistent=true,mission=0,inJob=false,freshStart=false
 try{
  const text=localStorage.getItem(saveKey),old=JSON.parse(text)
- if(old?.v===2)profile=old
- else if(old){localStorage.setItem(saveKey+'.before-classes',text);freshStart=true}
+ if(old?.v===2&&old.season===season)profile=old
+ else if(old){
+  localStorage.setItem(saveKey+(old.v===2?'.before-fresh-start':'.before-classes'),text)
+  freshStart=true;profile.name=old.name;profile.card={...old.card,title:undefined}
+ }
 }catch{persistent=false}
 // Saves from before a map was added have no record for it yet.
 while(profile.best.length<jobs.length)profile.best.push(0)
@@ -2458,7 +2464,7 @@ function drawFile(){
  const unit=placing?null:sel?.who?sel:mouse&&crew.find(a=>dist(a,mouse)<15)
  const m=placing?nextUp(mode):unit?.who
  const html=m?'<div class="who"><b style="color:'+classColor[m.k]+'">'+classNames[m.k]+'</b><span>Level '+m.level+(m.level>=maxLevel?' · Max':' · '+m.xp+' / '+xpFor(m.level)+' XP')+'</span></div>'+xpBar(m)
-  +'<div class="stats" title="'+hitHelp+'">Hit chance '+hitText(m,unit)+'</div><div class="stats">'+(unit?Math.max(0,Math.ceil(unit.life))+'/'+unit.top:healthOf(m))+' HP · '+cutText(m)+(unit?.armor?' · '+Math.ceil(unit.armor)+' armour':'')+'</div>'+(unit?.bags?'<div class="stats">Carrying '+unit.bags+(unit.bags>1?' bags':' bag')+' · '+cashText(carriedCash(unit))+'</div>':'')+(specialists[m.k]?'<div class="stats">'+classInfo[m.k]+'</div>':'')+skillChips(m)+traitChips(m)
+  +'<div class="stats" title="'+hitHelp+'">Hit chance '+hitText(m,unit)+'</div><div class="stats">'+(unit?Math.max(0,Math.ceil(unit.life))+'/'+unit.top:healthOf(m))+' HP · '+cutText(m)+(unit?.armor?' · '+Math.ceil(unit.armor)+' armour':'')+'</div>'+(unit?.bags?'<div class="stats">Carrying '+(isData()?'the hard drive':unit.bags+(unit.bags>1?' bags':' bag'))+' · '+cashText(carriedCash(unit))+'</div>':'')+(specialists[m.k]?'<div class="stats">'+classInfo[m.k]+'</div>':'')+skillChips(m)+traitChips(m)
   :'<div class="who"><span>Hover or select a crew member to see their class.</span></div>'
  if(html!==fileShown){fileShown=html;$('#file').innerHTML=html}
 }
@@ -4262,8 +4268,7 @@ function loseCracker(){
 }
 const canDrive=()=>base.aboard&&(!base.lost||escape.aboard.length>0)
 const canHaul=()=>bagsOutside()>0&&(!base.aboard||base.lost&&!escape.aboard.length&&crew.some(a=>mine(a)&&!a.helping&&!a.toVan))
-// At the Data Centre most of the money is safe as it comes in. Getting away keeps the rest.
-const bagCash=(bust=true)=>isData()?Math.round(netLoot()*(bust?keepShare:1)):escape?.banked||0
+const bagCash=()=>escape?.banked||0
 function resetEscape(){
  escape=null;base.x=vaultFront.x;base.y=70;base.path=[];base.bags=0;base.recovering=base.helping=base.aboard=base.toVan=base.lost=false;delete base.view
 }
@@ -4276,6 +4281,7 @@ function startEscape(){
  // Whoever is still outside comes in with the escape squads instead.
  votes={};left=0;planned=[];breach=null;hazards=[];overtime=0;clearEvents();dropTool()
  clearDoor(doors[side])
+ if(isData())lootBags=netLoot()?[netLoot()]:[]
  const piles={vault:lootBags.slice(),deep:second.bags.slice(),safe:safeBags.map(value=>({value})),hid:hidden.bags.slice()}
  const waiting=Object.values(piles).reduce((n,p)=>n+p.length,0),count=waiting+loose.length+crew.reduce((n,a)=>n+(a.bags||0),0)+cops.filter(a=>a.life>0&&a.swag!=null).length
  escape={side,zone:exits[side],door:doors[side],early,arrive:early?0:3,gunner:partyHas('garage'),left:30+([0,0,0,0,10,20,10,20,20,10][mission]??maker.vanTime()[0])+Math.max(0,Math.ceil(count/carryMax)-1)*([20,20,20,20,30,40,30,30,30,20][mission]??maker.vanTime()[1])+Math.ceil(second.bags.length/carryMax)*15,
@@ -4291,7 +4297,7 @@ function startEscape(){
  for(const a of crew){a.fought=true;a.cargo??=[];a.bags??=0;a.want=null;a.fetch='vault';a.toVan=a.helping=a.toSafe=a.recovering=false}
  for(const a of cops){a.replan=0;a.reserve=null}
  if(!base.lost)fetchBags(base)
- announce('VAN AT THE '+doors[side].name.toUpperCase()+' DOOR',escape.waiting?'Click Haul bags or send a crew member to the vault':'Get your crew aboard before the van leaves',true)
+ announce('VAN AT THE '+doors[side].name.toUpperCase()+' DOOR',escape.waiting?'Click Haul bags or send a crew member to the vault':isData()&&base.bags?'The hacker has the hard drive · Cover them all the way to the van':'Get your crew aboard before the van leaves',true)
 }
 function sendToVan(a,repeat=false){
  const near=dist(a,escape.zone)<30,path=near?[]:route(a,escape.zone)
@@ -4553,9 +4559,13 @@ function driveOff(){
 }
 function escapeMessage(){
  const e=escape
- return (e.arrive?(e.late?'Van delayed · Arrives in ':'Van arrives in ')+Math.ceil(e.arrive):'Van leaves in '+Math.ceil(Math.max(0,e.left)))+'s  ·  Vault '+leftAt('vault')+(second.work>24?'  ·  Second vault '+leftAt('deep'):'')+(countSafe.bags?'  ·  '+side().tag+' '+e.safeLeft:'')+''+(e.hidLeft?'  ·  Hidden vault '+e.hidLeft:'')+(e.ground.length?'  ·  On the floor '+e.ground.length:'')+'  ·  Loaded '+e.loaded+' / '+e.count+'  ·  Aboard '+boarded()+' / '+(boarded()+crew.length+(base.aboard?0:1))
+ return (e.arrive?(e.late?'Van delayed · Arrives in ':'Van arrives in ')+Math.ceil(e.arrive):'Van leaves in '+Math.ceil(Math.max(0,e.left)))+'s  ·  '+(isData()?e.loaded?'Hard drive loaded':takenBags?'Hard drive stolen':e.count?'Hard drive not loaded yet':'Nothing hacked':'Vault '+leftAt('vault'))+(second.work>24?'  ·  Second vault '+leftAt('deep'):'')+(countSafe.bags?'  ·  '+side().tag+' '+e.safeLeft:'')+''+(e.hidLeft?'  ·  Hidden vault '+e.hidLeft:'')+(e.ground.length?'  ·  On the floor '+e.ground.length:'')+(isData()?'':'  ·  Loaded '+e.loaded+' / '+e.count)+'  ·  Aboard '+boarded()+' / '+(boarded()+crew.length+(base.aboard?0:1))
+}
+function hardDrive(x,y,color='#61f0c8'){
+ rect(x-7,y-5,15,11,ink);rect(x-6,y-4,13,9,'#8fa3bb');rect(x-5,y-3,8,7,'#33475f');rect(x-3,y-1,4,3,color);rect(x+4,y-3,2,2,color)
 }
 function moneyBag(x,y){
+ if(isData())return hardDrive(x,y)
  rect(x-5,y-4,11,10,ink);rect(x-4,y-3,9,8,'#3f9a6d');rect(x-2,y-6,5,3,'#8fe0b0');rect(x,y-1,1,4,'#eaffd8')
 }
 function bagTag(a){
@@ -5589,7 +5599,10 @@ function starterSpot(side,offset,y){
  return {x:area.m+side*offset,y:y+36}
 }
 // Messages from the job itself reach everyone. Replies to an action go only to whoever did it.
-const forSite=s=>isData()?s.replace(/safecracker/g,'hacker').replace(/Safecracker/g,'Hacker'):isDock()?dockWords(s):s
+const forSite=s=>isData()?dataWords(s):isDock()?dockWords(s):s
+// The Data Centre has a hacker instead of a safecracker, and one hard drive instead of bags.
+const dataWords=s=>s.replace(/safecracker/g,'hacker').replace(/Safecracker/g,'Hacker').replace(' · Two bags each','').replace('Carrying up to two bags each','Getting the hard drive').replace(/Haul bags/g,'Get hard drive')
+ .replace(/\b(the bags|a bag|this bag|a dropped bag)\b/g,'the hard drive').replace(/\bBags?\b/g,'Hard drive').replace(/\bbags?\b/g,'hard drive').replace(/\bthe vault\b/g,'the computer')
 // The dock has a cash container and a cutting torch instead of a vault and a drill.
 const dockWords=s=>s.replace(/wave to drill/,'wave to keep cutting').replace(/DRILL (?=\d)/,'CUTTING ').replace(/\bdrill\b/g,'torch').replace(/\bDrill\b/g,'Torch').replace(/\bDRILL\b/g,'TORCH')
  .replace(/\bvault\b/g,'container').replace(/\bVault\b/g,'Container').replace(/\bVAULT\b/g,'CONTAINER')
@@ -5710,14 +5723,14 @@ function putDown(a,n){
  if(!n)return note('Not carrying any bags')
  dropBags(a,n);note(n>1?'Two bags put down · Keep someone close':'Bag put down · Keep someone close')
 }
-function policeBag(x,y){rect(x-5,y-4,11,10,ink);rect(x-4,y-3,9,8,'#d9414f');rect(x-2,y-6,5,3,'#ffb0a8');rect(x,y-1,1,4,'#fff')}
+function policeBag(x,y){if(isData())return hardDrive(x,y,'#ff4a5a');rect(x-5,y-4,11,10,ink);rect(x-4,y-3,9,8,'#d9414f');rect(x-2,y-6,5,3,'#ffb0a8');rect(x,y-1,1,4,'#fff')}
 function drawBags(){
  for(const bag of bagsOnFloor()){
   ring(bag.x,bag.y,11+2*Math.sin(t*7),'#a9ffcb');moneyBag(bag.x,bag.y);label(cashText(bagWorth(bag.value)),bag.x,bag.y+17,'#a9ffcb',9)
  }
  if(!escape)for(const a of crew)bagTag(a)
  for(const a of cops)if(a.swag!=null){
-  c.save();c.lineWidth=2;ring(a.x,a.y,17+2*Math.sin(t*8),'#ff4a5a');c.restore();policeBag(a.x-14,a.y+1);label('STOLEN BAG',a.x,a.y-24,'#ff8a92',9)
+  c.save();c.lineWidth=2;ring(a.x,a.y,17+2*Math.sin(t*8),'#ff4a5a');c.restore();policeBag(a.x-14,a.y+1);label(isData()?'HARD DRIVE STOLEN':'STOLEN BAG',a.x,a.y-24,'#ff8a92',9)
  }
 }
 // ---- Police taking bags ----
@@ -5791,8 +5804,10 @@ function drawHidden(){
  rect(x-49,43,98,15,ink);label(text,x,53,busy||full?mint:gold,9)
  if(!full&&!escape){rect(x-45,56,90,2,'#43546a');rect(x-45,56,Math.floor(90*(hidden.work%packSeconds)/packSeconds),2,mint)}
 }
-// ---- Data Centre: no vault and no bags. The hacker earns while each wave is on. ----
-const hackSeconds=25,wavePay=n=>200+50*n,keepShare=.75,serverBoost=.15
+// ---- Data Centre: no vault. The hacker earns while each wave is on, and the money goes on one hard drive. ----
+// When the escape starts the drive becomes the only bag, so hauling, dropping and police taking it all work as usual.
+// The pay is flat on purpose. It used to grow every wave, and one long job paid for the whole game.
+const hackSeconds=25,wavePay=400,serverBoost=.15
 let hack={work:0,gross:0,servers:0}
 const isData=()=>mission===8
 const hackStopped=()=>empUntil>t?'EMP':outage()?'POWER CUT':incapacitated(base)||base.defending?'PAUSED':''
@@ -5801,9 +5816,9 @@ function hackFor(dt){
  const before=netLoot()
  let left=Math.min(hackSeconds*w-hack.work,dt*(loadout.has('tools')?4/3:1)*(loadout.has('drill')?1.4:1)*bestOnJob('drill'))
  while(left>1e-9){
-  // One wave's worth at a time, because every wave pays a different rate.
+  // One wave's worth at a time, so each one gets its own message.
   const n=Math.floor(hack.work/hackSeconds+1e-9)+1,part=Math.min(left,n*hackSeconds-hack.work)
-  const amount=part/hackSeconds*wavePay(n)*payScale(jobParty)*(vaultBoost?1.15:1)*(1+serverBoost*hack.servers)
+  const amount=part/hackSeconds*wavePay*payScale(jobParty)*(vaultBoost?1.15:1)*(1+serverBoost*hack.servers)
   hack.work+=part;hack.gross+=amount;bankLoot(amount);left-=part
   if(hack.work>=n*hackSeconds-1e-6){hack.work=n*hackSeconds;effects.push({x:area.m+76,y:98,s:'Wave '+n+' hacked',time:1.6});note('Hack finished for wave '+n+' · '+cashText(netLoot())+' so far')}
  }
@@ -5818,7 +5833,8 @@ function drawHack(){
  for(let i=0;i<5;i++){const h=4+(i*5+Math.floor(running?t*4:0)*3)%14;rect(289+i*6,32-h,4,h,stop?'#ff7a6a':'#5ab8ff')}
  disk(338,23,7,'#164a5c');ring(338,23,7,stop?'#ff7a6a':'#61f0c8')
  for(let i=0;i<3;i++)disk(289+i*10,74,2.5,i<hack.servers?'#5dff8c':'#42566e')
- const caption=escape?'HACK STOPPED':!w?'HACK READY':stop||(ready?running?'WAVE HACKED':'NEXT WAVE':'HACK '+Math.floor(part*100)+'%'+(running?'':' · PAUSED'))
+ if(escape&&leftAt('vault'))hardDrive(320,86)
+ const caption=escape?leftAt('vault')?'HARD DRIVE HERE':escape.count?'HARD DRIVE TAKEN':'HACK STOPPED':!w?'HACK READY':stop||(ready?running?'WAVE HACKED':'NEXT WAVE':'HACK '+Math.floor(part*100)+'%'+(running?'':' · PAUSED'))
  rect(258,91,124,20,ink);label(caption,320,102,stop?'#ff996f':ready&&w?mint:gold,9);rect(268,105,104,3,'#43546a');rect(268,105,Math.floor(104*part),3,mint)
  if(!escape){unit({...base,k:'hacker',x:347});healthBar(347,base.y,hp/100,false,(base.armor||0)/armorFull(base))}
  c.restore()
@@ -5995,7 +6011,7 @@ function squadPanel(){
  squadShown=state
  $('#squadBox').hidden=!now.length||crew.length<2
  $('#bagBox').hidden=!now.length&&!held||!spare&&!held
- $('#takeBtn').textContent='Take bags · '+spare+' waiting';$('#takeBtn').disabled=!spare||!now.length
+ $('#takeBtn').textContent=isData()?'Get hard drive':'Take bags · '+spare+' waiting';$('#takeBtn').disabled=!spare||!now.length
  $('#dropBtn').textContent='Drop · G';$('#dropBtn').disabled=!held
  $('#squadCount').textContent=now.length+' selected'
  $('#followBtn').classList.toggle('active',linking);$('#unlinkBtn').disabled=!linked
@@ -6364,7 +6380,7 @@ function finish(bust){
  if(escape)crew=crew.concat(escape.aboard)
  const clearedFive=w-(escape?.early?1:0)>=5
  // Bags already in the van pay even if nobody makes it out.
- const gross=bagCash(bust)
+ const gross=bagCash()
  const pay=gross-friends().length*friendShare(gross)
  const returned=!bust&&escape?escape.unspent:0,refund=!bust&&escape?crewRefund(1):0
  profile.cash+=pay+returned+refund;profile.best[mission]=Math.max(pay,profile.best[mission])
@@ -6424,7 +6440,7 @@ const vaultMax=(i,boost=teamLoot(),party=partySize())=>Math.round(jobs[i][3]*(bo
 function refreshVaultCards(){
  const boost=teamLoot(),party=partySize()
  for(const el of document.querySelectorAll('[data-vault]')){
-  if(Number(el.dataset.vault)===8){el.textContent='From $250 a wave';el.title='Before crew cut. Wave 10 pays $700.';continue}
+  if(Number(el.dataset.vault)===8){el.textContent='$400 a wave';el.title='Before bonuses and crew cut. Paid only if the hard drive gets out.';continue}
   if(el.closest('.jobs')){el.textContent='Vault '+cashText(vaultMax(el.dataset.vault,boost));el.title='The most this vault can hold'+(boost?', with your 15% Robber boost':'')+(party>1?', for '+party+' players':'')+'. Before crew cut.';continue}
   el.textContent='Vault max '+cashText(vaultMax(el.dataset.vault,boost))+(boost?' (+15%)':'')+(party>1?' · '+party+' players':'')+(el.closest('#bringRow')?' · '+Math.ceil(vaultMax(mission,boost)/capacity(party))+' bags':'')
  }
@@ -6629,11 +6645,11 @@ if(hp<=0&&!base.lost&&!loseCracker()){hp=0;jailed++;finish(true)}
 else if(base.lost&&!crew.length&&!escape.aboard.length)finish(true)
 else if(!escape&&!left&&!cops.length){for(const d of doors)d.remaining=Math.max(0,d.remaining-1);base.defending=false;for(const p of [...crew,base])p.blind=p.gassed=p.markUntil=0;hazards=[];downed=[];clouds=[];sightVersion++;running=false;backupTime=0;clearEvents();if(mission===0&&w>=10&&!hidden.open){hidden.open=true;announce('HIDDEN VAULT','A second vault is open in the top right · Leave someone beside it to pack',true)}for(let a of crew)waveSurvived(a)
  save()
- if(loadout.has('med'))for(const a of [...crew,base])if(a===base?hp<100:a.life<a.top)heal(a,1e4)
+ if(loadout.has('med'))for(const a of [...crew,base]){const short=a===base?80-hp:a.top*.8-a.life;if(short>0)heal(a,short)}
  policeFor=partySize()
  nextWall=pickWall(w+1);forecast=previewWave(w+1)
  overtime=second.at!=='walk'&&siteWork()<24&&loadout.has('cool')?3:0
- note('Wave clear · '+(isData()?cashText(netLoot())+' hacked, '+cashText(bagCash())+' safe · Escape to keep it all':siteDone()?'Vault empty · Escape when ready':packedBags()+secondBags()?'Escape or start another wave to pack more':work>=24?'Start the next wave to pack bags':overtime?'Liquid cooling active':'Start the next wave to drill'))
+ note('Wave clear · '+(isData()?cashText(netLoot())+' on the hard drive · Escape with it to get paid':siteDone()?'Vault empty · Escape when ready':packedBags()+secondBags()?'Escape or start another wave to pack more':work>=24?'Start the next wave to pack bags':overtime?'Liquid cooling active':'Start the next wave to drill'))
  }
 }
 // Everything on the map is drawn in world places, moved so the chosen section fills the screen.
@@ -6766,9 +6782,9 @@ drawPings()
 effects=effects.filter(a=>a.time>0)
 for(let [id,v] of Object.entries({
  cashTitle:escape?'SECURED':'YOUR CASH',cash:escape?cashText(bagCash()):cashText(money),
- hp:isData()?cashText(netLoot())+' · '+cashText(bagCash())+' safe':escape?escape.loaded+' / '+escape.count+' loaded':packedBags()+' / '+bagCount+(second.work?' + '+secondBags()+' / '+second.count:'')+(countSafe.bags?' + '+countSafe.bags:'')+(hidden.open?' + '+hidPacked()+' / '+hidden.count:'')+' · '+cashText(netLoot())+' net',
- status:hp+' HP'+(base.armor?' +'+base.armor:'')+' · '+(base.lost?'Down':base.aboard?'Aboard':incapacitated(base)?'Stunned':escape?(base.bags?'Carrying '+base.bags:'Running'):second.at==='walk'?'Walking':jammed?forSite('Drill jammed'):base.defending?'Defending':overtime?'Overtime':cooling()?'Cooling':!running?'Ready':isData()?hackStopped()||(siteDone()?'Waiting':'Hacking'):siteDone()?'Guarding':siteWork()>=24?'Packing':isDock()?'Cutting':'Drilling'),wave:String(w),cut:percent(cut()),vaultPay:isData()?'HACKED':escape?'LOOT '+cashText(escape.total):(mission===7?'VAULTS ':isDock()?'CONTAINER ':'VAULT ')+cashText(vaultLimit+second.limit+(hidden.open?hidden.limit:0))+(vaultBoost?' (+15%)':''),
- go:escape?(!canDrive()||canHaul()?canHaul()?'Haul bags':escape.count?'Loading van':'To the van':actionLabel('drive',crew.length?'Drive off · Leave '+crew.length:'Drive off ▶')):running?'In combat':!w?coop()&&!allFunded?'Waiting for cash':actionLabel('start','Wave 1 · '+cashText(totalCost())+' ▶'):actionLabel('go',(coop()?'Ready for wave ':'Start wave ')+(w+1)+' ▶'),cost:sel&&sel!==base?upgradeText(sel):'Select unit',hint:t<until?tip:escape?(sel&&sel.k!=='cam'?'Click the vault'+(escape.safeLeft?' or bonus':'')+' to haul bags, the van to board, or the floor to hold':riders().length&&bagsOutside()?'Click someone above the van to send them back for bags':escape.waiting?'Haul bags sends your crew · Or select one and click the vault · Two bags each':'Send your crew to the van · Only loaded bags pay'):barMode()?'Scroll to turn, or R for a quarter turn · Click to build for '+cashText(placementCost(mode))+' · Right-click cancels':equipment[mode]?(aim?'Aim · Click to place':specialHint(mode))+' · Right-click cancels':mode==='door'?'Click a highlighted entrance · '+cashText(price.door)+' per door · Hold Shift to secure several · Right-click cancels':mode==='bar'?(aim?'Move to rotate · Click to build for $75 · Right-click cancels':'Click the center, then aim · Right-click cancels'):aim?'Aim the blue cone · Click to install · Right-click cancels':mode==='cam'?'Click a camera position, then aim · Right-click cancels':cameraSelected?sel.life+' HP · '+(sel.nvg?(backupTime&&!cameraOn(sel)?'NVG offline · ':'NVG · '):'')+(station('powerbox',sel)?'Local power · R rotates':sel.power?Math.ceil(sel.power)+'s · R rotates · '+(sel.lv?'Sees over barricades':'Raise to see over barricades'):'Offline · Battery empty'):mode?'Click the floor to place · Hold Shift for ranges · Right-click to stop':sel?(mouse&&floor(mouse)?visible(sel,mouse)?Math.round(accuracy(sel,mouse)*100)+'% hit chance'+(covered(sel,mouse)?' · Cover −'+Math.round(100*covered(sel,mouse))+'%':''):!inLight(sel,mouse)?'Too dark to see':'Blocked by cover':'Green shows line of sight')+' · Click floor to move · Hold Shift for ranges':mission===7?secondHint():!running&&work>=24?(packedBags()===bagCount?'Vault empty · Escape or keep playing':(packedBags()?'Escape now or start':'Start')+' the next wave to pack more bags'):cooling()?'Drill cooling · Start the next wave to resume cracking the vault':'Guard the safecracker · Point at crew and hold Shift for ranges'})){let el=$('#'+id);if(el.textContent!==v)el.textContent=v}
+ hp:isData()?cashText(netLoot())+(escape?.loaded?' · loaded':' on the drive'):escape?escape.loaded+' / '+escape.count+' loaded':packedBags()+' / '+bagCount+(second.work?' + '+secondBags()+' / '+second.count:'')+(countSafe.bags?' + '+countSafe.bags:'')+(hidden.open?' + '+hidPacked()+' / '+hidden.count:'')+' · '+cashText(netLoot())+' net',
+ status:hp+' HP'+(base.armor?' +'+base.armor:'')+' · '+(base.lost?'Down':base.aboard?'Aboard':incapacitated(base)?'Stunned':escape?(base.bags?isData()?'Has the drive':'Carrying '+base.bags:'Running'):second.at==='walk'?'Walking':jammed?forSite('Drill jammed'):base.defending?'Defending':overtime?'Overtime':cooling()?'Cooling':!running?'Ready':isData()?hackStopped()||(siteDone()?'Waiting':'Hacking'):siteDone()?'Guarding':siteWork()>=24?'Packing':isDock()?'Cutting':'Drilling'),wave:String(w),cut:percent(cut()),vaultPay:isData()?'HACKED':escape?'LOOT '+cashText(escape.total):(mission===7?'VAULTS ':isDock()?'CONTAINER ':'VAULT ')+cashText(vaultLimit+second.limit+(hidden.open?hidden.limit:0))+(vaultBoost?' (+15%)':''),
+ go:escape?(!canDrive()||canHaul()?canHaul()?forSite('Haul bags'):escape.count?'Loading van':'To the van':actionLabel('drive',crew.length?'Drive off · Leave '+crew.length:'Drive off ▶')):running?'In combat':!w?coop()&&!allFunded?'Waiting for cash':actionLabel('start','Wave 1 · '+cashText(totalCost())+' ▶'):actionLabel('go',(coop()?'Ready for wave ':'Start wave ')+(w+1)+' ▶'),cost:sel&&sel!==base?upgradeText(sel):'Select unit',hint:t<until?tip:escape?(sel&&sel.k!=='cam'?isData()?'Click the computer to get the hard drive, the van to board, or the floor to hold':'Click the vault'+(escape.safeLeft?' or bonus':'')+' to haul bags, the van to board, or the floor to hold':riders().length&&bagsOutside()?forSite('Click someone above the van to send them back for the bags'):escape.waiting?forSite('Haul bags sends your crew · Or select one and click the vault · Two bags each'):isData()?'Get the hard drive into the van · No drive, no money':'Send your crew to the van · Only loaded bags pay'):barMode()?'Scroll to turn, or R for a quarter turn · Click to build for '+cashText(placementCost(mode))+' · Right-click cancels':equipment[mode]?(aim?'Aim · Click to place':specialHint(mode))+' · Right-click cancels':mode==='door'?'Click a highlighted entrance · '+cashText(price.door)+' per door · Hold Shift to secure several · Right-click cancels':mode==='bar'?(aim?'Move to rotate · Click to build for $75 · Right-click cancels':'Click the center, then aim · Right-click cancels'):aim?'Aim the blue cone · Click to install · Right-click cancels':mode==='cam'?'Click a camera position, then aim · Right-click cancels':cameraSelected?sel.life+' HP · '+(sel.nvg?(backupTime&&!cameraOn(sel)?'NVG offline · ':'NVG · '):'')+(station('powerbox',sel)?'Local power · R rotates':sel.power?Math.ceil(sel.power)+'s · R rotates · '+(sel.lv?'Sees over barricades':'Raise to see over barricades'):'Offline · Battery empty'):mode?'Click the floor to place · Hold Shift for ranges · Right-click to stop':sel?(mouse&&floor(mouse)?visible(sel,mouse)?Math.round(accuracy(sel,mouse)*100)+'% hit chance'+(covered(sel,mouse)?' · Cover −'+Math.round(100*covered(sel,mouse))+'%':''):!inLight(sel,mouse)?'Too dark to see':'Blocked by cover':'Green shows line of sight')+' · Click floor to move · Hold Shift for ranges':mission===7?secondHint():!running&&work>=24?(packedBags()===bagCount?'Vault empty · Escape or keep playing':(packedBags()?'Escape now or start':'Start')+' the next wave to pack more bags'):cooling()?'Drill cooling · Start the next wave to resume cracking the vault':'Guard the safecracker · Point at crew and hold Shift for ranges'})){let el=$('#'+id);if(el.textContent!==v)el.textContent=v}
 for(const k in {...price,...equipment}){
  const el=$('#'+k)
  el.classList.toggle('active',k===mode)
@@ -7317,7 +7333,7 @@ const lossText=n=>paidIn&&n&&!sandbox?.editor?'Job abandoned · Total loss '+cas
 function leaveSetup(msg=''){if(isHost())send({type:'wait'});hub(1,msg)}
 $('#leave').onclick=()=>{if(w===0&&!isGuest())return leaveSetup();$('#abort').showModal()}
 $('#resume').onclick=()=>$('#abort').close()
-$('#quit').onclick=()=>{$('#abort').close();if(isData()&&!isGuest()&&w&&netLoot())return finish(true);recordJob(null,0,mission);if(isGuest())save();if(isGuest()){const lost=lossText(totalCost());endRoom();return hub(0,lost)}if(escape)crew=crew.concat(escape.aboard);closeJob('quit');settleRoom(0);hub(sandbox&&!sandbox.editor?10:0,lossText(totalCost()))}
+$('#quit').onclick=()=>{$('#abort').close();recordJob(null,0,mission);if(isGuest())save();if(isGuest()){const lost=lossText(totalCost());endRoom();return hub(0,lost)}if(escape)crew=crew.concat(escape.aboard);closeJob('quit');settleRoom(0);hub(sandbox&&!sandbox.editor?10:0,lossText(totalCost()))}
 // Live sequencer: schedule against the audio clock so animation stalls do not shift the beat.
 const sound=(()=>{
  const key='heist-havoc.mix.v1'
@@ -7689,6 +7705,7 @@ function openCode(code){
 // Pasted saves come from outside, so only known fields with sensible values get in.
 function readSave(o){
  if(o?.v!==2)throw Error('Other version')
+ if(o.season!==season)throw Error('Old season')
  const has=(list,id)=>Array.isArray(list)&&list.includes(id),amount=n=>Number.isSafeInteger(n)&&n>=0&&n<=1e9
  if(!amount(o.cash))throw Error('Invalid cash')
  const mine=classIds.filter(id=>!classPrice[id]||has(o.owned,id)),classes={}
@@ -7699,7 +7716,7 @@ function readSave(o){
  const specials=specialIds.filter(id=>starterTools.includes(id)||has(o.specials,id))
  const bring=fixedSlots(Array.isArray(o.bring)?o.bring:[],mine,maxBring)
  if(!bring.some(Boolean))bring[0]='gun'
- return {v:2,home:readHome(o.home),career:readCareer(o.career),cash:o.cash+monitorRefund(o.specials),mapCash:amount(o.mapCash)?o.mapCash:0,owned:mine,bring,classes,specials,tools:fixedSlots(Array.isArray(o.tools)?o.tools:starterTools,specials,maxSpecials),
+ return {v:2,season,home:readHome(o.home),career:readCareer(o.career),cash:o.cash+monitorRefund(o.specials),mapCash:amount(o.mapCash)?o.mapCash:0,owned:mine,bring,classes,specials,tools:fixedSlots(Array.isArray(o.tools)?o.tools:starterTools,specials,maxSpecials),
   starter:mine.includes(o.starter)?o.starter:undefined,card:readCard(o.card),name:cleanName(o.name),best:jobs.map((_,i)=>amount(o.best?.[i])?o.best[i]:0)}
 }
 const savesBox=$('#saves'),oldSaveKey=saveKey+'.before-move'
@@ -7710,7 +7727,7 @@ function offerSave(p){offered=p;$('#loadSave').textContent=p?'Replace my save wi
 function showSaves(note=''){
  let old=null
  try{old=localStorage.getItem(oldSaveKey)}catch{}
- $('#saveOut').value=packSave();$('#saveIn').value='';$('#undoSave').hidden=!old
+ $('#saveOut').value=packSave();$('#saveIn').value='';$('#undoSave').hidden=!old?.includes('"season":'+season)
  offerSave(null);savesNote(note)
 }
 function useSave(p){
@@ -7731,7 +7748,7 @@ $('#saveIn').oninput=()=>{offerSave(null);savesNote()}
 $('#loadSave').onclick=()=>{
  if(room)return savesNote('Leave the party first.')
  if(offered)return useSave(offered)
- try{offerSave(openCode($('#saveIn').value))}catch{return savesNote('That code does not work. Copy the whole code and try again.')}
+ try{offerSave(openCode($('#saveIn').value))}catch(e){return savesNote(e.message==='Old season'?'That save is from before the fresh start, so it cannot be loaded.':'That code does not work. Copy the whole code and try again.')}
  savesNote('This code has '+aboutSave(offered)+'. It replaces what you have here: '+aboutSave(profile)+'.')
 }
 $('#undoSave').onclick=()=>{
@@ -7763,7 +7780,13 @@ async function getOnline(key){
  if(!o)return null
  if(!Number.isSafeInteger(o.n)||typeof o.s!=='string')throw Error('Invalid save')
  if(o.b>buildNumber)throw Error('newer')
- return {n:o.n,w:o.w,p:readSave(JSON.parse(o.s))}
+ const saved=JSON.parse(o.s)
+ if(saved?.v===2&&saved.season!==season){
+  // An account from before the fresh start. Keep its name and card, and set the old save aside.
+  try{if(!localStorage.getItem(saveKey+'.before-fresh-start'))localStorage.setItem(saveKey+'.before-fresh-start',o.s)}catch{}
+  return {n:o.n,w:o.w,reset:true,p:{...freshSave(),name:cleanName(saved.name),card:{...readCard(saved.card),title:'rookie'}}}
+ }
+ return {n:o.n,w:o.w,p:readSave(saved)}
 }
 let sending=false,sendTimer=0,failed=false,lastSync=0,choice=null
 const packOnline=(n,w,p)=>({n,b:buildNumber,w,s:JSON.stringify(p)})
@@ -7794,7 +7817,7 @@ async function sendSave(leaving=false){
    const online=await getOnline(a.key)
    if(acct!==a)return
    // The last save did arrive, only the answer got lost.
-   if(online?.w===a.w){a.n=online.n;a.w=''}
+   if(online?.w===a.w||online?.reset){a.n=online.n;a.w=''}
    else if(online)choice={online,clash:true}
    else throw Error('Save refused')
   }else{a.n++;a.w='';a.dirty=JSON.stringify(realProfile())!==text}
@@ -7813,7 +7836,7 @@ async function getLatest(){
   if(acct!==a)return
   failed=false
   if(!online||online.n<a.n){a.n=online?.n||0;a.dirty=true}
-  else if(online.n>a.n&&!a.dirty&&!inJob&&!room&&!sandbox){takeOnline(online);hub(0,'Loaded your latest progress.')}
+  else if(online.n>a.n&&!a.dirty&&!inJob&&!room&&!sandbox){takeOnline(online);hub(0,online.reset?freshText:'Loaded your latest progress.')}
  }catch(e){if(acct===a){failed=true;if(e.message==='newer')checkUpdate()}}
  finally{sending=false;if(acct===a)keepAcct()}
 }
@@ -7822,8 +7845,10 @@ function takeOnline(online){
  acct.n=online.n;acct.dirty=false;acct.w=''
  profile=online.p;profile.name=acct.name;settleEffects()
  try{localStorage.setItem(saveKey,JSON.stringify(profile))}catch{persistent=false}
+ if(online.reset)saveOnline()
 }
-const freshSave=()=>readSave({v:2,cash:0,owned:['gun','rifle'],bring:['gun','rifle']})
+const freshText='Fresh start for everyone · Data Centre paid far too much, so cash, classes and upgrades are back to the beginning. Friends and custom maps are still here.'
+const freshSave=()=>readSave({v:2,season,cash:0,owned:['gun','rifle'],bring:['gun','rifle']})
 const hasProgress=p=>p.cash>0||p.mapCash>0||p.best.some(Boolean)||p.owned.length>2||p.specials.length>starterTools.length||classIds.some(k=>p.classes[k].xp>0||p.classes[k].level>1)
 const loginNote=(s='')=>{$('#loginNote').textContent=s}
 function loginPart(part){
@@ -8229,7 +8254,7 @@ updateBar.lastElementChild.onclick=()=>location.replace(location.pathname+'?buil
 checkUpdate();setInterval(checkUpdate,120000)
 addEventListener('focus',checkUpdate)
 // Raise this when old and new builds cannot play together. Rooms compare it before anything else.
-const netVersion=50
+const netVersion=51
 // The room code is a short alias for the normalized name. Neither is a password.
 const roomBytes=s=>new TextEncoder().encode(s)
 async function roomAlias(name){
@@ -8821,8 +8846,8 @@ function showResults(o,pay){
   (isData()?'Hacked '+cashText(o.vaultGross):'Vault '+cashText(o.vaultGross)+' / '+cashText(vaultTop()))+(o.bonusLoot?' + bonus '+cashText(o.bonusLoot):''),
   ...(o.prize?['Trophy secured · '+sideJobs[mission].prize]:[]),
   'Crew cut −'+cashText(loot-o.net)+' · Net '+cashText(o.net),
-  ...(o.taken>0&&Number.isFinite(o.takenCash)?['Police took '+o.taken+(o.taken>1?' bags':' bag')+' · −'+cashText(o.takenCash)]:[]),
-  isData()?o.title===1?'Kept 75% · '+cashText(o.gross):'Escaped with all of it · '+cashText(o.gross):o.count?'Loaded '+o.loaded+' / '+o.count+' bags · Secured '+cashText(o.gross):'No bags loaded · $0',
+  ...(o.taken>0&&!isData()&&Number.isFinite(o.takenCash)?['Police took '+o.taken+(o.taken>1?' bags':' bag')+' · −'+cashText(o.takenCash)]:[]),
+  isData()?o.loaded?'Hard drive secured · '+cashText(o.gross):o.taken?'Police took the hard drive · $0':'The hard drive never left · $0':o.count?'Loaded '+o.loaded+' / '+o.count+' bags · Secured '+cashText(o.gross):'No bags loaded · $0',
   ...(o.stake||o.returned||o.upgrades?['You brought '+cashText(o.stake)+(o.upgrades?' + '+cashText(o.upgrades)+' upgrades':'')+' · Unused cash returned '+cashText(o.returned)+(o.refund?' · Crew refund '+cashText(o.refund):'')]:[]),
   sandbox?.editor?'Playtests use test cash · Your real cash, XP and crew have not changed':(room?.ready?'Your share ':'Payout ')+'<b>'+cashText(pay)+'</b> · '+(sandbox?'Map cash ':'Stash ')+cashText(profile.cash)
  ].join('<br>')+'<span class="total'+(profit<0?' loss':'')+'"><span>'+(profit<0?'TOTAL LOSS':'TOTAL PROFIT')+'</span><span>'+(profit<0?'−':profit?'+':'')+cashText(Math.abs(profit))+'</span></span>'
@@ -8857,7 +8882,7 @@ function takeResult(r,d){
  else returnToParty('The host ended this job. '+(paidIn&&totalCost()?'Total loss '+cashText(totalCost())+'. ':'')+'Choose your crew for the next one.')
 }
 
-hub(0,freshStart?'New class system · Everyone starts fresh. Your old save is kept as a backup.':'')
+hub(0,freshStart?freshText:'')
 startAccounts()
 let prev=performance.now();function frame(now){let dt=Math.min(.05,(now-prev)/1000);prev=now;if(isGuest()){if(inJob&&!done)guestFrame(dt)}else if(inJob&&!done&&!halted()){simulate(dt);draw(dt)}requestAnimationFrame(frame)}requestAnimationFrame(frame)
 </script><script>
