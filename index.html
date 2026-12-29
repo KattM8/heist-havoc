@@ -55,6 +55,7 @@ body:has(#hub:not([hidden])){background:radial-gradient(ellipse at 52% 28%,#2031
 #parking .active{background:#2f6fd6;color:#fff;border-color:#8fbaff}#parking i{font-style:normal;font-size:12px;padding:1px 6px;border-radius:4px;background:#0b1424}
 #squadBox{display:grid;gap:4px}#squadBox[hidden]{display:none}#squadBox div{display:flex;gap:4px;align-items:center}#squadCount{flex:1.2;color:#5dff8c;font:700 12px system-ui}
 #play footer #squadBox button{flex:1;justify-content:center;min-height:26px;padding:3px 4px;font:700 11px system-ui}#play footer #squadBox button.active{background:#1f5c49;border-color:#5dff8c;color:#d6ffeb}
+#crackBox{display:flex;flex-wrap:wrap;gap:4px}#crackBox[hidden]{display:none}#play footer #crackBox button{flex:1 1 30%;justify-content:center;min-height:28px;padding:3px 5px;font:700 11px system-ui}#play footer #crackBox button.active{background:#1f5c49;border-color:#5dff8c;color:#d6ffeb}
 #bagBox{display:flex;gap:4px}#bagBox[hidden]{display:none}#play footer #bagBox button{flex:1;justify-content:center;min-height:26px;padding:3px 4px;font:700 11px system-ui}#play footer #bagBox #takeBtn{flex:2;color:#a9ffcb}
 #headPop{position:fixed;z-index:20;width:320px;max-width:94vw;padding:12px 14px;background:#101b2a;border:1px solid #4b6382;border-radius:10px;font:13px/1.35 system-ui;box-shadow:0 10px 30px #0009}#headPop[hidden]{display:none}
 #headPop h3{margin:0 0 6px;font:800 14px system-ui;color:#ffda7c}#headPop p{margin:0 0 8px;color:#b9cbe2}#headPop div{display:flex;justify-content:space-between;gap:12px;padding:4px 0}#play #headPop small{display:block;color:#9fb4cc;font:12px system-ui;letter-spacing:0}#headPop hr{border:0;border-top:1px solid #304257;margin:6px 0}
@@ -489,6 +490,7 @@ body{margin:0;align-items:safe center;overflow-x:hidden}
 #cards.files .lvl{display:flex;justify-content:space-between;font:13px system-ui;color:#a9bcd2}.lvl b{color:#ffce54}
 #cards.files dd.wide{grid-column:span 3}
 #cards.files .dps{display:flex;align-items:baseline;gap:14px;padding:8px 11px;border-radius:8px;background:#0c1626;font:13px system-ui;color:#a9bcd2}
+.liveDps{display:flex;align-items:baseline;gap:10px;font:12px system-ui;color:#b1c5dd}#file .liveDps b{color:#ffce54}#file .liveDps strong{font:800 15px system-ui;color:#7bf1bd}#file .liveDps .now{color:#ffe08a}#file .liveDps .now strong{color:#ffd062}
 #cards.files .dps b{color:#ffce54;margin-right:auto}#cards.files .dps strong{font:800 20px system-ui;color:#7bf1bd}
 #cards.files .all dl{grid-template-columns:1fr auto;padding-top:8px}#cards.files .all dd{text-align:right;max-width:150px}
 #cards.files dl{display:grid;grid-template-columns:auto 1fr auto 1fr;gap:4px 8px;margin:0;font:13px system-ui}
@@ -609,7 +611,7 @@ body.partyWaits #hub{padding-bottom:84px}dialog:has(>#waiting:not([hidden])):aft
  <div class="row"><button id="roll">SPIN</button><button id="repeatSlot" aria-pressed="false">Auto off</button></div>
  <small style="margin-top:6px">Crew cannot shoot while spinning.<br>Moving or leaving settles the bet.<br>Average return ≈ 92.5% · Includes bet</small>
 </div><footer><nav aria-label="Deployment"><button id="crewTab" class="active" aria-controls="crewPanel">Crew</button><button id="gear" aria-controls="equipment" aria-expanded="false">Specials</button></nav><div id="equipment" hidden><button id="medkit"><canvas></canvas><div>Health kit <b>$75</b><small>+50 HP</small></div></button><button id="platekit"><canvas></canvas><div>Armour kit <b>$100</b><small>+50 armour</small></div></button><button id="mat"><canvas></canvas><div>Slow mat <b>$25</b><small>−60% speed · 5 uses</small></div></button><button id="jam"><canvas></canvas><div>Drone jammer <b>$100</b><small>Blocks drone and helicopter marks · 45s</small></div></button><button id="ammo"><canvas></canvas><div>Ammo station <b>$125</b><small>+25% fire rate · No limit</small></div></button><button id="aid"><canvas></canvas><div>Medical station <b>$150</b><small>+20 HP · 10 uses</small></div></button><button id="light"><canvas></canvas><div>Floodlight <b>$75</b><small>Lights a 135px radius</small></div></button><button id="sensor"><canvas></canvas><div>Motion sensor <b>$25</b><small>Alerts only · 110px</small></div></button><button id="dummy"><canvas></canvas><div>Fake robber <b>$100</b><small>Draws fire · 60 HP</small></div></button><button id="smoke"><canvas></canvas><div>Smoke generator <b>$75</b><small>Auto trigger · 6s</small></div></button><button id="fort"><canvas></canvas><div>Reinforced barricade <b>$125</b><small>180 HP · Up to 80% cover</small></div></button><button id="powerbox"><canvas></canvas><div>Portable generator <b>$125</b><small>Local power · 145px</small></div></button><button id="mirror"><canvas></canvas><div>Deployable mirror <b>$25</b><small>60° view · 150px</small></div></button></div>
-<div id="crewPanel"><button id="tech"><canvas></canvas><div>Safecracker<small id="status"></small></div></button><button id="gun"><canvas></canvas><div>Robber <b>$200</b><small>3% crew cut</small><span class="next"></span></div></button><button id="rifle"><canvas></canvas><div>Sniper <b>$450</b><small>6% crew cut</small><span class="next"></span></div></button><button id="smg" hidden><canvas></canvas><div>SMG <b>$350</b><small>5% crew cut</small><span class="next"></span></div></button><button id="heavy" hidden><canvas></canvas><div>Heavy <b>$600</b><small>8% crew cut</small><span class="next"></span></div></button><button id="cam"><canvas></canvas><div>Camera <b>$50</b><small>40° · 45s</small></div></button><button id="door"><span class="toolIcon" aria-hidden="true">▥</span><div>Door barrier <b>$100</b><small>Shuts 1 wave</small></div></button><button id="bar"><span class="toolIcon" aria-hidden="true">▰</span><div>Barricade <b>$75</b><small>90 HP · Aim to place</small></div></button><button id="up"><span class="toolIcon" aria-hidden="true">↑</span><div>Upgrade<small id="cost">Select crew</small></div></button><div id="dossier"><div id="squadBox" hidden><div><b id="squadCount"></b><button id="followBtn" title="Then click who to follow">Follow · F</button><button id="unlinkBtn">Unlink</button></div><div id="forms"><button data-form="follow" title="Walk behind the leader">Behind</button><button data-form="guard" title="Surround the leader">Defensive</button><button data-form="escort" title="Walk ahead of and behind the leader">Escort</button><button data-form="line" title="Spread out beside the leader">Line</button></div></div><div id="bagBox" hidden><button id="takeBtn" title="Two bags each"></button><button id="dropBtn" title="Shift drops both"></button></div><div id="file"></div></div></div><div id="actions"><button id="out">Escape</button><button id="autoReady" aria-pressed="false" title="Ready up five seconds after each wave. Click again to switch off.">Auto Ready</button><button id="go"></button></div></footer></main>
+<div id="crewPanel"><button id="tech"><canvas></canvas><div>Safecracker<small id="status"></small></div></button><button id="gun"><canvas></canvas><div>Robber <b>$200</b><small>3% crew cut</small><span class="next"></span></div></button><button id="rifle"><canvas></canvas><div>Sniper <b>$450</b><small>6% crew cut</small><span class="next"></span></div></button><button id="smg" hidden><canvas></canvas><div>SMG <b>$350</b><small>5% crew cut</small><span class="next"></span></div></button><button id="heavy" hidden><canvas></canvas><div>Heavy <b>$600</b><small>8% crew cut</small><span class="next"></span></div></button><button id="cam"><canvas></canvas><div>Camera <b>$50</b><small>40° · 45s</small></div></button><button id="door"><span class="toolIcon" aria-hidden="true">▥</span><div>Door barrier <b>$100</b><small>Shuts 1 wave</small></div></button><button id="bar"><span class="toolIcon" aria-hidden="true">▰</span><div>Barricade <b>$75</b><small>90 HP · Aim to place</small></div></button><button id="up"><span class="toolIcon" aria-hidden="true">↑</span><div>Upgrade<small id="cost">Select crew</small></div></button><div id="dossier"><div id="squadBox" hidden><div><b id="squadCount"></b><button id="followBtn" title="Then click who to follow">Follow · F</button><button id="unlinkBtn">Unlink</button></div><div id="forms"><button data-form="follow" title="Walk behind the leader">Behind</button><button data-form="guard" title="Surround the leader">Defensive</button><button data-form="escort" title="Walk ahead of and behind the leader">Escort</button><button data-form="line" title="Spread out beside the leader">Line</button></div></div><div id="crackBox" hidden></div><div id="bagBox" hidden><button id="takeBtn" title="Two bags each"></button><button id="dropBtn" title="Shift drops both"></button></div><div id="file"></div></div></div><div id="actions"><button id="out">Escape</button><button id="autoReady" aria-pressed="false" title="Ready up five seconds after each wave. Click again to switch off.">Auto Ready</button><button id="go"></button></div></footer></main>
 <style>
 #maker{position:fixed;inset:0;width:100vw;height:100dvh;max-width:none;max-height:none;margin:0;padding:0;border:0;border-radius:0;background:#0b131f;color:#eef5fa;text-align:left;overflow:hidden}
 #maker[open]{display:flex;flex-direction:column}html:has(#maker[open]),html:has(#maker[open]) body{overflow:hidden}
@@ -776,9 +778,10 @@ body.partyWaits #hub{padding-bottom:84px}dialog:has(>#waiting:not([hidden])):aft
 
 </style><script>
 // release.ps1 counts this up with every release. Do not change it by hand.
-const buildNumber=119
+const buildNumber=120
 // The Updates tab, newest first. Every release adds a line here for its own build number, in plain words for players.
 const updates=[
+ [120,'Safecracker jobs, bags and live DPS',['Click the safecracker to select them, then send them to the bonus job, another vault, packed bags or anywhere on the floor. Buttons in the crew panel do the same.','The vault only makes progress if they are there when the wave is cleared, and police follow them.','Click a packed bag or a pile of bags to send whoever is selected to pick up two. G puts them down.','Select a crew member to see their current DPS. Close and far include upgrades, skills, ammo stations and boosts from crew nearby.','While they shoot, Now shows their DPS against that officer, with distance and cover counted.','With a group selected you see the DPS of the whole group.','DPS on the Classes page now counts skills for standing still and for close range.']],
  [119,'See what friends bring',['In co-op, point at a player to see the specials they are bringing and how far each one is upgraded.','Works on names in the party window, the ready list and the Party tab, and on their crew during a job.']],
  [118,'Queued moves and refunds',['Hold Q and click to queue moves. Your crew visit each numbered stop in order. It works for a whole group too.','Point at something you placed and press X, or click it with nobody selected and use the button. Before the next wave starts you get the full price back.','Once a wave starts, or if you placed it during a wave, X destroys it with no refund. Press X twice to confirm.','This covers barricades, cameras, door barriers and all other gear. You can only remove your own.','On Meridian Trust, E now switches floors instead of Q.']],
  [117,'Bar a breach',['A door barrier can now shut a wall police have blown open. Same price and length as on a door, and still only one at a time.','Police go through another wall while it is up.']],
@@ -1152,11 +1155,11 @@ function drawBarrier(box,preview=false){
 // crossing the shot count, and overlapping bonuses never stack.
 function covered(shooter,target,blocker=null){
  if(target.max&&fxMax(shooter.who,'pierce'))return 0
- if(target.k==='tech')return shieldCover(shooter,target)
+ if(target.k==='tech'&&(escape||inVault()))return shieldCover(shooter,target)
  if(['cam','drone'].includes(target.k))return 0
  const distance=dist(target,shooter)
  if(!distance)return 0
- let best=target.who?shieldCover(shooter,target):0
+ let best=target.who||target.k==='tech'?shieldCover(shooter,target):0
  for(const o of barriers){
   const p=localPoint(o,target),q=localPoint(o,shooter)
   const gap=Math.hypot(Math.max(Math.abs(p.x)-31,0),Math.max(Math.abs(p.y)-8,0))
@@ -1585,19 +1588,19 @@ const bagsAWave=at=>at==='deep'||mission===5?2:1
 const lockSkip=(i=mission)=>i===0?1:2
 const broken=(done,n)=>done>=24?n:Math.floor(done*n/24+1e-6)
 // Locks open so far. Vault tools start a vault with some of them open.
-const siteOpen=(at=second.at)=>{const done=at==='deep'?second.work:work;return done||!loadout.has('tools')?broken(done,siteLocks(at)):lockSkip()}
+const siteOpen=(at=siteAt())=>{const done=at==='deep'?second.work:work;return done||!loadout.has('tools')?broken(done,siteLocks(at)):lockSkip()}
 // Waves left where the industrial drill opens two locks. Shared between vaults.
 let drillLeft=0
 // The wave that has to be cleared for the vault to be fully open.
 function opensAfter(){
  let k=siteOpen(),fast=drillLeft,n=running?w-1:w
- while(k<siteLocks(second.at)){k+=fast-->0?2:1;n++}
+ while(k<siteLocks(siteAt())){k+=fast-->0?2:1;n++}
  return n
 }
 // Runs once when a wave is cleared. Returns what happened, for the message.
 function vaultWave(){
  const s=second,deep=s.at==='deep',n=siteLocks(s.at),spot=deep?deepFront.x+49:area.m+76
- if(s.at==='walk'||isData()||siteDone())return ''
+ if(!inVault()||isData()||siteDone())return ''
  if(siteWork()<24){
   if(jammed)return 'The drill was still jammed · No lock opened'
   const had=siteOpen(),k=Math.min(n,had+(drillLeft>0?2:1)),pay=(k-had)*lockPay()
@@ -1829,7 +1832,7 @@ function officerFor(n,i,statsOnly=false){
  let door=flank?3:(i+n+(escort?1:0))%(n===1&&!harbor?2:3)
  // Meridian Trust also has the loading ramp (4) in the basement. Shield teams stay together.
  if(mission===7&&!flank&&!escort&&role!=='shield'){
-  const below=second.to==='deep',turn=i%5
+  const below=aimsLow(),turn=i%5
   if(turn===4&&(n>2||below)||turn===1&&below)door=4
  }
  door=openEntrance(door,i+n+(escort?1:0),n===1&&!harbor)
@@ -1867,7 +1870,7 @@ function incoming(){
  if(isGuest())return scanned
  if(escape||done||!(loadout.has('scan')||mission===1&&countSafe.open))return null
  const n=running?w:w+1,wall=running?breach:nextWall
- const key=[mission,n,running,left,second.to,policeFor,weakWalls.indexOf(wall),weakWalls[2]?.open,...openings().map(d=>d.remaining||0)].join()
+ const key=[mission,n,running,left,aimsLow(),policeFor,weakWalls.indexOf(wall),weakWalls[2]?.open,...openings().map(d=>d.remaining||0)].join()
  if(key===scanKey)return scanned
  const at=new Map()
  const add=o=>{
@@ -2657,21 +2660,49 @@ const xpBar=m=>'<div class="xp" title="Experience"><i style="width:'+(m.level>=m
 let fileShown=''
 function drawFile(){
  const placing=!!classNames[mode]
- const unit=placing?null:sel?.who?sel:mouse&&crew.find(a=>dist(a,mouse)<15)
+ const unit=placing||sel===base?null:sel?.who?sel:mouse&&crew.find(a=>dist(a,mouse)<15)
  const m=placing?nextUp(mode):unit?.who
- const html=m?'<div class="who"><b style="color:'+classColor[m.k]+'">'+classNames[m.k]+'</b><span>Level '+m.level+(m.level>=maxLevel?' · Max':' · '+m.xp+' / '+xpFor(m.level)+' XP')+'</span></div>'+xpBar(m)
+ const html=m?'<div class="who"><b style="color:'+classColor[m.k]+'">'+classNames[m.k]+'</b><span>Level '+m.level+(m.level>=maxLevel?' · Max':' · '+m.xp+' / '+xpFor(m.level)+' XP')+'</span></div>'+xpBar(m)+dpsRow(m,unit)
   +'<div class="stats" title="'+hitHelp+'">Hit chance '+hitText(m,unit)+'</div><div class="stats">'+(unit?Math.max(0,Math.ceil(unit.life))+'/'+unit.top:healthOf(m))+' HP · '+cutText(m)+(unit?.armor?' · '+Math.ceil(unit.armor)+' armour':'')+'</div>'+(unit?.bags?'<div class="stats">Carrying '+(isData()?'the hard drive':unit.bags+(unit.bags>1?' bags':' bag'))+' · '+cashText(carriedCash(unit))+'</div>':'')+(specialists[m.k]?'<div class="stats">'+classInfo[m.k]+'</div>':'')+skillChips(m)+traitChips(m)
+  :sel===base?'<div class="who"><b style="color:#5afce3">'+crackerName()+'</b><span>'+$('#status').textContent+'</span></div><div class="stats">'+(escape?'':'Pick a job above, or click the map. Up to two bags at a time.')+'</div>'+(base.bags?'<div class="stats">Carrying '+base.bags+(base.bags>1?' bags':' bag')+' · '+cashText(carriedCash(base))+'</div>':'')
   :'<div class="who"><span>Hover or select a crew member to see their class.</span></div>'
  if(html!==fileShown){fileShown=html;$('#file').innerHTML=html}
 }
 // What a class does with its level, skills and attachment, standing still and firing at one officer in the open.
 const longShot=400
-function gunStats(m){
- const a={k:m.k,who:m},hit=baseDamage(a)*fxMul(m,'dmg')
+// For someone placed, pass them and the delay they fire at right now.
+function gunStats(m,a={k:m.k,who:m},delay=baseDelay(a)*fxMul(m,'fire')*fxMul(m,'stillFire')*Math.min(1,fxMul(m,'squadFire'))){
+ const hit=baseDamage(a)*fxMul(m,'dmg')
  // The game checks triggers once per frame, so a shot waits for the next one.
- const rate=1/(Math.ceil(baseDelay(a)*fxMul(m,'fire')*60-1e-6)/60)
+ const rate=1/(Math.ceil(delay*60-1e-6)/60)
  const full=hit*(1+2*fxMax(m,'crit'))*(1+fxMax(m,'double'))*rate
- return {hit,rate,full,at:d=>full*Math.min(1,hitChance(a,d))*(d>250?traitMul(m,'far'):1)}
+ return {hit,rate,full,at:d=>full*Math.min(1,hitChance(a,d))*(d>250?traitMul(m,'far'):1)*(d<=closeQuarters?fxMul(m,'close'):1)}
+}
+// Who a crew member shoots at.
+function targetOf(a){
+ const focus=a.k==='shotgun'?a:base
+ return cops.filter(b=>b.life>0&&visible(a,b)).sort((u,v)=>dist(u,focus)-dist(v,focus))[0]
+}
+// DPS of someone placed, with every boost they have at this moment. now is against the officer they are shooting, or null.
+// Worked out four times a second, so the numbers can be read.
+const dpsSeen=new WeakMap()
+function liveDps(a){
+ const at=performance.now(),old=dpsSeen.get(a)
+ if(old&&at-old.at<250)return old
+ const gun=gunStats(a.who,a,firingDelay(a,baseDelay(a)*skillPace(a))),b=running||escape?targetOf(a):null
+ const busy=incapacitated(a)||spinning(a)||a===countSafe.busy
+ const now=busy?0:b?gun.full/fxMul(a.who,'dmg')*power(a,b)*accuracy(a,b)*(b.role==='piercer'&&a.k==='rifle'?1.75:1)*(b.exposeUntil>t?b.exposed:1):null
+ const next={at,busy,now,close:gun.at(closeShot),far:gun.at(farShot)}
+ dpsSeen.set(a,next);return next
+}
+const liveHelp='Average damage per second with misses counted, including upgrades, skills, ammo stations and crew boosts. Now is against the officer they are shooting, so distance and cover count.'
+function dpsRow(m,unit){
+ const g=gunStats(m),d=unit?liveDps(unit):{now:null,close:g.at(closeShot),far:g.at(farShot)},part=(n,text)=>'<span><strong>'+Math.round(n)+'</strong> '+text+'</span>'
+ return '<div class="liveDps" title="'+(unit?liveHelp:dpsHelp)+'"><b>DPS</b>'+(d.busy?'<span>Can’t shoot</span>':(d.now==null?'':'<span class="now"><strong>'+Math.round(d.now)+'</strong> now</span>')+part(d.close,'close')+part(d.far,'far'))+'</div>'
+}
+function squadDps(list){
+ const all=list.map(liveDps),busy=all.some(d=>d.now!=null&&!d.busy)
+ return Math.round(all.reduce((n,d)=>n+(d.busy?0:busy?d.now||0:d.close),0))+' DPS '+(busy?'now':'close')
 }
 const dpsHelp='Average damage per second to one officer in the open, with misses counted. Close is '+steps(closeShot)+' away, far is '+steps(farShot)+'.'
 function moreStats(m){
@@ -3744,11 +3775,12 @@ rect(277,4,86,86,ink);rect(281,7,78,78,'#39485a');c.restore()
 }
 // Intermissions represent time spent cooling the drill. The player controls
 // when that break ends, so there is no real-time delay before the next wave.
-function cooling(){return second.at!=='walk'&&siteWork()<24&&!running&&w>0&&!done}
+function cooling(){return inVault()&&siteWork()<24&&!running&&w>0&&!done}
 function vault(){
- if(isData())return drawHack()
- vaultArt('main',work,bagCount,packedBags())
+ if(isData())drawHack()
+ else vaultArt('main',work,bagCount,packedBags())
  if(mission===7)drawSecond()
+ if(!escape){if(!inVault())drawRunner();bagTag(base)}
 }
 function vaultArt(k,work,bagCount,packed){c.save();c.translate((k==='deep'?area.pitch:0)+area.m-320,0)
 const here=second.at===k,pile=k==='deep'?'deep':'vault'
@@ -3792,43 +3824,90 @@ if(hot){
 if(here&&work<24&&running&&!base.defending&&!jammed&&!escape)for(let i=0;i<4;i++)rect(330+Math.sin(t*21+i)*6,66-(t*45+i*4)%14,2,2,gold)
 c.restore();if(pile==='vault')for(const [x,y] of [[27,area.d-30],[area.w-34,area.d-30],[area.m-38,area.h-31],[area.m+32,area.h-31]])rect(x,y,7,5,running&&Math.sin(10*t)>0?'#56beff':'#ff5362')
 }
-// The second vault at Meridian Trust. The safecracker is at 'main', at 'deep' or on the walk between them.
-// He only sets off during a wave. The vault he leaves keeps its progress.
-let second={at:'main',to:'main',key:0,work:0,limit:0,count:0,bags:[]}
+// Where the safecracker is: at a vault ('main', or 'deep' at Meridian Trust), at the bonus ('safe'), at the hidden vault ('hid'),
+// anywhere else ('out') or on the way ('walk'). The vault they leave keeps its progress. from is the last vault they worked at.
+// Between waves they stay on the same floor. A trip to the other floor waits in wait until the wave starts.
+let second={at:'main',to:'main',from:'main',x:0,y:0,wait:null,key:0,work:0,limit:0,count:0,bags:[]}
+const inVault=()=>second.at==='main'||second.at==='deep'
+const siteAt=()=>inVault()?second.at:second.from
+const jobSpot=trip=>trip.to==='main'?vaultFront:trip.to==='deep'?deepFront:trip.to==='safe'?safeSpot:trip.to==='hid'?hidSpot:{x:trip.x,y:trip.y}
+// Whether the safecracker is, or soon will be, in the basement.
+const aimsLow=()=>mission===7&&secAt(jobSpot(second.wait||second).x)===1
 const secondPay=12000,keySpot={x:2000,y:270},deepFront={x:2467,y:120}
-const siteFront=()=>second.at==='deep'?deepFront:vaultFront
-const siteOff=()=>second.at==='deep'?area.pitch:0
-const siteWork=()=>isData()?24:second.at==='deep'?second.work:work
+const siteFront=()=>siteAt()==='deep'?deepFront:vaultFront
+const siteOff=()=>siteAt()==='deep'?area.pitch:0
+const siteWork=()=>isData()?24:siteAt()==='deep'?second.work:work
 const secondBags=()=>Math.max(0,Math.min(second.count,Math.floor((second.work-24+1e-9)/packStep)))
-const siteDone=()=>isData()?hack.work>=hackDue()-1e-6:second.at==='deep'?secondBags()===second.count:packedBags()===bagCount
+const siteDone=(at=siteAt())=>isData()?hack.work>=hackDue()-1e-6:at==='deep'?secondBags()===second.count:packedBags()===bagCount
 const secondGross=()=>Math.min(second.limit,secondBags()*capacity())
 // Where police are heading: whichever vault the safecracker is at, or the safecracker on the move.
-const goalSpot=()=>second.at==='walk'?{x:base.x,y:base.y}:siteFront()
+const goalSpot=()=>inVault()?siteFront():{x:base.x,y:base.y}
 function resetSecond(){
  const limit=mission===7?Math.round(secondPay*(vaultBoost?1.15:1)*payScale(jobParty)):0
- second={at:'main',to:'main',key:0,work:0,limit,count:limit?Math.ceil(limit/capacity()):0,bags:[],retarget:0}
+ second={at:'main',to:'main',from:'main',x:0,y:0,wait:null,key:0,work:0,limit,count:limit?Math.ceil(limit/capacity()):0,bags:[],retarget:0}
 }
 function orderSecond(){
  const s=second
  if(mission!==7||escape||done)return
- if(!s.key)return note('Needs the keycard · Look in the deposit box room in the basement')
- s.to=s.to==='deep'?'main':'deep'
- const name=s.to==='deep'?'second vault':'main vault'
- if(s.at==='walk'){
-  const path=route(base,s.to==='deep'?deepFront:vaultFront)
-  if(!path.length){s.to=s.to==='deep'?'main':'deep';return note('No clear route')}
-  base.path=path;return tell('Safecracker turning back · Heading for the '+name)
- }
- if(s.to===s.at)return tell('Safecracker staying at the '+name)
- tell(running?'Safecracker leaving for the '+name+' · Cover the route':'Safecracker leaves for the '+name+' when the wave starts')
+ if(s.wait){s.wait=null;return tell('Safecracker staying put')}
+ sendBase(s.to==='deep'?'main':'deep')
 }
+const crackerName=()=>isData()?'Hacker':'Safecracker'
+const vaultName=at=>isData()?'computer':mission===7?(at==='deep'?'second vault':'main vault'):isDock()?'container':'vault'
+const tripName=to=>to==='safe'?side().tag.toLowerCase()+' job':to==='hid'?'hidden vault':vaultName(to)
+// Send the safecracker to a job, to packed bags or to a spot on the floor. Anyone in the party can do it.
+function sendBase(to,p){
+ const s=second,who=crackerName()
+ if(escape||done||base.aboard||!['main','deep','safe','hid','bags','out'].includes(to))return
+ if(to==='deep'&&mission!==7)return
+ if(to==='deep'&&!s.key)return note('Needs the keycard · Look in the deposit box room in the basement')
+ if(to==='safe'){
+  if(countSafe.open)return note(isData()?'All backup servers are online':'Bonus already packed')
+  if(crew.some(o=>o.toSafe||dist(o,safeSpot)<16))return note('Someone is already working here')
+ }
+ if(to==='hid'&&(!hidden.open||hidPacked()===hidden.count))return note('Nothing left to pack there')
+ let spot,want=null
+ if(to==='bags'){
+  if((base.bags||0)>=carryMax)return note('Two bags each · Press G to put one down')
+  const found=bagPlaces(base,p)[0]
+  if(!found)return note('No packed bags to pick up yet')
+  // Bags at the vault they are working on are within reach.
+  if(inVault()&&found.k===(s.at==='deep'?'deep':'vault'))return grabFrom(base,found.k)
+  want=found.k;spot={x:found.x,y:found.y};to='out'
+ }else if(to==='out'){
+  spot=p&&standAt(p,base)
+  if(!spot)return note('Blocked · Choose clear floor inside the bank')
+ }else{
+  if((s.at==='walk'?s.to:s.at)===to){
+   if(!s.wait)return note(who+(s.at==='walk'?' is already on the way there':' is already there'))
+   s.wait=null;return tell(who+' staying put')
+  }
+  spot=jobSpot({to})
+ }
+ const from=inVault()?siteFront():base,path=dist(from,spot)<4?[]:route(from,spot),trip={to,x:spot.x,y:spot.y,want},leaving=inVault()&&!siteDone()
+ if(!path.length&&dist(from,spot)>=4)return note('No clear route for the '+who.toLowerCase())
+ if(!running&&secAt(spot.x)!==secAt(from.x)){s.wait=trip;return tell(who+' leaves when the wave starts')}
+ setOff(trip,path)
+ const waits=leaving?' · The '+vaultName(s.from)+' waits until they are back':''
+ if(want)tell(who+' fetching bags'+waits)
+ else if(to!=='out')tell(who+' heading for the '+tripName(to)+(running&&!waits?' · Cover the route':waits))
+ else if(waits)note(who+' leaving'+waits)
+}
+function setOff(trip,path){
+ const s=second
+ if(inVault()){s.from=s.at;Object.assign(base,{x:siteFront().x,y:siteFront().y});delete base.view}
+ Object.assign(s,{at:'walk',to:trip.to,x:trip.x,y:trip.y,wait:null,retarget:0})
+ base.path=path;base.want=trip.want
+}
+// What they are doing away from the vault, in a word or two.
+const baseDoing=()=>({walk:'Walking',safe:countSafe.threat?'In danger':running?'On the bonus':'Next wave',hid:'Packing',out:base.bags?'Carrying '+base.bags:'Waiting'})[second.at]
 function retargetPolice(){
  for(const a of cops)if(!a.raid&&!a.reserve&&!a.pursuit&&!a.leader){a.via=null;const path=wayTo(a);if(path.length)a.path=path}
 }
 function secondStep(dt){
- if(mission!==7||escape)return
+ if(escape)return
  const s=second
- if(!s.key){
+ if(mission===7&&!s.key){
   const a=crew.find(a=>dist(a,keySpot)<22)
   if(a){
    s.key=ownerOf(a.who);effects.push({x:keySpot.x,y:keySpot.y,s:'KEYCARD',time:1.4})
@@ -3836,25 +3915,30 @@ function secondStep(dt){
    note('Keycard found · You can now send the safecracker to the second vault')
   }
  }
- if(s.at!=='walk'){
-  if(s.to===s.at||!running||incapacitated(base))return
-  const from=siteFront(),path=route(from,s.to==='deep'?deepFront:vaultFront)
-  if(!path.length){s.to=s.at;return note('No clear route for the safecracker')}
-  Object.assign(base,{x:from.x,y:from.y,path});delete base.view
-  s.at='walk';s.retarget=0;jammed=0
+ if(s.wait&&running&&!incapacitated(base)){
+  const path=route(inVault()?siteFront():base,jobSpot(s.wait))
+  if(path.length)setOff(s.wait,path)
+  else{s.wait=null;note('No clear route for the safecracker')}
  }
+ if(s.at!=='walk')return
  if(!incapacitated(base))walk(base,runnerSpeed()*dt)
  if(!base.path.length){
-  s.at=s.to;Object.assign(base,{x:siteFront().x,y:70});delete base.view;retargetPolice()
-  return note(siteDone()?'Safecracker back · This vault is empty':'Safecracker at the '+(s.at==='deep'?'second':'main')+' vault · Back to work')
+  s.at=s.to;retargetPolice()
+  if(s.at==='safe')return note(mission===6&&w<2?'Shipment arrives on wave 2 · '+crackerName()+' will wait here':side().task+' · '+safeTime+'s during waves · Keep police away')
+  if(s.at==='hid')return note('Packs a bag each wave you clear · Keep them here')
+  if(s.at==='out')return
+  // The jam stays with the drill they left.
+  if(s.at!==s.from)jammed=0
+  s.from=s.at;Object.assign(base,{x:siteFront().x,y:70});delete base.view
+  return note(siteDone()&&!isData()?'Safecracker back · This vault is empty':crackerName()+' at the '+vaultName(s.at)+' · Back to work')
  }
  if((s.retarget-=dt)<=0){s.retarget=.8;retargetPolice()}
 }
 function secondHint(){
  const s=second
  if(!s.key)return 'Get the keycard from the deposit box room in the basement to unlock the second vault · E switches floor'
+ if(s.wait)return 'Safecracker leaves when the wave starts'
  if(s.at==='walk')return 'Safecracker on the move · Police are following'
- if(s.to!==s.at)return 'Safecracker leaves when the wave starts'
  return siteDone()?'This vault is empty · Send the safecracker to the other one, or escape':'Click the other vault to send the safecracker there · E switches floor'
 }
 function drawSecond(){
@@ -3865,13 +3949,14 @@ function drawSecond(){
   ring(x,y,17+2*Math.sin(t*4),gold);rect(x-12,y-9,24,18,ink);rect(x-9,y-6,18,12,'#ffce54');rect(x-7,y-3,5,5,ink);rect(x,y-2,7,1,ink);rect(x,y+1,7,1,ink)
   rect(x-34,y+16,68,14,ink);label('KEYCARD',x,y+26,'#ffce54',10)
  }
- if(second.at==='walk'&&!escape){
-  c.save();c.setLineDash([4,5]);c.beginPath();pathLine(base);c.strokeStyle='#5afce3';c.stroke();c.restore()
-  ring(base.x,base.y,17+2*Math.sin(t*6),'#5afce3');unit({...base,defending:true})
-  healthBar(base.x,base.y,hp/100,false,(base.armor||0)/armorFull(base))
- }
  const link=!mode&&!aim&&mouse&&linkAt(mouse)
  if(link){c.save();c.lineWidth=3;c.strokeStyle='#fff';c.strokeRect(link.ax-31,link.ay-1,62,36);c.restore()}
+}
+// The safecracker away from the vault.
+function drawRunner(){
+ if(base.path?.length){c.save();c.setLineDash([4,5]);c.beginPath();pathLine(base);c.strokeStyle='#5afce3';c.stroke();c.restore();const end=base.path.at(-1);ring(end.x,end.y,6,'#5afce3')}
+ ring(base.x,base.y,17+2*Math.sin(t*6),'#5afce3');unit({...base,k:isData()?'hacker':base.k,defending:true})
+ healthBar(base.x,base.y,hp/100,false,(base.armor||0)/armorFull(base))
 }
 // A route as a line, with a break wherever it uses a stair or lift.
 function pathLine(a){
@@ -3886,15 +3971,17 @@ function clickSection(p){
  if(area.secs<2||mode||aim)return false
  const d=linkAt(p)
  if(d){
-  const a=sel&&(sel.who||sel===base&&escape)?sel:null
+  const a=sel&&(sel.who||sel===base)?sel:null
   if(!a||a.path?.length&&dist(a.path.at(-1),d.to)<40||dist(a,d.to)<40)setView(d.to.sec)
   else{act('steer',{x:d.to.x,y:d.to.y});if(a.path?.length&&secAt(a.path.at(-1).x)===d.to.sec)note('Heading for the '+roomNames[d.to.sec].toLowerCase()+' · Click again to follow')}
   return true
  }
  if(escape)return false
  if(onVault(p,area.pitch)&&second.at!=='deep'||onVault(p,0)&&second.at!=='main'){
-  if(second.to===(p.x>area.pitch?'deep':'main'))note('Safecracker is already on the way there')
-  else act('second')
+  const at=p.x>area.pitch?'deep':'main'
+  // Packed bags there: whoever is selected goes for them instead.
+  if(bagsAt(p)&&(sel?.who||sel===base&&siteDone(at)))return false
+  act('crack',null,at)
   return true
  }
  return false
@@ -3929,7 +4016,7 @@ function drawRooms(now=false){
   b.setAttribute('aria-pressed',k===viewAt);b.classList.toggle('danger',running&&police.length>0)
  })
  const s=second,b=$('#sendVault')
- const text=escape?'Bags from both vaults go to the van':!s.key?'Second vault locked|Find the keycard in the basement':s.at==='walk'?'Turn back|Heading for the '+(s.to==='deep'?'second':'main')+' vault':s.to!==s.at?'Cancel the move|Leaves when the wave starts':s.at==='main'?'Send to second vault|'+cashText(s.limit)+' in the basement':'Return to main vault|Second vault '+(siteWork()>=24?secondBags()+' / '+s.count+' bags':siteOpen('deep')+' / '+siteLocks('deep')+' locks open')
+ const text=escape?'Bags from both vaults go to the van':!s.key?'Second vault locked|Find the keycard in the basement':s.at==='walk'&&['main','deep'].includes(s.to)?'Turn back|Heading for the '+(s.to==='deep'?'second':'main')+' vault':s.wait?'Cancel the move|Leaves when the wave starts':s.at!=='deep'?'Send to second vault|'+cashText(s.limit)+' in the basement':'Return to main vault|Second vault '+(siteWork()>=24?secondBags()+' / '+s.count+' bags':siteOpen('deep')+' / '+siteLocks('deep')+' locks open')
  if(b.dataset.text!==text){b.dataset.text=text;const [top,small='']=text.split('|');b.replaceChildren(top,Object.assign(document.createElement('small'),{textContent:small}))}
  b.disabled=!s.key||!!escape
 }
@@ -4086,7 +4173,7 @@ function policeEvents(dt){
    planned.shift();nextThrow=waveTime+(stage(w)<11?6.8:5.5)
    // The safecracker is stationary. Aim at the floor outside the vault.
    const lasting=next==='lasting'&&lastingSpot(target),gas=next!=='flash'
-   const spot=lasting||{x:target.x,y:target===base&&second.at!=='walk'?115:target.y}
+   const spot=lasting||{x:target.x,y:target===base&&inVault()?115:target.y}
    hazards.push({...spot,kind:gas?'gas':'flash',radius:gas?64:78,delay:1.8,life:gas?4.5:.35,lastWave:lasting?w+1:0})
    note(lasting?'Purple gas · Stay clear for two waves':gas?'Tear gas incoming · Move out of the orange ring':'Flashbang · Get behind a wall or leave the blue ring')
   }
@@ -4251,12 +4338,12 @@ function landCrane(){
   crew.splice(crew.indexOf(a),1);if(sel===a)sel=null
   jailed++;arrested(a)
  }
- if(escape&&!base.aboard&&inside(base))damage(base,40)
+ if((escape||!inVault())&&!base.aboard&&inside(base))damage(base,40)
  Object.assign(crane,{at:i,to:null,from:null,left:0,n:crane.n+1})
  setCrate(i)
  while(barriers.length&&!lanesOpen())damageBarrier(barriers[0],1e9)
  // Anyone still standing too close is pushed clear.
- for(const a of [...crew,...cops,...escape&&!base.aboard?[base]:[]])if(a.life>0||a===base)if(a.x>=crate.l&&a.x<=crate.r&&a.y>=crate.u&&a.y<=crate.d){
+ for(const a of [...crew,...cops,...(escape||!inVault())&&!base.aboard?[base]:[]])if(a.life>0||a===base)if(a.x>=crate.l&&a.x<=crate.r&&a.y>=crate.u&&a.y<=crate.d){
   const {x,y}=dropSpot(a);a.x=x;a.y=y;delete a.view
  }
  settleDrops();craneRoutes()
@@ -4414,7 +4501,7 @@ let jammed=0,cache=null,chopper=null,schedule=[],seen=new Set(),banner=null
 const announce=(title,text,good)=>{banner={title:forSite(title).replace('SAFECRACKER',isData()?'HACKER':'SAFECRACKER'),text:forSite(text),good,until:t+3.2}}
 const eventList={
  // Only while police are still to come, so there is always time to clear it.
- jam:{ready:()=>second.at!=='walk'&&siteWork()<24&&left>2&&!loadout.has('cool')&&!incapacitated(base),run(){
+ jam:{ready:()=>inVault()&&siteWork()<24&&left>2&&!loadout.has('cool')&&!incapacitated(base),run(){
   jammed=12;announce('DRILL JAMMED','Click the drill to clear it · No lock opens while it is stuck')
  }},
  cache:{ready:()=>(isData()||packedBags()<bagCount)&&crew.length>0&&!cache,run(){
@@ -4584,7 +4671,8 @@ const boarded=()=>escape?escape.aboard.length+(base.aboard&&!base.lost?1:0):0
 function loseCracker(){
  if(!isData()&&work<24&&second.work<24||!crew.length&&!escape?.aboard.length)return false
  base.lost=true;hp=0;jailed++;votes={}
- if(escape)dropBags(base);else startEscape()
+ if(!escape)startEscape()
+ dropBags(base)
  Object.assign(base,{aboard:true,path:[],toVan:false,helping:false,recovering:false,defending:false,x:480,y:-2000});delete base.view
  if(sel===base)sel=null
  announce('SAFECRACKER DOWN',(escape.waiting?'Haul the bags to the ':'Get your crew to the ')+escape.door.name.toLowerCase()+' door before the van leaves',true)
@@ -4594,12 +4682,12 @@ const canDrive=()=>base.aboard&&(!base.lost||escape.aboard.length>0)
 const canHaul=()=>bagsOutside()>0&&(!base.aboard||base.lost&&!escape.aboard.length&&crew.some(a=>mine(a)&&!a.helping&&!a.toVan))
 const bagCash=()=>escape?.banked||0
 function resetEscape(){
- escape=null;base.x=vaultFront.x;base.y=70;base.path=[];base.bags=0;base.recovering=base.helping=base.aboard=base.toVan=base.lost=false;delete base.view
+ escape=null;base.x=vaultFront.x;base.y=70;base.path=[];base.bags=0;base.cargo=[];base.want=null;base.recovering=base.helping=base.aboard=base.toVan=base.lost=false;delete base.view
 }
 function startEscape(){
  if(escape||done||!w)return
  if(slots)leaveSlots()
- const early=running,from=second.at==='walk'?{x:base.x,y:base.y}:{...siteFront()}
+ const early=running,from=inVault()?{...siteFront()}:{x:base.x,y:base.y}
  const open=[0,1,2].filter(i=>floor(exits[i])&&route(from,exits[i]).length)
  const side=open.includes(parking)?parking:oneOf(open.length?open:[2])
  // Whoever is still outside comes in with the escape squads instead.
@@ -4607,7 +4695,7 @@ function startEscape(){
  clearDoor(doors[side])
  if(isData())lootBags=netLoot()?[netLoot()]:[]
  const piles={vault:lootBags.slice(),deep:second.bags.slice(),safe:safeBags.map(value=>({value})),hid:hidden.bags.slice()}
- const waiting=Object.values(piles).reduce((n,p)=>n+p.length,0),count=waiting+loose.length+crew.reduce((n,a)=>n+(a.bags||0),0)+cops.filter(a=>a.life>0&&a.swag!=null).length
+ const waiting=Object.values(piles).reduce((n,p)=>n+p.length,0),count=waiting+loose.length+(base.bags||0)+crew.reduce((n,a)=>n+(a.bags||0),0)+cops.filter(a=>a.life>0&&a.swag!=null).length
  escape={side,zone:exits[side],door:doors[side],early,arrive:early?0:3,gunner:partyHas('garage'),left:30+([0,0,0,0,10,20,10,20,20,10][mission]??maker.vanTime()[0])+Math.max(0,Math.ceil(count/carryMax)-1)*([20,20,20,20,30,40,30,30,30,20][mission]??maker.vanTime()[1])+Math.ceil(second.bags.length/carryMax)*15,
   next:early?4:.5,squads:0,total:netLoot(),banked:0,safeLoaded:0,piles,waiting,safeLeft:safeBags.length,deepLeft:second.bags.length,hidLeft:hidden.bags.length,count,loaded:0,lost:0,aboard:[],ground:loose}
  loose=[]
@@ -4616,7 +4704,8 @@ function startEscape(){
  for(const p of friends()){p.unspent=p.money;p.money=0}
  money=0;running=true;timer=0
  Object.assign(base,from);delete base.view
- base.cargo=[];base.bags=0;base.defending=false;base.dropAt=0
+ // Bags they already hold leave with them.
+ base.cargo??=[];base.bags??=0;base.want=second.wait=null;base.defending=false;base.dropAt=0
  base.fetch='vault'
  for(const a of crew){a.fought=true;a.cargo??=[];a.bags??=0;a.want=null;a.fetch='vault';a.toVan=a.helping=a.toSafe=a.recovering=false}
  for(const a of cops){a.replan=0;a.reserve=null}
@@ -4704,10 +4793,10 @@ function board(a,repeat=false){
  }else{crew.splice(crew.indexOf(a),1);escape.aboard.push(a)}
  effects.push({x:escape.zone.x,y:escape.zone.y,s:'ABOARD',time:.8})
 }
-function dropBags(a,n=a.bags){
+function dropBags(a,n=a.bags,beside=0){
  if(!n||!a.cargo?.length)return
  a.bags-=n
- for(let i=0;i<n;i++)bagsOnFloor().push({value:a.cargo.pop(),...dropSpot({x:a.x+i*28,y:a.y}),at:t,from:a})
+ for(let i=0;i<n;i++)bagsOnFloor().push({value:a.cargo.pop(),...dropSpot({x:a.x+beside+i*28,y:a.y}),at:t,from:a})
 }
 function bagHit(){
  if(!escape||!base.bags||t<base.dropAt||Math.random()>.35)return
@@ -5675,7 +5764,7 @@ let safeBags=[],safeRoom=0
 function resetSafe(){
  const o=side();safeSpot.x=o.x;safeSpot.y=o.y;safePay=o.pay;safeTime=o.time
  safeBags=[];safeRoom=0;countSafe={work:0,parts:0,bags:0,open:!!o.none,busy:null,threat:false,raids:0,alarm:false}}
-const atSafe=()=>crew.find(a=>(mission===3||a.toSafe)&&!a.path?.length&&dist(a,safeSpot)<16)
+const atSafe=()=>second.at==='safe'&&!escape?base:crew.find(a=>(mission===3||a.toSafe)&&!a.path?.length&&dist(a,safeSpot)<16)
 const headFor=a=>a.raid?raidPoint:goalSpot()
 // Bigger maps have other ways in from each door: left, right, front. Officers sent that way pass the points in order.
 const backWays={
@@ -5707,7 +5796,7 @@ function wayTo(a,from=a){
 function sendToSafe(a){
  if(countSafe.open)return note(isData()?'All backup servers are online':'Bonus packed · Haul it when you escape')
  if(escape)return note('No time for the safe · Get to the van')
- if(crew.some(o=>o!==a&&(o.toSafe||dist(o,safeSpot)<16)))return note('Someone is already working here')
+ if(second.to==='safe'||crew.some(o=>o!==a&&(o.toSafe||dist(o,safeSpot)<16)))return note('Someone is already working here')
  const path=dist(a,safeSpot)<2?[]:route(a,safeSpot)
  if(!path.length&&dist(a,safeSpot)>=2)return note('No route to the objective')
  a.path=path;a.toSafe=true;a.want=null;sel=null
@@ -5738,6 +5827,8 @@ function crackSafe(dt){
  }
  if(countSafe.parts<parts)return
  countSafe.open=true;countSafe.wave=w;countSafe.busy=null;a.toSafe=false
+ // Done here, so back to the vault if there is still work to do.
+ if(a===base){if(isData()||!siteDone())sendBase(second.from);else second.at=second.to='out'}
  if(isData())return announce('ALL SERVERS ONLINE','The hack now pays 45% more',true)
  if(mission!==3)return announce('BONUS READY',side().tag+' · '+countSafe.bags+' bags · Haul them to the van during escape',true)
  announce('SAFE CRACKED',countSafe.bags+' bags are waiting in the count room · Carry them out when you escape',true)
@@ -5779,7 +5870,7 @@ function fits(box){
          local.every(p=>p.y<a.u+8)||local.every(p=>p.y>a.d-8)
  }
  if(solids.some(o=>!separated(o,points)&&!separated(box,vertices(o,10))))return false
- return ![...crew,...cops,...cameras,...devices,...vests?[vestSpot]:[],vaultFront,safeSpot,...weakWalls,...area.secs>1?[...portals,keySpot,deepFront,base]:[]].some(p=>{
+ return ![...crew,...cops,...cameras,...devices,...vests?[vestSpot]:[],base,vaultFront,safeSpot,...weakWalls,...area.secs>1?[...portals,keySpot,deepFront]:[]].some(p=>{
   const q=localPoint(box,p)
   return Math.abs(q.x)<=42&&Math.abs(q.y)<=19
  })
@@ -5812,12 +5903,12 @@ function placeBarrier(p){
  const policePaths=cops.map(a=>wayTo(a))
  const movers=crew.filter(a=>a.path?.length)
  const crewPaths=movers.map(a=>reroute(a))
- const linked=area.secs<2||route(goal,deepFront).length&&route(goal,keySpot).length&&(second.at!=='walk'||route(base,goal).length)
+ const linked=(area.secs<2||route(goal,deepFront).length&&route(goal,keySpot).length)&&(inVault()||route(base,goal).length)&&(second.at!=='walk'||!base.path.length||route(base,base.path.at(-1)).length)
  if(!linked||entries.some(([x,y])=>!route({x,y},goal).length)||!route(safeSpot,goal).length||[...policePaths,...crewPaths].some(path=>!path.length)||!lanesHold()){
   solids.pop();barriers.pop();positions.length-=6;buildGraph()
   return note(isDock()?'Blocked route · Keep a path open wherever the crane drops':'Blocked route · Keep a path open for every entrance and moving unit')
  }
- if(second.at==='walk')base.path=route(base,second.to==='deep'?deepFront:vaultFront)
+ if(second.at==='walk'&&base.path.length)base.path=route(base,base.path.at(-1))
  cops.forEach((a,i)=>{a.path=policePaths[i];a.reserve=a.resume=null})
  movers.forEach((a,i)=>a.path=crewPaths[i])
  tagBuy(box,box.reinforced?equipment.fort.cost:price.bar)
@@ -6204,10 +6295,26 @@ const bagWorth=v=>v?.value??v
 const pileList=()=>({vault:lootBags,deep:second.bags,safe:safeBags,hid:hidden.bags})
 const inPile=k=>piled?piled[k]:pileList()[k].length
 const carriedCash=a=>(a.cargo||[]).reduce((n,v)=>n+bagWorth(v),0)
-function takeBags(a){
+// The packed bags under the pointer before the escape: one on the floor, or a whole pile.
+function bagsAt(p){
+ if(escape||!w||isData())return null
+ const bag=loose.filter(b=>dist(b,p)<17).sort((a,b)=>dist(a,p)-dist(b,p))[0]
+ if(bag)return {k:'floor',x:bag.x,y:bag.y}
+ const at=(k,x,y,r)=>inPile(k)&&Math.hypot(p.x-x,p.y-y)<r?{k,...bagSpot(k)}:null
+ return at('vault',area.m,56,55)||mission===7&&at('deep',area.pitch+area.m,56,55)||countSafe.open&&(at('safe',safeSpot.x,safeSpot.y,23)||at('safe',safeSpot.x,safeSpot.y-30,24))||
+  hidden.open&&hidPacked()===hidden.count&&at('hid',hidSpot.x,24,30)||null
+}
+// Everywhere there are packed bags, or only the ones clicked. The closest that can be reached comes first.
+function bagPlaces(a,p){
+ const picked=p&&bagsAt(p),from=a===base&&inVault()&&!escape?siteFront():a
+ const far=q=>secAt(q.x)===secAt(from.x)?dist(from,q):2000+dist({x:q.x-secAt(q.x)*area.pitch,y:q.y},{x:from.x-secAt(from.x)*area.pitch,y:from.y})
+ return (picked?[picked]:['vault','deep','safe','hid'].filter(inPile).map(k=>({k,...bagSpot(k)})).concat(loose.map(b=>({k:'floor',x:b.x,y:b.y}))))
+  .sort((p,q)=>far(p)-far(q)).filter(q=>dist(from,q)<18||route(from,q).length)
+}
+function takeBags(a,p){
  if(escape)return fetchBags(a)
  if((a.bags||0)>=carryMax)return note('Two bags each · Press G to put one down')
- const spots=['vault','deep','safe','hid'].filter(inPile).map(k=>({k,...bagSpot(k)})).concat(loose.map(b=>({k:'floor',x:b.x,y:b.y})))
+ const picked=p&&bagsAt(p),spots=picked?[picked]:['vault','deep','safe','hid'].filter(inPile).map(k=>({k,...bagSpot(k)})).concat(loose.map(b=>({k:'floor',x:b.x,y:b.y})))
  if(!spots.length)return note('No packed bags to pick up yet')
  const far=p=>secAt(p.x)===secAt(a.x)?dist(a,p):2000+dist({x:p.x-secAt(p.x)*area.pitch,y:p.y},{x:a.x-secAt(a.x)*area.pitch,y:a.y})
  for(const p of spots.sort((p,q)=>far(p)-far(q))){
@@ -6218,26 +6325,37 @@ function takeBags(a){
  }
  note('No path to the bags')
 }
+// How far it is on foot, so nobody reaches a bag through a wall.
+function walkLength(a,b){
+ let from=a,n=0
+ const path=route(a,b)
+ for(const p of path){n+=dist(from,p);from=p}
+ return path.length?n:Infinity
+}
 function carryStep(){
  if(escape)return
- for(const a of crew)if(a.want&&!a.path?.length&&!incapacitated(a)){
+ for(const a of [...crew,base])if(a.want&&!a.path?.length&&!incapacitated(a)){
   const k=a.want;a.want=null;a.cargo??=[];a.bags??=0
   if(k==='floor'){
-   for(const bag of loose.filter(b=>dist(a,b)<24).slice(0,carryMax-a.bags)){loose.splice(loose.indexOf(bag),1);a.cargo.push(bag.value);a.bags++}
+   for(const bag of loose.filter(b=>dist(a,b)<64&&(dist(a,b)<24||walkLength(a,b)<90)).sort((p,q)=>dist(a,p)-dist(a,q)).slice(0,carryMax-a.bags)){loose.splice(loose.indexOf(bag),1);a.cargo.push(bag.value);a.bags++}
    continue
   }
-  if(dist(a,bagSpot(k))>=18)continue
-  const got=pileList()[k].splice(0,carryMax-a.bags)
-  // The last bonus bag may still have room in it. Once it has gone the next one starts fresh.
-  if(k==='safe'&&!safeBags.length)safeRoom=0
-  a.cargo.push(...k==='safe'?got.map(value=>({value})):got);a.bags+=got.length
-  if(got.length)effects.push({x:a.x,y:a.y,s:'+'+got.length+(got.length>1?' BAGS':' BAG'),time:1})
+  if(dist(a,bagSpot(k))<18)grabFrom(a,k)
  }
+}
+function grabFrom(a,k){
+ a.cargo??=[];a.bags??=0
+ const got=pileList()[k].splice(0,carryMax-a.bags)
+ // The last bonus bag may still have room in it. Once it has gone the next one starts fresh.
+ if(k==='safe'&&!safeBags.length)safeRoom=0
+ a.cargo.push(...k==='safe'?got.map(value=>({value})):got);a.bags+=got.length
+ if(got.length)effects.push({x:a.x,y:a.y,s:'+'+got.length+(got.length>1?' BAGS':' BAG'),time:1})
 }
 function putDown(a,n){
  n=Math.min(a.bags||0,n===2?2:1)
  if(!n)return note('Not carrying any bags')
- dropBags(a,n);note(n>1?'Two bags put down · Keep someone close':'Bag put down · Keep someone close')
+ // Beside them rather than underfoot, so the bags can be clicked.
+ dropBags(a,n,24);note(n>1?'Two bags put down · Keep someone close':'Bag put down · Keep someone close')
 }
 function policeBag(x,y){if(isData())return hardDrive(x,y,'#ff4a5a');rect(x-5,y-4,11,10,ink);rect(x-4,y-3,9,8,'#d9414f');rect(x-2,y-6,5,3,'#ffb0a8');rect(x,y-1,1,4,'#fff')}
 function drawBags(){
@@ -6251,7 +6369,7 @@ function drawBags(){
 }
 // ---- Police taking bags ----
 let nextGrab=0
-const guarded=p=>crew.some(a=>!incapacitated(a)&&dist(a,p)<70)||!!escape&&!base.aboard&&dist(base,p)<70
+const guarded=p=>crew.some(a=>!incapacitated(a)&&dist(a,p)<70)||!base.aboard&&dist(base,p)<70
 function policeBags(){
  if(t<nextGrab)return
  nextGrab=t+.4
@@ -6300,7 +6418,7 @@ function resetHidden(){
 }
 const hidPacked=()=>Math.min(hidden.count,Math.floor((hidden.work+1e-9)/packStep))
 const hidGross=()=>Math.min(hidden.limit,hidPacked()*capacity())
-const hidWorker=()=>crew.find(a=>!incapacitated(a)&&!a.path?.length&&dist(a,hidSpot)<30)
+const hidWorker=()=>second.at==='hid'&&!escape?base:crew.find(a=>!incapacitated(a)&&!a.path?.length&&dist(a,hidSpot)<30)
 // Runs once when a wave is cleared. Whoever is beside the hidden vault packs one bag.
 function packHidden(){
  if(!hidden.open||hidPacked()===hidden.count||!hidWorker())return
@@ -6329,7 +6447,7 @@ const hackSeconds=15,wavePay=250,serverBoost=.15,hackWaves=25
 const hackDue=()=>hackSeconds*Math.min(w,hackWaves),driveFull=()=>hack.work>=hackSeconds*hackWaves-1e-6
 let hack={work:0,gross:0,servers:0}
 const isData=()=>mission===8
-const hackStopped=()=>empUntil>t?'EMP':outage()?'POWER CUT':incapacitated(base)||base.defending?'PAUSED':''
+const hackStopped=()=>!inVault()?'AWAY':empUntil>t?'EMP':outage()?'POWER CUT':incapacitated(base)||base.defending?'PAUSED':''
 function hackFor(dt){
  if(hackStopped()||escape)return
  const before=netLoot()
@@ -6355,7 +6473,7 @@ function drawHack(){
  if(escape&&leftAt('vault'))hardDrive(320,86)
  const caption=escape?leftAt('vault')?'HARD DRIVE HERE':escape.count?'HARD DRIVE TAKEN':'HACK STOPPED':!w?'HACK READY':driveFull()?'DRIVE FULL':stop||'DRIVE '+saved+' / '+hackWaves+(ready?'':' · '+Math.floor(part*100)+'%')
  rect(258,91,124,20,ink);label(caption,320,102,stop?'#ff996f':ready&&w?mint:gold,9);rect(268,105,104,3,'#43546a');rect(268,105,Math.floor(104*part),3,mint)
- if(!escape){unit({...base,k:'hacker',x:347});healthBar(347,base.y,hp/100,false,(base.armor||0)/armorFull(base))}
+ if(!escape&&inVault()){unit({...base,k:'hacker',x:347});healthBar(347,base.y,hp/100,false,(base.armor||0)/armorFull(base))}
  c.restore()
 }
 map.onmousemove=e=>{shiftHeld=e.shiftKey;let r=map.getBoundingClientRect();mouse={x:(e.clientX-r.left)*area.w/r.width+viewX(),y:(e.clientY-r.top)*area.h/r.height}}
@@ -6420,7 +6538,8 @@ function sendSquad(p,kind='steer'){
 }
 // A click while a group is selected. Returns false when the click should act on one person as usual.
 function squadClick(p){
- if(crew.some(a=>dist(a,p)<15)||cameras.some(a=>dist(a,p)<14)||escape&&!base.aboard&&dist(p,base)<18){squad=[];return false}
+ if(crew.some(a=>dist(a,p)<15)||cameras.some(a=>dist(a,p)<14)||onBase(p)){squad=[];return false}
+ if(bagsAt(p)){eachPicked(()=>act('click',p));return true}
  const vault=(k,x)=>leftAt(k)&&Math.hypot(p.x-x,p.y-56)<55,atSafePoint=dist(p,safeSpot)<23||dist(p,{x:safeSpot.x,y:safeSpot.y-30})<24
  if(vests&&dist(p,vestSpot)<18*area.w/960||escape&&(dist(p,escape.door)<48||dist(p,escape.zone)<26||vault('vault',area.m)||vault('deep',area.pitch+area.m)||escape.safeLeft&&atSafePoint)){
   eachPicked(()=>act('click',p));return true
@@ -6526,17 +6645,34 @@ function drawLinks(){
   if(n){rect(x,y-17,82,15,ink);label(n+' selected',x+41,y-6,'#5dff8c',11)}
  }
 }
-let squadShown=''
+let squadShown='',jobsShown=''
+// Buttons for everywhere the safecracker can be sent, shown while they are selected.
+function crackerPanel(){
+ const s=second,going=s.wait?.to||(s.at==='walk'?s.to:s.at),jobs=[]
+ if(sel===base&&!escape&&!done){
+  jobs.push(['main',isData()?'Hack':mission===7?'Main vault':isDock()?'Container':'Vault'])
+  if(mission===7&&s.key)jobs.push(['deep','Second vault'])
+  if(!countSafe.open)jobs.push(['safe',side().tag+(isData()?' +45%':' '+cashText(sideValue()))])
+  if(hidden.open&&hidPacked()<hidden.count)jobs.push(['hid','Hidden vault'])
+  const n=loose.length+['vault','deep','safe','hid'].reduce((n,k)=>n+inPile(k),0)
+  if(w&&n&&(base.bags||0)<carryMax)jobs.push(['bags','Grab bags · '+n])
+ }
+ const html=jobs.map(([k,text])=>'<button data-job="'+k+'"'+(k===going?' class="active"':'')+'>'+text+'</button>').join('')
+ if(html!==jobsShown){jobsShown=html;$('#crackBox').innerHTML=html;$('#crackBox').hidden=!html}
+}
 function squadPanel(){
+ crackerPanel()
  const now=picked(),linked=now.some(a=>a.lead),held=now.reduce((n,a)=>n+(a.bags||0),0)+(sel===base?base.bags||0:0),spare=w?bagsOnFloor().length+(escape?escape.waiting:['vault','deep','safe','hid'].reduce((n,k)=>n+inPile(k),0)):0
- const state=[now.length,linked,linking,formation,crew.length>1,held,spare].join()
+ const group=now.length>1?squadDps(now):''
+ const state=[now.length,linked,linking,formation,crew.length>1,held,spare,group].join()
  if(state===squadShown)return
  squadShown=state
  $('#squadBox').hidden=!now.length||crew.length<2
  $('#bagBox').hidden=!now.length&&!held||!spare&&!held
+ $('#takeBtn').style.display=now.length?'':'none'
  $('#takeBtn').textContent=isData()?'Get hard drive':'Take bags · '+spare+' waiting';$('#takeBtn').disabled=!spare||!now.length
  $('#dropBtn').textContent='Drop · G';$('#dropBtn').disabled=!held
- $('#squadCount').textContent=now.length+' selected'
+ $('#squadCount').textContent=now.length+' selected'+(group?' · '+group:'')
  $('#followBtn').classList.toggle('active',linking);$('#unlinkBtn').disabled=!linked
  for(const b of document.querySelectorAll('#forms button'))b.classList.toggle('active',b.dataset.form===formation)
 }
@@ -6631,7 +6767,7 @@ map.onmousedown=e=>{
   const gear=!under&&!sel&&!e.shiftKey&&gearAt(mouse)
   gearPick=null
   if(gear&&gear.k!=='cam'){gearPick=gearId(gear);return}
-  if(!under&&(e.shiftKey||!sel)&&!cameras.some(a=>dist(a,mouse)<14)&&!(escape&&!base.aboard&&dist(mouse,base)<18)){
+  if(!under&&(e.shiftKey||!sel)&&!cameras.some(a=>dist(a,mouse)<14)&&!onBase(mouse)){
    box={x:mouse.x,y:mouse.y,add:e.shiftKey};return
   }
  }
@@ -6658,6 +6794,8 @@ function crewCrowded(p,except=null){
 function crewAt(p){
  return crew.filter(a=>dist(a,p)<(a===sel?6:15)).sort((a,b)=>dist(a,p)-dist(b,p))[0]
 }
+// The safecracker under the pointer, unless one of the crew is closer to it.
+const onBase=p=>!base.aboard&&dist(p,base)<18&&(!!escape||!crew.some(a=>dist(a,p)<dist(base,p)))
 // The clicked spot, or the closest one to it where this unit can stand.
 function standAt(p,a){
  for(let r=0;r<=36;r+=6)for(let i=0;i<(r?16:1);i++){
@@ -6755,6 +6893,7 @@ function drawPicked(){
 }
 // A click that leads nowhere leaves the current move alone.
 function orderMove(a,p){
+ if(a===base&&!escape)return sendBase('out',p)
  const spot=standAt(p,a),path=spot?route(a,spot):[]
  if(!path.length)return note(spot?'No route to that spot':'Blocked · Choose clear floor inside the bank')
  a.toVan=a.helping=a.toSafe=a.recovering=false;a.want=null;a.path=path;if(a.lead)a.lead=null
@@ -6765,7 +6904,7 @@ if(kits[mode])return useKit(p)
 if(equipment[mode]&&mode!=='fort')return placeDevice(p)
 if(mode==="door")return installDoor(p)
 if(vests&&!mode&&!aim&&dist(p,vestSpot)<18*area.w/960&&!(acting?crew.some(a=>a.id===acting.hit):crewAt(p))){
- if(sel&&sel.k!=='cam')return fetchVest(sel)
+ if(sel&&sel.k!=='cam'&&(sel!==base||escape))return fetchVest(sel)
  // Nobody selected: hand one to the safecracker while they work at this vault.
  if(isGuest())return
  if(escape||dist(base,vestSpot)>140)return note('Select someone first, then click the vests')
@@ -6781,8 +6920,15 @@ if(aim){
  tagBuy(aim,price.cam)
  sel=aim;cameras.push(sel);money-=price.cam;aim=mode=null;return
 }
-if(mission===0&&hidden.open&&!mode&&!aim&&sel?.who&&!crew.some(a=>dist(a,p)<15)&&Math.hypot(p.x-hidSpot.x,p.y-24)<30){
+// Click packed bags to send whoever is selected for them. While a vault still has work left, the safecracker goes there to work.
+if(!escape&&!mode&&!aim&&sel&&sel.k!=='cam'&&!(acting?acting.hit:crewAt(p)||onBase(p))){
+ const bags=bagsAt(p),off=secAt(p.x)*area.pitch,at=off?'deep':'main'
+ if(sel===base&&onVault(p,off)&&(!bags||!siteDone(at)))return sendBase(at)
+ if(bags)return sel===base?sendBase('bags',p):takeBags(sel,p)
+}
+if(mission===0&&hidden.open&&!mode&&!aim&&(sel?.who||sel===base)&&!crew.some(a=>dist(a,p)<15)&&Math.hypot(p.x-hidSpot.x,p.y-24)<30){
  if(escape){if(leftAt('hid')){fetchBags(sel,'hid');note('Collecting bags at the hidden vault')}}
+ else if(sel===base)sendBase('hid')
  else{orderMove(sel,hidSpot);note('Packing the hidden vault during waves · 10 seconds a bag')}
  return
 }
@@ -6799,11 +6945,11 @@ if(escape){
   fetchBags(sel,'safe');note('Collecting bonus bags');return
  }
  if(!base.aboard&&(acting?acting.hit==='b':dist(p,base)<18)){sel=base;return}
-}else if(dist(p,base)<18){mode=sel=null;return $('#tech').click()}
+}else if(acting?acting.hit==='b':onBase(p)){mode=null;sel=base;return}
 if(!escape&&!mode&&!countSafe.open){
  const near=dist(p,{x:safeSpot.x,y:safeSpot.y-30})<22||dist(p,safeSpot)<17
- if(sel?.who&&(near||dist(p,safeSpot)<20)&&!crew.some(a=>a!==sel&&dist(a,p)<14))return sendToSafe(sel)
- if(near&&!crew.some(a=>dist(a,p)<15)){if(!countSafe.open)note('Choose a crew member, then click the bonus');return}
+ if((sel?.who||sel===base)&&(near||dist(p,safeSpot)<20)&&!crew.some(a=>a!==sel&&dist(a,p)<14))return sel===base?sendBase('safe'):sendToSafe(sel)
+ if(near&&!crew.some(a=>dist(a,p)<15)){if(!countSafe.open)note('Choose a crew member or the safecracker, then click the bonus');return}
 }
 if((mode||sel?.k==='cam')&&!floor(p))return note('Blocked · Choose clear floor inside the bank')
 if(mode){
@@ -6859,6 +7005,8 @@ document.onkeydown=e=>{if(!inJob)return spacePrep(e);if(e.key==='Escape')deselec
  if(key==='r'&&free&&barMode())return turnBar(90)
  if(key==='r'&&sel?.k==='cam')act('rotate')}
 function dropPicked(n){if(sel===base)act('drop',null,n);else eachPicked(()=>act('drop',null,n))}
+$('#tech').onclick=e=>{e.currentTarget.blur();deselect();if(!base.aboard)sel=base}
+$('#crackBox').onclick=e=>{const b=e.target.closest('[data-job]');if(b){b.blur();act('crack',null,b.dataset.job)}}
 $('#takeBtn').onclick=e=>{e.currentTarget.blur();eachPicked(()=>act('take'))}
 $('#dropBtn').onclick=e=>{e.currentTarget.blur();dropPicked(e.shiftKey?2:1)}
 $('#battery').onclick=()=>act('battery',null,jamPick?.id)
@@ -7202,8 +7350,8 @@ crackSafe(dt)
 policeBags()
 endRaids()
 for(let a of crew){
-a.cd-=dt;if(spinning(a)||incapacitated(a)||a===countSafe.busy)continue;const focus=a.k==='shotgun'?a:base
-const b=cops.filter(b=>b.life>0&&visible(a,b)).sort((u,v)=>dist(u,focus)-dist(v,focus))[0]
+a.cd-=dt;if(spinning(a)||incapacitated(a)||a===countSafe.busy)continue
+const b=targetOf(a)
 if(b&&a.cd<=0){
  a.cd=firingDelay(a,baseDelay(a)*skillPace(a))
  fireAt(a,b)
@@ -7275,7 +7423,7 @@ else if(!escape&&!left&&!cops.length){const vaultText=vaultWave();packHidden();f
  if(loadout.has('med'))for(const a of [...crew,base]){const short=a===base?80-hp:a.top*.8-a.life;if(short>0)heal(a,short)}
  policeFor=partySize()
  nextWall=pickWall(w+1);forecast=previewWave(w+1)
- note('Wave clear · '+(isData()?driveFull()?'Hard drive full · '+cashText(netLoot())+' · Escape with it':cashText(netLoot())+' on the hard drive · Escape with it to get paid':vaultText||(siteDone()?'Vault empty · Escape when ready':'Safecracker still on the move')))
+ note('Wave clear · '+(isData()?driveFull()?'Hard drive full · '+cashText(netLoot())+' · Escape with it':cashText(netLoot())+' on the hard drive · Escape with it to get paid':vaultText||(siteDone()?'Vault empty · Escape when ready':'Safecracker was away from the vault · No progress there')))
  }
 }
 // Everything on the map is drawn in world places, moved so the chosen section fills the screen.
@@ -7410,8 +7558,8 @@ effects=effects.filter(a=>a.time>0)
 for(let [id,v] of Object.entries({
  cashTitle:escape?'SECURED':'YOUR CASH',cash:escape?cashText(bagCash()):cashText(money),
  hp:isData()?cashText(netLoot())+(escape?.loaded?' · loaded':' on the drive'):escape?escape.loaded+' / '+escape.count+' loaded':packedBags()+' / '+bagCount+(second.work?' + '+secondBags()+' / '+second.count:'')+(countSafe.bags?' + '+countSafe.bags:'')+(hidden.open?' + '+hidPacked()+' / '+hidden.count:'')+' · '+cashText(netLoot())+' net',
- status:hp+' HP'+(base.armor?' +'+base.armor:'')+' · '+(base.lost?'Down':base.aboard?'Aboard':incapacitated(base)?'Stunned':escape?(base.bags?isData()?'Has the drive':'Carrying '+base.bags:'Running'):second.at==='walk'?'Walking':jammed?forSite('Drill jammed'):base.defending?'Defending':cooling()?'Cooling':!running?'Ready':isData()?hackStopped()||(siteDone()?'Waiting':'Hacking'):siteDone()?'Guarding':siteWork()>=24?'Packing':isDock()?'Cutting':'Drilling'),wave:String(w),cut:percent(cut()),vaultPay:isData()?'HACKED':escape?'LOOT '+cashText(escape.total):(mission===7?'VAULTS ':isDock()?'CONTAINER ':'VAULT ')+cashText(vaultLimit+second.limit+(hidden.open?hidden.limit:0))+(vaultBoost?' (+15%)':''),
- go:escape?(!canDrive()||canHaul()?canHaul()?forSite('Haul bags'):escape.count?'Loading van':'To the van':actionLabel('drive',crew.length?'Drive off · Leave '+crew.length:'Drive off ▶')):running?'In combat':!w?coop()&&!allFunded?'Waiting for cash':actionLabel('start','Wave 1 · '+cashText(totalCost())+' ▶'):actionLabel('go',(coop()?'Ready for wave ':'Start wave ')+(w+1)+' ▶'),cost:sel&&sel!==base?upgradeText(sel):'Select unit',hint:t<until?tip:escape?(sel&&sel.k!=='cam'?isData()?'Click the computer to get the hard drive, the van to board, or the floor to hold':'Click the vault'+(escape.safeLeft?' or bonus':'')+' to haul bags, the van to board, or the floor to hold':riders().length&&bagsOutside()?forSite('Click someone above the van to send them back for the bags'):escape.waiting?forSite('Haul bags sends your crew · Or select one and click the vault · Two bags each'):isData()?'Get the hard drive into the van · No drive, no money':'Send your crew to the van · Only loaded bags pay'):barMode()?'Scroll to turn, or R for a quarter turn · Click to build for '+cashText(placementCost(mode))+' · Right-click cancels':equipment[mode]?(aim?'Aim · Click to place':specialHint(mode))+' · Right-click cancels':mode==='door'?'Click a highlighted door or breach · '+cashText(price.door)+' · One at a time · Right-click cancels':mode==='bar'?(aim?'Move to rotate · Click to build for $75 · Right-click cancels':'Click the center, then aim · Right-click cancels'):aim?'Aim the blue cone · Click to install · Right-click cancels':mode==='cam'?'Click a camera position, then aim · Right-click cancels':cameraSelected?sel.life+' HP · '+(sel.nvg?(backupTime&&!cameraOn(sel)?'NVG offline · ':'NVG · '):'')+(station('powerbox',sel)?'Local power · R rotates':sel.power?Math.ceil(sel.power)+'s · R rotates · '+(sel.lv?'Sees over barricades':'Raise to see over barricades'):'Offline · Battery empty'):mode?'Click the floor to place · Hold Shift for ranges · Right-click to stop':sel?(mouse&&floor(mouse)?visible(sel,mouse)?Math.round(accuracy(sel,mouse)*100)+'% hit chance'+(covered(sel,mouse)?' · Cover −'+Math.round(100*covered(sel,mouse))+'%':''):!inLight(sel,mouse)?'Too dark to see':'Blocked by cover':'Green shows line of sight')+' · Click floor to move · Hold Shift for ranges':mission===7?secondHint():!running&&work>=24?(packedBags()===bagCount?'Vault empty · Escape when you are ready':(packedBags()?'Escape now or start':'Start')+' the next wave to pack more bags'):!isData()&&siteWork()<24&&!escape?forSite('Locks open '+siteOpen()+' / '+siteLocks(second.at)+' · The vault opens after wave '+opensAfter()):forSite('Guard the safecracker · Point at crew and hold Shift for ranges')})){let el=$('#'+id);if(el.textContent!==v)el.textContent=v}
+ status:Math.ceil(hp)+' HP'+(base.armor?' +'+base.armor:'')+' · '+(base.lost?'Down':base.aboard?'Aboard':incapacitated(base)?'Stunned':escape?(base.bags?isData()?'Has the drive':'Carrying '+base.bags:'Running'):!inVault()?baseDoing():second.wait?'Leaving next wave':jammed?forSite('Drill jammed'):base.defending?'Defending':cooling()?'Cooling':!running?'Ready':isData()?hackStopped()||(siteDone()?'Waiting':'Hacking'):siteDone()?'Guarding':siteWork()>=24?'Packing':isDock()?'Cutting':'Drilling'),wave:String(w),cut:percent(cut()),vaultPay:isData()?'HACKED':escape?'LOOT '+cashText(escape.total):(mission===7?'VAULTS ':isDock()?'CONTAINER ':'VAULT ')+cashText(vaultLimit+second.limit+(hidden.open?hidden.limit:0))+(vaultBoost?' (+15%)':''),
+ go:escape?(!canDrive()||canHaul()?canHaul()?forSite('Haul bags'):escape.count?'Loading van':'To the van':actionLabel('drive',crew.length?'Drive off · Leave '+crew.length:'Drive off ▶')):running?'In combat':!w?coop()&&!allFunded?'Waiting for cash':actionLabel('start','Wave 1 · '+cashText(totalCost())+' ▶'):actionLabel('go',(coop()?'Ready for wave ':'Start wave ')+(w+1)+' ▶'),cost:sel&&sel!==base?upgradeText(sel):'Select unit',hint:t<until?tip:sel===base&&!escape&&!mode?'Click a vault, the bonus, packed bags or the floor to send them there · The '+vaultName(siteAt())+' waits while they are away':escape?(sel&&sel.k!=='cam'?isData()?'Click the computer to get the hard drive, the van to board, or the floor to hold':'Click the vault'+(escape.safeLeft?' or bonus':'')+' to haul bags, the van to board, or the floor to hold':riders().length&&bagsOutside()?forSite('Click someone above the van to send them back for the bags'):escape.waiting?forSite('Haul bags sends your crew · Or select one and click the vault · Two bags each'):isData()?'Get the hard drive into the van · No drive, no money':'Send your crew to the van · Only loaded bags pay'):barMode()?'Scroll to turn, or R for a quarter turn · Click to build for '+cashText(placementCost(mode))+' · Right-click cancels':equipment[mode]?(aim?'Aim · Click to place':specialHint(mode))+' · Right-click cancels':mode==='door'?'Click a highlighted door or breach · '+cashText(price.door)+' · One at a time · Right-click cancels':mode==='bar'?(aim?'Move to rotate · Click to build for $75 · Right-click cancels':'Click the center, then aim · Right-click cancels'):aim?'Aim the blue cone · Click to install · Right-click cancels':mode==='cam'?'Click a camera position, then aim · Right-click cancels':cameraSelected?sel.life+' HP · '+(sel.nvg?(backupTime&&!cameraOn(sel)?'NVG offline · ':'NVG · '):'')+(station('powerbox',sel)?'Local power · R rotates':sel.power?Math.ceil(sel.power)+'s · R rotates · '+(sel.lv?'Sees over barricades':'Raise to see over barricades'):'Offline · Battery empty'):mode?'Click the floor to place · Hold Shift for ranges · Right-click to stop':sel?(mouse&&floor(mouse)?visible(sel,mouse)?Math.round(accuracy(sel,mouse)*100)+'% hit chance'+(covered(sel,mouse)?' · Cover −'+Math.round(100*covered(sel,mouse))+'%':''):!inLight(sel,mouse)?'Too dark to see':'Blocked by cover':'Green shows line of sight')+' · Click floor to move · Hold Shift for ranges':mission===7?secondHint():!running&&work>=24?(packedBags()===bagCount?'Vault empty · Escape when you are ready':(packedBags()?'Escape now or start':'Start')+' the next wave to pack more bags'):!isData()&&siteWork()<24&&!escape?forSite('Locks open '+siteOpen()+' / '+siteLocks(second.at)+' · The vault opens after wave '+opensAfter()):forSite('Guard the safecracker · Point at crew and hold Shift for ranges')})){let el=$('#'+id);if(el.textContent!==v)el.textContent=v}
 for(const k in {...price,...equipment}){
  const el=$('#'+k)
  el.classList.toggle('active',k===mode)
@@ -8903,7 +9051,7 @@ updateBar.lastElementChild.onclick=()=>location.replace(location.pathname+'?buil
 checkUpdate();setInterval(checkUpdate,120000)
 addEventListener('focus',checkUpdate)
 // Raise this when old and new builds cannot play together. Rooms compare it before anything else.
-const netVersion=63
+const netVersion=64
 // The room code is a short alias for the normalized name. Neither is a password.
 const roomBytes=s=>new TextEncoder().encode(s)
 async function roomAlias(name){
@@ -9127,7 +9275,7 @@ function act(kind,p,id){
  if(!isGuest())return perform(kind,p,id)
  const r=room,n=++r.orders
  if(kind==='start')r.agreed=true
- const unit=p&&(escape&&!base.aboard&&dist(p,base)<18?base:crewAt(p)||cameras.find(a=>dist(a,p)<14))
+ const unit=p&&(onBase(p)?base:crewAt(p)||cameras.find(a=>dist(a,p)<14))
  send({type:'order',n,kind,x:p?.x,y:p?.y,mode:mode||null,aim:aim&&{x:aim.x,y:aim.y},sel:idOf(sel),hit:id??idOf(unit),turn:barMode()?barTurn:undefined})
  r.sentAt=performance.now()
 
@@ -9151,6 +9299,7 @@ function perform(kind,p,id=acting?.hit){
  if(kind==='unlink'&&sel?.who)sel.lead=null
  if(kind==='drill'&&jammed)hitDrill()
  if(kind==='second')orderSecond()
+ if(kind==='crack')sendBase(id)
  if(kind==='take'&&sel?.who)takeBags(sel)
  if(kind==='drop'&&sel&&(sel.who||sel===base))putDown(sel,id)
  if(kind==='give')giveCash(id)
@@ -9185,7 +9334,7 @@ function runOrder(friend,o){
  aim=from&&{...from,heading:0,...tool==='cam'?{k:'cam',lv:0,life:camHealth,power:batteryLife}:tool==='mirror'?{k:tool}:{}}
  tagHost()
  acting={hit:o.hit,p:friend}
- sel=o.sel==='b'?(escape?base:null):crew.find(a=>a.id===o.sel&&mine(a))||cameras.find(a=>a.id===o.sel)||null
+ sel=o.sel==='b'?(base.aboard?null:base):crew.find(a=>a.id===o.sel&&mine(a))||cameras.find(a=>a.id===o.sel)||null
  // Only spending actions need the guest wallet. Global transitions use both balances.
  const purchase=predicted.includes(o.kind)||o.kind==='remove',hostMoney=money
  if(purchase)money=friend.money
@@ -9286,7 +9435,7 @@ function packState(){
   incoming:incoming(),
   doors:doors.map(d=>d.remaining),doorBuys:[...doors,...weakWalls].map(d=>some(d,['by','paid','phase'])),
   crane:crane&&some(crane,['at','to','from','left','next','n']),
-  drillLeft,second:mission===7?{at:second.at,to:second.to,key:second.key,work:second.work}:null,
+  drillLeft,second:some(second,['at','to','from','x','y','wait','key','work']),
   safe:{work:countSafe.work,open:countSafe.open,threat:countSafe.threat,bags:countSafe.bags,busy:idOf(countSafe.busy)},
   base:{...at(base),...some(base,baseKeys),path:points(base.path)},
   crew:crew.map(a=>({...at(a),...some(a,crewKeys),who:whoKey(a.who),path:points(a.path)})),
@@ -9456,7 +9605,7 @@ function applyState(r,d){
  // Select whoever this player just sent back out, once the host has let them go.
  if(r.pick){const a=crew.find(a=>a.id===r.pick);if(a){sel=a;r.pick=null}}
  if(r.greet){const a=crew.find(mine);if(a){if(!sel&&!mode&&!aim)sel=a;r.greet=false}}
- if(sel&&(sel===base?!escape||base.aboard:!crew.includes(sel)&&!cameras.includes(sel)))sel=null
+ if(sel&&(sel===base?base.aboard:!crew.includes(sel)&&!cameras.includes(sel)))sel=null
  for(const e of d.bangs){
   e.subject=byId(e.subject)
   effects.push(e)
