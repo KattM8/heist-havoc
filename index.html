@@ -779,9 +779,10 @@ body.partyWaits #hub{padding-bottom:84px}dialog:has(>#waiting:not([hidden])):aft
 
 </style><script>
 // release.ps1 counts this up with every release. Do not change it by hand.
-const buildNumber=121
+const buildNumber=122
 // The Updates tab, newest first. Every release adds a line here for its own build number, in plain words for players.
 const updates=[
+ [122,'New police units and events',['Riot Grenadiers can arrive from wave 12. They knock crew down for 2 seconds. Hazmat Officers and Firearms Specialists can join from wave 14.','Six police events can hit from wave 7: Smoke Screen, Extraction Denial, Supply Disruption, Hostile Takeover, Structural Damage and Marked for Arrest.','Cracked inside walls show from wave 14. Up to two can come down for good.','Medics can heal another Medic for 100 HP a wave in total, however many Medics you bring.','Open Police Deck for chances and counters.']],
  [121,'Player specials on the right',['Point at a friend\'s crew during a job and their specials show in the panel on the right instead of beside the mouse.','The card no longer follows the mouse, which made it feel laggy.']],
  [120,'Safecracker jobs, bags and live DPS',['Click the safecracker to select them, then send them to the bonus job, another vault, packed bags or anywhere on the floor. Buttons in the crew panel do the same.','The vault only makes progress if they are there when the wave is cleared, and police follow them.','Click a packed bag or a pile of bags to send whoever is selected to pick up two. G puts them down.','Select a crew member to see their current DPS. Close and far include upgrades, skills, ammo stations and boosts from crew nearby.','While they shoot, Now shows their DPS against that officer, with distance and cover counted.','With a group selected you see the DPS of the whole group.','DPS on the Classes page now counts skills for standing still and for close range.']],
  [119,'See what friends bring',['In co-op, point at a player to see the specials they are bringing and how far each one is upgraded.','Works on names in the party window, the ready list and the Party tab, and on their crew during a job.']],
@@ -1046,6 +1047,9 @@ if(specialPolice[a.role]){
  else if(a.role==='riot')ring(x,y,18,'#90c5ff')
  else if(a.role==='emp')rect(x-4,y-11,9,3,mint)
  else if(a.role==='piercer'){rect(x+(dir>0?4:-20),y-3,16,5,dark);rect(x+dir*17-2,y-3,5,5,col)}
+ else if(a.role==='grenadier'){rect(x+(dir>0?3:-19),y-5,17,9,dark);rect(x+(dir>0?5:-17),y-3,13,5,'#7a6a94');rect(x+dir*15-2,y-4,5,7,col)}
+ else if(a.role==='hazmat'){rect(x-5,y-1,11,8,col);rect(x-5,y+2,11,2,dark);rect(x-dir*8-2,y-3,5,9,'#8d98a8')}
+ else if(a.role==='firearms'){rect(x+(dir>0?3:-18),y-3,16,3,'#a9743f');rect(x+(dir>0?3:-23),y,21,2,'#c5d0dd');rect(x-3,y-2,7,2,col)}
 }
 if(a.role==='elite'){label('ELITE',x,y-19,'#ff9679',8)}else if(a.role==='medic'){
  rect(x-6,y-17,13,9,'#137966');rect(x-1,y-16,3,7,'white');rect(x-3,y-14,7,3,'white')
@@ -1277,7 +1281,7 @@ function lineClear(a,b){
 let empUntil=0
 const electronic=k=>['jam','sensor','powerbox','light','smoke'].includes(k)
 const onlineGear=k=>!(empUntil>t&&electronic(k))
-function cameraOn(a){return !(empUntil>t)&&!(a.glitch>t)&&(!!station('powerbox',a)||(!outage()&&a.power>0))}
+function cameraOn(a){return !(empUntil>t)&&!(seizedUntil>t)&&!(a.glitch>t)&&(!!station('powerbox',a)||(!outage()&&a.power>0))}
 function cone(a){
  if(a.k==='mirror')return Math.PI/6
  if(a.k==='cam')return (a.wide?120:40)*Math.PI/360
@@ -1292,7 +1296,7 @@ function canSpot(a,p){
  if((a.k==='cam'||a.k==='mirror')&&Math.abs(relativeAngle(Math.atan2(p.y-a.y,p.x-a.x),a.heading))>cone(a)+1e-9)return false
  return a.k==='light'?lineClear(a,p):visible(a,p)}
 // The distance where half the shots hit someone in the open.
-const aimRange=a=>a.role==='sniper'?580:(specialists[a.k]?.range??(a.k==='rifle'?620:(a.k==='gun'||a.k==='tech')?245:a.k==='heavy'?290:a.k==='smg'?165:185))*[1,1.25,1.4][a.lv||0]*(a.who?(homeOf(a.who)?.fit==="scope"?1.12:1)*accOf(a.who)/70*traitMul(a.who,'aim')*fxMul(a.who,'aim'):1)
+const aimRange=a=>a.role==='sniper'?580:a.role==='firearms'?300:a.role==='grenadier'?260:(specialists[a.k]?.range??(a.k==='rifle'?620:(a.k==='gun'||a.k==='tech')?245:a.k==='heavy'?290:a.k==='smg'?165:185))*[1,1.25,1.4][a.lv||0]*(a.who?(homeOf(a.who)?.fit==="scope"?1.12:1)*accOf(a.who)/70*traitMul(a.who,'aim')*fxMul(a.who,'aim'):1)
 // Snipers struggle to aim at anyone near them.
 const sniperClose=110
 const closeAim=(a,d)=>a.k==='rifle'?.4+.6*Math.max(0,Math.min(1,(d-50)/(sniperClose-50))):1
@@ -1321,10 +1325,10 @@ function hitOfficer(a,from,amount){
  }
  a.life-=amount
 }
-const markSeconds={k9:12,drone:8,chopper:30}
+const markSeconds={k9:12,drone:8,chopper:30,takeover:8}
 // The host tracks the physical trail separately. Only the final expiry is needed to draw it.
 function markCrew(p,source){
- const duration=markSeconds[source]*(source==='k9'?1:fxMul(p.who,'mark'))
+ const duration=markSeconds[source]*(source==='k9'||source==='takeover'?1:fxMul(p.who,'mark'))
  if(!duration)return false
  const until=t+duration
  if(source==='k9')p.trailUntil=until
@@ -1783,7 +1787,37 @@ function entryDelay(n){
 const specialPolice={
  piercer:['Piercer','#ff869f',82],
  sniper:['Sniper','#ff727d',90],k9:['K9','#ffbc7d',85],riot:['Riot','#94baff',160],
- emp:['EMP','#73ffed',110],tactical:['Breach','#ff995b',105],boss:['Commander','#ffd56a',480]
+ emp:['EMP','#73ffed',110],tactical:['Breach','#ff995b',105],boss:['Commander','#ffd56a',480],
+ grenadier:['Grenadier','#d9a5ff',130],hazmat:['Hazmat','#f2e24c',130],firearms:['Firearms','#ff8fb8',140]
+}
+// These three turn up by chance and take the place of officers already in the wave, so there are never more police.
+// rest is how many waves must pass before they can come again.
+const troopRules={grenadier:{from:12,chance:.35,rest:1,max:2},hazmat:{from:14,chance:.4,rest:0,max:3},firearms:{from:14,chance:.4,rest:0,max:3}}
+let troops=new Map(),lastTroop={}
+// Decided once per wave, so the scanner and the live wave agree. Gives officer number to role.
+function troopPlan(n){
+ if(n<12)return null
+ const known=troops.get(n)
+ if(known)return known
+ const plan=new Map(),size=waveSize(n),tiers=[[],[],[],[]]
+ for(let i=eliteCount(n)+1;i<=size;i++){
+  const o=officerFor(n,i,true),rank=size-i
+  // Ordinary officers go first, then escorts, drones and the second copy of a specialist. Never the breach team.
+  if(o.flank)continue
+  if(!o.role&&o.k!=='drone')tiers[o.escort?1:0].push(i)
+  else if(o.k==='drone')tiers[2].push(i)
+  else if(rank>=15&&!['shield','boss','piercer'].includes(o.role))tiers[3].push(i)
+ }
+ const slots=tiers.flatMap(mixed),counts=[]
+ for(const role of mixed(Object.keys(troopRules))){
+  const r=troopRules[role]
+  if(n<r.from||n-(lastTroop[role]??-99)<=r.rest||Math.random()>=r.chance)continue
+  counts.push([role,between(1,r.max)])
+ }
+ // One of each before a second of any, so a short list of slots is shared.
+ for(let turn=0;turn<3;turn++)for(const [role,count] of counts)if(turn<count&&slots.length){plan.set(slots.shift(),role);lastTroop[role]=n}
+ troops.set(n,plan)
+ return plan
 }
 function policeRole(wave,rank){
  const n=stage(wave)
@@ -1814,8 +1848,9 @@ function openEntrance(door,turn,sidesOnly){
 const upgradePatrol=(n,index)=>n>=22||n>=18&&(index+n)%5!==0||n>=14&&n<18&&(index+n)%2===0
 // The deck and the live wave use the same starting stats.
 const officerLife=(k,role,strength)=>Math.round((role==='elite'?230:specialPolice[role]?.[2]??(k==='swat'?155:k==='drone'?55:65))*(role==='boss'||k==='drone'?1:strength))
-const officerDelay=role=>role==='piercer'?2.1:role==='sniper'?2:role==='boss'?.62:role==='elite'?.75:1.25
-const officerDamage=(role,hits,heavy=false)=>heavy?65:(role==='sniper'?28:15)*hits
+const shotgunReach=120
+const officerDelay=(role,close)=>role==='firearms'?close?1.4:1.25:role==='grenadier'?.9:role==='piercer'?2.1:role==='sniper'?2:role==='boss'?.62:role==='elite'?.75:1.25
+const officerDamage=(role,hits,heavy=false,close=false)=>heavy?65:(role==='sniper'||role==='firearms'&&close?28:15)*hits
 function officerFor(n,i,statsOnly=false){
  const harbor=mission===1
  const rank=waveSize(n)-i
@@ -1826,11 +1861,12 @@ function officerFor(n,i,statsOnly=false){
   return {i,k:'swat',role:'elite',life,harbor,door,x,y}
  }
  const s=stage(n),flank=s>=4&&(rank===4||rank===5)
- const escort=s>=3&&rank===2||s>=5&&rank===8||s>=11&&(rank===18||rank===24)
- const role=policeRole(n,rank)||(s>=2&&rank===0?'breacher':s>=3&&(rank===1||s>=5&&rank===7)?'shield':s>=4&&rank===3?'medic':'')
- const k=role==='boss'||role==='riot'||role==='shield'||escort||flank&&rank===5?'swat':role?'cop':s>=(harbor?3:4)&&(rank===6||rank===11||s>=11&&rank===19)?'drone':s>=(harbor?2:3)&&(i%3===0||upgradePatrol(n,rank))?'swat':'cop'
+ const troop=statsOnly?null:troopPlan(n)?.get(i)
+ const escort=!troop&&(s>=3&&rank===2||s>=5&&rank===8||s>=11&&(rank===18||rank===24))
+ const role=troop||policeRole(n,rank)||(s>=2&&rank===0?'breacher':s>=3&&(rank===1||s>=5&&rank===7)?'shield':s>=4&&rank===3?'medic':'')
+ const k=role==='grenadier'||role==='firearms'||role==='boss'||role==='riot'||role==='shield'||escort||flank&&rank===5?'swat':role?'cop':s>=(harbor?3:4)&&(rank===6||rank===11||s>=11&&rank===19)?'drone':s>=(harbor?2:3)&&(i%3===0||upgradePatrol(n,rank))?'swat':'cop'
  const life=officerLife(k,role,policeStrength(n))
- if(statsOnly)return {k,role,life}
+ if(statsOnly)return {k,role,life,escort,flank}
  let door=flank?3:(i+n+(escort?1:0))%(n===1&&!harbor?2:3)
  // Meridian Trust also has the loading ramp (4) in the basement. Shield teams stay together.
  if(mission===7&&!flank&&!escort&&role!=='shield'){
@@ -1853,6 +1889,8 @@ function previewWave(n){
  if(newStage(n,6))rows.push('Riot commander speeds up nearby police')
  if(newStage(n,7))rows.push('EMP disables electronics for 5s')
  if(newStage(n,12))rows.push('Armour Piercers · Use Snipers or keep moving')
+ if(n===12)rows.push('Riot Grenadiers can turn up from now on · They knock crew down')
+ if(n===14)rows.push('Hazmat Officers and Firearms Specialists can turn up from now on')
  if(lastingWave(n))rows.push('Purple gas lasts two waves, including the break')
  if(eliteWave(n))rows.push('Elite squad · '+eliteCount(n)+' heavy SWAT')
  if(newStage(n,2))rows.push('Breacher · Smashes barricades · Leave orange gas zones')
@@ -1885,6 +1923,9 @@ function incoming(){
  return scanned=[...at].map(([spot,units])=>[spot,[...units.values()]])
 }
 const policeFacts={
+ grenadier:['Riot Grenadier','Knocks crew down for 2 seconds · Rush it while it reloads'],
+ hazmat:['Hazmat Officer','Immune to gas · Moves faster inside it'],
+ firearms:['Firearms Specialist','Shotgun up close · Rifle from further away'],
  piercer:['Armour Piercer','Hunts Juggernauts · Weak to Snipers and moving crew'],
  cop:['Patrol','Standard officer'],swat:['SWAT','Tougher than a patrol officer'],drone:['Drone','Marks crew it can see · Use a jammer'],
  breacher:['Breacher','Smashes barricades up close'],shield:['Shield','Blocks most damage from the front'],medic:['Medic','Heals and revives police'],
@@ -2004,7 +2045,7 @@ const specialists={
  hunting:{name:'Hunter',cost:0,deploy:250,cut:4,color:'#acd572',damage:42,delay:.85,range:390,
   info:'A hunting rifle for medium lanes. Fires faster than a Sniper and stays accurate up close.'},
  medic:{name:'Medic',cost:2500,deploy:350,cut:5,color:'#4de4ac',damage:20,delay:.68,range:220,
-  info:'Heals the crew or safecracker within 8 steps for '+tune.heal+' HP every 3s. Revives one teammate in reach per wave.'},
+  info:'Heals the crew or safecracker within 8 steps for '+tune.heal+' HP every 3s. Revives one teammate in reach per wave. Other Medics can get 100 HP a wave in total.'},
  shotgun:{name:'Shotgunner',cost:2000,deploy:400,cut:6,color:'#ffaf5d',damage:54,delay:.91,range:148,
   info:'Fires a close spread that can hit three officers within 11 steps.'},
  engineer:{name:'Engineer',cost:3000,deploy:350,cut:5,color:'#ffd256',damage:18,delay:.64,range:240,
@@ -2126,7 +2167,10 @@ const policeLoadouts={
  riot:'SWAT rifle · Command radio',
  emp:'Service pistol · EMP device',
  boss:'Automatic rifle · Heavy armour · Command radio',
- piercer:'Armour-piercing rifle'
+ piercer:'Armour-piercing rifle',
+ grenadier:'Twin-shot grenade launcher · Body armour',
+ hazmat:'Service pistol · Sealed suit',
+ firearms:'Shotgun · Rifle'
 }
 const deckNotes={
  cop:['Standard patrol. SWAT replaces more patrols from wave 14. None remain from wave 22.','Put low cover between your crew and the entrance.'],
@@ -2142,7 +2186,10 @@ const deckNotes={
  riot:['Speeds up nearby police and shortens their firing cooldown within '+steps(135)+' of clear sight.','Split the group with walls or take the commander out first.'],
  emp:['Disables electronics for five seconds when near powered gear. From wave 18 it can pulse again after 15 seconds.','Cover the approach with crew who can fight without electronics.'],
  boss:['Arrives every tenth wave from wave 20 with a fixed 480 HP. Boosts nearby police movement and fire rate.','Keep a clear long-range shot and concentrate fire on the commander.'],
- piercer:['Prioritises visible Juggernauts. Hits them for 65 damage before reductions and bypasses 60% of armour.','Snipers deal 75% extra damage. Moving crew are harder for it to hit.']
+ piercer:['Prioritises visible Juggernauts. Hits them for 65 damage before reductions and bypasses 60% of armour.','Snipers deal 75% extra damage. Moving crew are harder for it to hit.'],
+ grenadier:['Fires two shots, then reloads for 4 seconds. A hit knocks crew down for 2 seconds. They cannot be knocked down again for 5 seconds after getting up.','Spread your crew out and push during the reload.'],
+ hazmat:['Immune to gas and moves 35% faster inside it. Walks straight through gas other police go around.','Do not rely on gas to slow it. Hold a second line behind the cloud.'],
+ firearms:['Uses a shotgun for 28 damage within '+steps(shotgunReach)+', and a rifle beyond that.','Fight it from a distance or from behind a barricade.']
 }
 function deckPortrait(canvas,a){
  const old=c
@@ -2169,29 +2216,38 @@ function policeDeck(cards){
   wavePick.value=n
   const opening=intelSeries(i,size,1,25)
   const row=opening[n-1]||intelSeries(i,size,n,1)[0],strength=row.strength
-  const types=Object.keys(deckNotes).filter(id=>filter.value==='all'||row.mix[id])
+  const types=Object.keys(deckNotes).filter(id=>filter.value==='all'||row.mix[id]||n>=troopRules[id]?.from)
   panel.querySelector('output').textContent='Wave '+n+' · '+row.total+' scheduled · '+row.cap+' active limit · '+Object.keys(row.mix).length+' unit types'
   list.replaceChildren()
   for(const id of types){
    const role=plainPolice.includes(id)?'':id
-   const k=role?(['shield','riot','boss','elite','piercer'].includes(role)?'swat':'cop'):id
+   const k=role?(['shield','riot','boss','elite','piercer','grenadier','firearms'].includes(role)?'swat':'cop'):id
    const a={k,role},count=row.mix[id]||0,first=opening.find(r=>r.mix[id])?.n
    const life=officerLife(k,role,strength),hit=Math.round(100*hitChance(a,150))
    const dmg=+officerDamage(role,hitScale(strength)).toFixed(1)
    const stats=[['HP',life],['Damage',dmg],['Cooldown',officerDelay(role)+'s'],['Hit',hit+'%']]
    const [ability,counter]=deckNotes[id]
    const extra=id==='shield'?' Shield capacity is '+Math.round(70*strength)+' HP.':id==='medic'?' Carries '+(stage(n)>=11?3:2)+' kits.':''
-   const mask=k==='drone'?'Gas immune':gasMask(a)?'Gas mask':'Gas vulnerable'
+   const rare=troopRules[id],mask=k==='drone'||id==='hazmat'?'Gas immune':gasMask(a)?'Gas mask':'Gas vulnerable'
    const accent=specialPolice[id]?.[1]||({medic:'#72ebbc',breacher:'#ffb15e',elite:'#ff9270',drone:'#d5ddec'}[id]||'#89baff')
    const card=document.createElement('section')
    card.className='officerCard'
    card.style.setProperty('--unit',accent)
-   card.innerHTML='<div class="officerHead"><canvas width="44" height="36" aria-hidden="true"></canvas><div><b>'+(count?'WAVE '+n+' × '+count:'NOT IN WAVE '+n)+'</b><strong>'+policeFacts[id][0]+'</strong><small>'+(first?'First wave '+first+' · ':'')+mask+'</small></div></div>'+
+   card.innerHTML='<div class="officerHead"><canvas width="44" height="36" aria-hidden="true"></canvas><div><b>'+(rare?n<rare.from?'NOT IN WAVE '+n:rare.chance*100+'% CHANCE · UP TO '+rare.max:count?'WAVE '+n+' × '+count:'NOT IN WAVE '+n)+'</b><strong>'+policeFacts[id][0]+'</strong><small>'+(rare||first?'First wave '+(rare?.from||first)+' · ':'')+mask+'</small></div></div>'+
     '<p class="kitLine"><b>LOADOUT</b><span>'+policeLoadouts[id]+(gasMask(a)?' · Gas mask':'')+'</span></p>'+
     '<div class="officerStats">'+stats.map(([key,value])=>'<div><small>'+key+'</small>'+value+'</div>').join('')+'</div><p>'+ability+extra+'</p><p class="counter"><b>Counter</b> · '+counter+'</p>'
    deckPortrait(card.querySelector('canvas'),a)
    list.append(card)
   }
+   const most=raidLimit(n)
+   for(const e of Object.values(raidEvents)){
+    if(filter.value!=='all'&&n<e.from)continue
+    const card=document.createElement('section')
+    card.className='officerCard';card.style.setProperty('--unit','#ff7a5c')
+    card.innerHTML='<div class="officerHead"><div><b>'+(n<e.from?'NOT IN WAVE '+n:e.chance*100+'% CHANCE')+'</b><strong>'+e.name+'</strong><small>Police event · First wave '+e.from+'</small></div></div>'+
+     '<div class="officerStats"><div><small>Lasts</small>'+e.lasts+'</div><div><small>Cooldown</small>'+e.rest+(e.rest>1?' waves':' wave')+'</div><div><small>Per wave</small>'+(most?'Up to '+most:'None')+'</div></div><p>'+e.text+'</p><p class="counter"><b>Counter</b> · '+e.counter+'</p>'
+    list.append(card)
+   }
  }
  panel.onchange=refresh
  refresh()
@@ -2628,7 +2684,7 @@ function power(a,b){
 // The safecracker belongs to everyone, so theirs goes to a random player.
 const dropChance=.27,bigDrop=.4,packChance=.06
 function dropCash(a,b){
- if(b.k==='drone'||b.revived)return
+ if(b.k==='drone'||b.revived||ops.dry)return
  if(b.role==='medic'||Math.random()<packChance)packs=[...packs,dropSpot(b)].slice(-6)
  if(Math.random()>=dropChance)return
  const n=Math.random()<bigDrop?50:25,friend=playerIn(a!==base?ownerOf(a.who):coop()?oneOf(room.party):1)
@@ -4090,6 +4146,7 @@ function openWall(){
  note('Wall breached · '+(panel.x<area.m?'Southwest':'Southeast')+' entry')
 }
 function drawWalls(){
+ drawCracks()
  for(const p of weakWalls){
   const x=p.x,b=area.h-34,warning=p===breach&&!p.open
   if(p.tactical&&!p.open&&!warning)continue
@@ -4104,9 +4161,17 @@ function drawWalls(){
   }
  }
 }
-function incapacitated(p){return p.blind>t||p.gassed>t}
+function incapacitated(p){return p.blind>t||p.gassed>t||p.downUntil>t}
+// Blinded or knocked down, so they cannot walk either.
+const pinned=p=>p.blind>t||p.downUntil>t
+// Two seconds down, then five on their feet before it can happen again.
+function knock(p){
+ if(p.steadyUntil>t)return
+ p.downUntil=t+2;p.steadyUntil=t+7
+ effects.push({x:p.x,y:p.y,s:'KNOCKED DOWN',time:1})
+}
 function inZone(h,p){return dist(h,p)<=h.radius&&lineClear(h,p)}
-const gasMask=a=>a.role==='breacher'||a.role==='tactical'||a.role==='elite'||a.role==='boss'
+const gasMask=a=>a.role==='hazmat'||a.role==='breacher'||a.role==='tactical'||a.role==='elite'||a.role==='boss'
 const gasAt=p=>hazards.find(h=>h.kind==='gas'&&h.delay<=0&&inZone(h,p))
 // Test only the next leg. A clear bypass keeps the original destination and
 // never edits the shared navigation graph. A narrow lane stays passable.
@@ -4232,7 +4297,7 @@ function drawTactics(){
  }
  for(const p of [...crew,base])if(incapacitated(p)){
   const y=p.y-42
-  rect(p.x-25,y-10,50,14,ink);label(p.blind>t?'BLIND':'GAS',p.x,y,'#ffc688',10)
+  rect(p.x-25,y-10,50,14,ink);label(p.blind>t?'BLIND':p.downUntil>t?'DOWN':'GAS',p.x,y,'#ffc688',10)
  }
 }
 function recordDowned(){
@@ -4522,6 +4587,145 @@ function dockFloor(){
  block(766,352,32,16,true)
  rect(766,350,32,20,ink);rect(768,352,28,11,'#0f6470');rect(771,354,22,2,'#8ff7ff');rect(771,358,14,2,'#8ff7ff');rect(784,365,8,3,'#ff5362')
 }
+// ---- Police events ----
+// Rolled when a wave starts. rest is how many waves must pass before one can come again.
+// ops holds what is active this wave. raid.plan is what is still to come.
+let seizedUntil=0,ops={deny:false,dry:false},raid={plan:[],last:{}},cracks=[],fallen=0,fall=null
+const raidLimit=n=>n<7?0:n<15?1:n<25?2:3
+const mixed=list=>{const a=list.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
+const raidEvents={
+ smoke:{from:7,chance:.3,rest:1,name:'Police Smoke Screen',lasts:'12s',text:'Police throw smoke to hide their approach. Nobody can see or shoot through it.',counter:'Hold your fire lanes behind the smoke and wait for them to step out.',at:()=>between(5,12),run(){
+  const walkers=cops.filter(a=>a.life>0&&a.k!=='drone'&&a.path?.length&&!clouds.some(o=>dist(o,a)<140)),spots=[]
+  if(!walkers.length||walkers.length<2&&left>1)return false
+  for(const a of mixed(walkers)){
+   // A little ahead of them, on the way they are going.
+   const next=a.path[0],gap=dist(a,next)||1,far=secAt(next.x)===secAt(a.x)?Math.min(70,gap):0
+   const p={x:a.x+(next.x-a.x)*far/gap,y:a.y+(next.y-a.y)*far/gap}
+   if(!spots.some(q=>dist(p,q)<130))spots.push(p)
+   if(spots.length===2)break
+  }
+  for(const p of spots)clouds.push({x:p.x,y:p.y,l:p.x-75,r:p.x+75,u:p.y-75,d:p.y+75,life:12})
+  sightVersion++;announce('POLICE SMOKE SCREEN','Police are moving behind smoke for 12 seconds')
+ }},
+ deny:{from:10,chance:.25,rest:2,name:'Extraction Denial',lasts:'1 wave',text:'Nobody can start the escape until the wave is cleared. It never interrupts an escape that has started.',counter:'Leave between waves if you are running low.',at:()=>0,run(){
+  ops.deny=true
+  for(const seat in votes)if(votes[seat]==='escape')delete votes[seat]
+  announce('EXTRACTION DENIED','No escape until this wave is cleared')
+ }},
+ supply:{from:10,chance:.25,rest:2,name:'Supply Disruption',lasts:'1 wave',text:'Police drop no cash or medical supplies. Never comes with Extraction Denial.',counter:'Keep a health kit or a Medic ready.',at:()=>0,run(){
+  ops.dry=true;announce('SUPPLY DISRUPTION','Police drop no cash or medical supplies this wave')
+ }},
+ takeover:{from:15,chance:.25,rest:2,name:'Hostile Takeover',lasts:'3s',text:'Police take over your cameras for 3 seconds. Crew the cameras can see are marked for 8 seconds.',counter:'Keep crew out of camera view, or near a drone jammer. Only happens if you have cameras.',ready:()=>cameras.length>0,at:()=>between(8,18),run(){
+  if(!cameras.length)return false
+  const eyes=cameras.filter(cameraOn),caught=crew.filter(p=>!protectedByJammer(p)&&eyes.some(cam=>canSpot(cam,p)))
+  for(const p of caught)markCrew(p,'takeover')
+  seizedUntil=t+3
+  announce('HOSTILE TAKEOVER','Police have your cameras for 3 seconds'+(caught.length?' · '+caught.length+' crew marked':''))
+ }},
+ collapse:{from:15,chance:.15,rest:5,name:'Structural Damage',lasts:'For good',text:'An inside wall comes down after a 3 second warning, opening new routes and lines of sight. At most two in a job.',counter:'Look for cracked walls from wave 14 and cover both sides.',ready:()=>!fall&&fallen<cracks.length,at:()=>between(6,16),run(){
+  if(fall||fallen>=cracks.length)return false
+  fall={left:3};announce('STRUCTURAL DAMAGE','A wall is coming down in 3 seconds')
+ }},
+ wanted:{from:18,chance:.25,rest:2,name:'Marked for Arrest',lasts:'1 wave',text:'Police go after one crew member for the whole wave. Never the safecracker, or the hacker on the Data Centre job.',counter:'Move them behind cover so police walk past your guns.',ready:()=>crew.length>0,at:()=>4,run(){
+  const p=oneOf(crew)
+  if(!p)return false
+  p.wanted=true;announce('MARKED FOR ARREST','Police are after '+(coop()?playerName(ownerOf(p.who))+'’s ':'your ')+nameOf(p))
+ }}
+}
+function planRaids(){
+ raid.plan=[]
+ for(const id of mixed(Object.keys(raidEvents))){
+  const e=raidEvents[id]
+  if(raid.plan.length>=raidLimit(w))break
+  if(w<e.from||w-(raid.last[id]??-99)<=e.rest||e.ready&&!e.ready()||Math.random()>=e.chance)continue
+  if(['deny','supply'].includes(id)&&raid.plan.some(p=>['deny','supply'].includes(p.id)))continue
+  raid.plan.push({id,at:e.at()})
+ }
+}
+function runRaids(){
+ for(const p of raid.plan.slice())if(waveTime>=p.at){
+  if(raidEvents[p.id].run()===false){p.at=waveTime+1;continue}
+  raid.last[p.id]=w;raid.plan.splice(raid.plan.indexOf(p),1)
+ }
+}
+// Which inside walls can come down is settled as the job starts. Each has to open a real shortcut between two clear sides.
+function pickCracks(){
+ const found=[]
+ for(const o of solids){
+  if(o.low||o.prop||o.vault||o.flat||o.barrier||weakWalls.some(p=>p.block===o))continue
+  const x=o.l+10,y=o.u+10,wide=o.r-o.l-20,tall=o.d-o.u-20,flat=wide>tall,long=flat?wide:tall,size=long<=115?long:84
+  if(y<41||y+tall>area.h-34)continue
+  for(const f of mixed([.5,.3,.7])){
+   const from=Math.round((long-size)*f),g=flat?{x:x+from,y,w:size,h:tall}:{x,y:y+from,w:wide,h:size}
+   const mx=g.x+g.w/2,my=g.y+g.h/2,a=flat?{x:mx,y:g.y-14}:{x:g.x-14,y:my},b=flat?{x:mx,y:g.y+g.h+14}:{x:g.x+g.w+14,y:my}
+   if(!floor(a)||!floor(b)||secAt(a.x)!==secAt(b.x))continue
+   if(walkLength(a,b)<dist(a,b)+60)continue
+   found.push(g);break
+  }
+ }
+ return mixed(found).slice(0,2)
+}
+function fallStep(dt){
+ if((fall.left-=dt)>0)return
+ fall=null;crackWall()
+ for(const a of [...crew,base])if(a.path?.length){const path=reroute(a);if(path.length)a.path=path}
+ for(const a of cops)if(a.life>0&&!a.reserve&&!a.via&&a.path?.length){const path=route(a,a.path.at(-1));if(path.length)a.path=path}
+ announce('WALL DOWN','A new way through is open for good')
+}
+// Host and guests both use this. The wall is split or removed, and rubble is painted on the floor.
+function crackWall(){
+ const g=cracks[fallen++],l=g.x-10,r=g.x+g.w+10,u=g.y-10,d=g.y+g.h+10
+ const wall=solids.find(o=>!o.barrier&&!o.low&&!o.prop&&o.l<=l&&o.r>=r&&o.u<=u&&o.d>=d)
+ if(wall){
+  const flat=g.w>g.h,parts=(flat?[{...wall,r:g.x+10},{...wall,l:g.x+g.w-10}]:[{...wall,d:g.y+10},{...wall,u:g.y+g.h-10}]).filter(o=>o.r-o.l>22&&o.d-o.u>22)
+  for(const list of [solids,techObstacles]){const n=list.indexOf(wall);if(n>=0)list.splice(n,1,...parts)}
+  fixedCount+=parts.length-1
+  buildGraph();sightVersion++
+ }
+ const old=c,flat=g.w>g.h
+ try{
+  c=bg.getContext('2d')
+  // Clear floor from beside the wall goes over the gap a piece at a time, then broken bits on top.
+  const long=flat?g.w:g.h,deep=flat?g.h:g.w,bit=14
+  const patch=(at,size,side)=>flat?{x:g.x+at,y:g.y+side*(deep+8),w:size,h:deep}:{x:g.x+side*(deep+8),y:g.y+at,w:deep,h:size}
+  const clear=q=>!solids.some(o=>o.l<q.x+q.w+2&&o.r>q.x-2&&o.u<q.y+q.h+6&&o.d>q.y-2)
+  let last=null
+  for(let at=0;at<long;at+=bit){
+   const size=Math.min(bit,long-at),to=patch(at,size,0)
+   let from=null
+   for(let off=0;off<=long+60&&!from;off+=7)for(const p of [at+off,at-off])for(const side of [1,-1]){const q=patch(p,size,side);if(!from&&clear(q))from=q}
+   from=from||last
+   if(from){last=from;c.drawImage(bg,from.x,from.y,to.w,to.h,to.x,to.y,to.w,to.h)}
+   else rect(to.x,to.y,to.w,to.h,'#46536a')
+  }
+  for(let i=0;i<16;i++){
+   const a=(i*37+fallen*11)%100/100,b=(i*61+fallen*23)%100/100,s=3+i%4
+   const x=g.x-(flat?0:9)+a*(g.w+(flat?0:18)-s),y=g.y-(flat?9:0)+b*(g.h+(flat?18:0)-s)
+   rect(x-1,y-1,s+2,s+2,ink);rect(x,y,s,s,['#8b98aa','#5f6c80','#b3bfce'][i%3])
+  }
+ }finally{c=old}
+ effects.push({x:g.x+g.w/2,y:g.y+g.h/2,burst:70,color:'#dfe9f5',time:.55})
+}
+function drawCracks(){
+ if(w<14||fallen>=cracks.length)return
+ cracks.forEach((g,i)=>{
+  if(i<fallen)return
+  const flat=g.w>g.h,mx=g.x+g.w/2,my=g.y+g.h/2,hot=fall&&i===fallen
+  c.save();c.strokeStyle=hot?'#ff7956':'#0b1220';c.lineWidth=2;c.beginPath()
+  for(const at of [-.3,0,.3]){
+   const x=mx+(flat?at*g.w:0),y=my+(flat?0:at*g.h)
+   if(flat){c.moveTo(x-4,g.y);c.lineTo(x+3,g.y+g.h*.4);c.lineTo(x-2,g.y+g.h*.6);c.lineTo(x+5,g.y+g.h)}
+   else{c.moveTo(g.x,y-4);c.lineTo(g.x+g.w*.4,y+3);c.lineTo(g.x+g.w*.6,y-2);c.lineTo(g.x+g.w,y+5)}
+  }
+  c.stroke()
+  if(hot){
+   c.setLineDash([5,3]);c.strokeRect(g.x-9,g.y-9,g.w+18,g.h+18)
+   rect(mx-54,g.y-30,108,16,ink);label('COLLAPSE '+Math.max(0,fall.left).toFixed(1)+'s',mx,g.y-18,'#ff936a',11)
+  }
+  c.restore()
+ })
+}
+const denied=()=>ops.deny&&running&&!escape
 // Random events. Each fires at most once per job, and only when it can matter.
 const lightSize=62
 let jammed=0,cache=null,chopper=null,schedule=[],seen=new Set(),banner=null
@@ -4557,17 +4761,18 @@ const eventList={
  }}
 }
 function clearEvents(){
- empUntil=0
- for(const p of crew||[])p.exposure=0
+ empUntil=seizedUntil=0;ops={deny:false,dry:false};raid.plan=[]
+ for(const p of crew||[]){p.exposure=0;p.wanted=false}
  jammed=0;chopper=null;schedule=[]
  for(const cam of cameras)cam.glitch=0
 }
-function resetEvents(){clearEvents();cache=null;seen=new Set();banner=null}
+function resetEvents(){clearEvents();raid.last={};troops=new Map();lastTroop={};fallen=0;fall=null;cache=null;seen=new Set();banner=null}
 function planEvents(){
  clearEvents()
  if(w>1&&w%5===1)seen.clear()
  if(w>1||Math.random()<.4)schedule.push(4+Math.random()*7)
  if(w>=4&&Math.random()<.5)schedule.push(17+Math.random()*7)
+ planRaids()
 }
 function triggerEvent(id){
  seen.add(id)
@@ -4580,6 +4785,7 @@ function updateEvents(dt){
   else schedule[0]=waveTime+3
  }
 
+ if(!escape)runRaids()
  updateChopper(dt)
 }
 // Hidden cash lasts 30 seconds from when it appears, whether or not a wave is on.
@@ -4652,6 +4858,12 @@ function hitDrill(){
 }
 function eventMessages(){
  const list=[]
+ if(fall)list.push('Wall collapsing in '+Math.ceil(fall.left)+'s')
+ if(ops.deny)list.push('Extraction denied · No escape until the wave is cleared')
+ if(ops.dry)list.push('Supply disruption · No police drops this wave')
+ if(seizedUntil>t)list.push('Cameras seized · '+Math.ceil(seizedUntil-t)+'s')
+ const hunted=crew.find(p=>p.wanted)
+ if(hunted)list.push('Marked for arrest · '+(coop()?playerName(ownerOf(hunted.who))+'’s ':'')+nameOf(hunted))
  if(empUntil>t)list.push('EMP · Electronics offline for '+Math.ceil(empUntil-t)+'s')
  if(crane?.to!=null)list.push('Crane landing at '+cranePads[crane.to][0]+' in '+Math.ceil(crane.left)+'s · Clear the red area')
  if(jammed)list.push(forSite('Drill jammed · Click it to clear it · '+Math.ceil(jammed/jamHit())+' to go · No lock opens while it is stuck'))
@@ -5435,6 +5647,8 @@ function drawRanges(){
   for(const range of rangesOf(a))drawRange(a,range,false)
  }
 }
+// What other Medics can still give a Medic this wave. The 100 HP is shared by all of them.
+const medicRoom=p=>p.k!=='medic'?Infinity:p.medWave===w?100-p.medHealed:100
 const onDuty=a=>!spinning(a)&&!incapacitated(a)&&a!==countSafe.busy
 const inReach=(a,b,r)=>dist(a,b)<=r&&visible(a,b)
 function engineerCover(box){
@@ -5533,11 +5747,13 @@ function specialistStep(a,dt){
  a.readyAt=t+.25
  if(k==='medic'){
   const health=p=>p===base?hp/100:p.life/p.top
-  const hurt=[base,...crew].filter(p=>p!==a&&!(p===base&&base.aboard)&&health(p)<1&&inReach(a,p,medReach(a))).sort((u,v)=>health(u)-health(v)).slice(0,1+fxMax(m,'hands'))
+  const hurt=[base,...crew].filter(p=>p!==a&&medicRoom(p)>0&&!(p===base&&base.aboard)&&health(p)<1&&inReach(a,p,medReach(a))).sort((u,v)=>health(u)-health(v)).slice(0,1+fxMax(m,'hands'))
   if(!hurt.length)return
   const plates=fxMax(m,'healArmor')
   for(const p of hurt){
-   heal(p,tune.heal+fxSum(m,'heal'))
+   const amount=Math.min(tune.heal+fxSum(m,'heal'),medicRoom(p))
+   if(p.k==='medic'){p.medHealed=(p.medWave===w?p.medHealed:0)+Math.min(amount,p.top-p.life);p.medWave=w}
+   heal(p,amount)
    if(plates&&p!==base&&(p.armor||0)<25){p.armor=Math.min(25,(p.armor||0)+plates);p.armorTop=Math.max(p.armorTop||0,25)}
   }
   a.readyAt=t+3-interval
@@ -7059,6 +7275,7 @@ let pendingDecision=null
 
 function chooseAction(kind){
  if(decision.open||done)return
+ if(kind==='escape'&&denied())return note('Extraction denied · Clear the wave first')
  if(w&&!running&&kind==='go')skipAutoReady()
  if(coop()&&votes[seatOf()]===kind)return act('cancel')
  const outside=kind==='drive'?crew.filter(a=>dist(a,escape.zone)>=40):[]
@@ -7088,7 +7305,7 @@ const sittingOut=()=>coop()&&w>0&&!voters().includes(seatOf())
 function settleVotes(){
  if(!isHost()||!inJob||done||!w||halted())return
  const agreed=kind=>voters().every(seat=>votes[seat]===kind)
- if(!escape&&agreed('escape'))startEscape()
+ if(!escape&&!denied()&&agreed('escape'))startEscape()
  else if(!escape&&!running&&agreed('go'))nextWave()
  else if(escape&&canDrive()&&agreed('drive')){votes={};driveOff()}
 }
@@ -7108,13 +7325,14 @@ function hearVotes(){
 }
 // Guests hear these too, because each screen listens to its own copy of the job.
 let heardJam=false,heardDark=false,heardLate=false
-let heardCrane=null,heardDrop=0
+let heardCrane=null,heardDrop=0,heardFall=0
 function hearScene(){
  const jam=jammed>0,dark=backupTime>0
  if(jam&&!heardJam)sound.cue('jam')
  if(dark&&!heardDark)sound.cue('dark')
  if(crane?.to!=null&&heardCrane!==crane.n)sound.cue('crane')
- if((crane?.n||0)>heardDrop)sound.cue('thud')
+ if((crane?.n||0)>heardDrop||fallen>heardFall)sound.cue('thud')
+ heardFall=fallen
  heardCrane=crane?.to!=null?crane.n:null;heardDrop=crane?.n||0
  const late=!!escape?.late
  if(late&&!heardLate)sound.cue('leave')
@@ -7324,7 +7542,8 @@ function seesDecoy(a){
 const crewPace=a=>94*skillSpeed(a.who)*bagPace(a)
 function step(dt){
 t+=dt
-for(let a of crew)if(!(a.blind>t))walk(a,crewPace(a)*dt)
+for(let a of crew)if(!pinned(a))walk(a,crewPace(a)*dt)
+if(fall)fallStep(dt)
 if(slots)tickSlots()
 if(packs.length)takePacks()
 if(vests)takeVests()
@@ -7410,8 +7629,11 @@ if(loadout.has('decoy')&&a.k!=='drone'&&(a.distracted||0)<3&&dist(a,decoy)<165&&
 const detected=cameras.filter(cam=>noticesCamera(a,cam,dt))
 const nearest=(u,v)=>dist(a,u)-dist(a,v)
 const mark=a.k==='drone'?null:crew.filter(p=>p.markUntil>t&&inLight(a,p)).sort(nearest)[0]
-const heavyTarget=a.role==='piercer'&&crew.filter(p=>p.k==='jugger'&&visible(a,p)).sort(nearest)[0]
-const b=heavyTarget||(mark&&visible(a,mark)?mark:crew.filter(p=>(p.k!=='assassin'||p.markUntil>t||dist(a,p)<=spotRange(p))&&visible(a,p)).sort((u,v)=>targetRank(u)-targetRank(v)||nearest(u,v))[0]||detected.sort(nearest)[0]||base)
+const wanted=crew.find(p=>p.wanted&&visible(a,p)&&(p.k!=='assassin'||p.markUntil>t||dist(a,p)<=spotRange(p)))
+const heavyTarget=a.role==='piercer'&&(wanted?wanted.k==='jugger'&&wanted:crew.filter(p=>p.k==='jugger'&&visible(a,p)).sort(nearest)[0])
+// A second grenade on someone who has just been knocked down does nothing, so Grenadiers look for a fresh target.
+const fresh=a.role==='grenadier'&&crew.filter(p=>p.k!=='assassin'&&!(p.steadyUntil>t)&&visible(a,p)).sort(nearest)[0]
+const b=wanted||heavyTarget||fresh||(mark&&visible(a,mark)?mark:crew.filter(p=>(p.k!=='assassin'||p.markUntil>t||dist(a,p)<=spotRange(p))&&visible(a,p)).sort((u,v)=>targetRank(u)-targetRank(v)||nearest(u,v))[0]||detected.sort(nearest)[0]||base)
 if(a.shield){
  const face=visible(a,b)?b:a.path[0]
  if(face)a.facing=Math.atan2(face.y-a.y,face.x-a.x)
@@ -7421,7 +7643,9 @@ seekCover(a,b)
 if(a.role==='sniper'&&aimLaser(a,b,dt))continue
 if(a.cd<=0&&visible(a,b)){
  const scoped=a.role==='sniper'
- a.cd=officerDelay(a.role)*(a.rally>t?.85:1)
+ const near=a.role==='firearms'&&dist(a,b)<=shotgunReach
+ a.cd=officerDelay(a.role,near)*(a.rally>t?.85:1)
+ if(a.role==='grenadier'){a.shells=(a.shells||2)-1;if(!a.shells)a.cd=4}
  if(shoot(a,b)){
   if(b===base){damage(base,(scoped?12:base.markUntil>t?10:5)*a.hits);bagHit()}
   else if(b.k==='cam'){
@@ -7433,19 +7657,19 @@ if(a.cd<=0&&visible(a,b)){
    }
   }
   else if(combatRoll(b));
-  else if(hurtCrew(b,officerDamage(a.role,a.hits,heavyTarget)*traitMul(b.who,'hurt'),heavyTarget ? .6 : 0)){crew.splice(crew.indexOf(b),1);if(sel===b)sel=null;jailed++;arrested(b)}
-  else if(b.life<=b.top*.25)b.closeCall=true
+  else if(hurtCrew(b,officerDamage(a.role,a.hits,heavyTarget,near)*traitMul(b.who,'hurt'),heavyTarget ? .6 : 0)){crew.splice(crew.indexOf(b),1);if(sel===b)sel=null;jailed++;arrested(b)}
+  else{if(b.life<=b.top*.25)b.closeCall=true;if(a.role==='grenadier')knock(b)}
  }
 }
 const xBefore=a.x,yBefore=a.y
-coordinatedAdvance(a,b,mark,dt*(a.rally>t?1.18:1))
+coordinatedAdvance(a,b,a.k==='drone'?null:wanted||mark,dt*(a.rally>t?1.18:1)*(a.role==='hazmat'&&gasAt(a)?1.35:1))
 if(a.via&&dist(a,a.via[0])<30){a.via.shift();if(!a.via.length)a.via=null}
 a.moving=a.x!==xBefore||a.y!==yBefore
 }
 if(cops.some(a=>a.gone))cops=cops.filter(a=>!a.gone)
 if(hp<=0&&!base.lost&&!loseCracker()){hp=0;jailed++;finish(true)}
 else if(base.lost&&!crew.length&&!escape.aboard.length)finish(true)
-else if(!escape&&!left&&!cops.length){const vaultText=vaultWave();packHidden();for(const d of openings())d.remaining=Math.max(0,(d.remaining||0)-1);base.defending=false;for(const p of [...crew,base])p.blind=p.gassed=0;hazards=hazards.filter(h=>h.lastWave>w&&h.delay<=0);downed=[];clouds=[];sightVersion++;running=false;backupTime=0;clearEvents();if(mission===0&&w>=10&&!hidden.open){hidden.open=true;announce('HIDDEN VAULT','A second vault is open in the top right · Leave someone beside it to pack',true)}for(let a of crew)waveSurvived(a)
+else if(!escape&&!left&&!cops.length){const vaultText=vaultWave();packHidden();for(const d of openings())d.remaining=Math.max(0,(d.remaining||0)-1);base.defending=false;for(const p of [...crew,base])p.blind=p.gassed=p.downUntil=0;hazards=hazards.filter(h=>h.lastWave>w&&h.delay<=0);downed=[];clouds=[];sightVersion++;running=false;backupTime=0;clearEvents();if(mission===0&&w>=10&&!hidden.open){hidden.open=true;announce('HIDDEN VAULT','A second vault is open in the top right · Leave someone beside it to pack',true)}for(let a of crew)waveSurvived(a)
  save()
  if(loadout.has('med'))for(const a of [...crew,base]){const short=a===base?80-hp:a.top*.8-a.life;if(short>0)heal(a,short)}
  policeFor=partySize()
@@ -7535,7 +7759,8 @@ for(const cam of cameras){
  rect(cam.x-10,cam.y+11,Math.ceil(20*cam.power/batteryLife),4,cam.power>10?mint:'#ffae46')
  if(cam.life<cameraMax(cam)){rect(cam.x-10,cam.y+17,20,3,ink);rect(cam.x-10,cam.y+17,20*cam.life/cameraMax(cam),3,'#ff7474')}
  if(loadout.has('spares'))for(let i=0;i<3-(cam.swaps||0);i++)rect(cam.x-16,cam.y+13-i*5,3,4,mint)
- if(!cameraOn(cam)){rect(cam.x-11,cam.y-10,22,15,ink);label('OFF',cam.x,cam.y+1,'#ff906a',10)}
+ if(seizedUntil>t){rect(cam.x-20,cam.y-10,40,15,ink);label('SEIZED',cam.x,cam.y+1,'#ff5c5c',10);ring(cam.x,cam.y,18+2*Math.sin(t*9),'#ff5c5c')}
+ else if(!cameraOn(cam)){rect(cam.x-11,cam.y-10,22,15,ink);label('OFF',cam.x,cam.y+1,'#ff906a',10)}
  if(backupTime&&nightVision(cam))label('NVG',cam.x,cam.y-15,mint,10)
  else if(station('powerbox',cam))label('PWR',cam.x,cam.y-15,mint,9)
 
@@ -7555,7 +7780,9 @@ for(const p of [base,...crew]){
 for(let a of [...crew,...cops.filter(spotted)]){
  if(a.who)drawSpecialist(a)
  if(a.who&&coop())ownerRing(a)
- unit(a)
+ if(a.wanted){ring(a.x,a.y,21+2*Math.sin(t*6),'#ff4a5a');rect(a.x-27,a.y+15,54,13,ink);label('WANTED',a.x,a.y+25,'#ff6b78',10)}
+ if(a.who&&a.downUntil>t){c.save();c.translate(a.x,a.y);c.rotate(Math.PI/2);unit({...a,x:0,y:0,lv:0});c.restore()}
+ else unit(a)
  if(a.frozenUntil>t)ring(a.x,a.y,14,'#6edde9')
  else if(a.slowUntil>t)ring(a.x,a.y,12,'#ffae57')
  if(a.max&&a.k!=='drone'&&spotBonus(base,a)>1){rect(a.x-1,a.y-24,3,3,'#6edde9');rect(a.x-3,a.y-22,7,1,'#6edde9')}
@@ -7610,8 +7837,8 @@ for(const k in kits){
  const n=kitsLeft(k),text='+'+kits[k].amount+' '+kits[k].what+' · '+n+' left',small=$('#'+k+' small')
  if(small.textContent!==text)small.textContent=text
 }
-put($('#go'),'disabled',!!(escape?base.aboard?!canHaul()&&(sittingOut()||!canDrive()):!bagsOutside():running||!w&&coop()&&!allFunded||sittingOut()));put($('#out'),'disabled',!!(!w&&coop()&&!allFunded||!escape&&sittingOut()))
-const outText=escape&&base.aboard&&!base.lost&&!crew.length&&escape.ground.length?'Recover bag':escape?(coop()?'My crew to van':'Crew to van'):w?actionLabel('escape','Escape'):actionLabel('back','Leave setup')
+put($('#go'),'disabled',!!(escape?base.aboard?!canHaul()&&(sittingOut()||!canDrive()):!bagsOutside():running||!w&&coop()&&!allFunded||sittingOut()));put($('#out'),'disabled',!!(!w&&coop()&&!allFunded||!escape&&sittingOut()||denied()))
+const outText=escape&&base.aboard&&!base.lost&&!crew.length&&escape.ground.length?'Recover bag':escape?(coop()?'My crew to van':'Crew to van'):denied()?'Escape blocked':w?actionLabel('escape','Escape'):actionLabel('back','Leave setup')
 if($('#out').textContent!==outText)$('#out').textContent=outText
 put($('#up'),'disabled',!sel||sel===base||!upgradeFee(sel)||money<upgradeFee(sel))
 }
@@ -8132,13 +8359,14 @@ function startMission(i,boost=teamLoot(),party=partySize()){
  setupKit()
  mission=i;setArea(...mapSize(i));solids.length=0;c=bg.getContext('2d');bankFloor();planTacticalEntry();if(loadout.has('decoy'))block(decoy.x-17,decoy.y-18,34,35,true);c=ctx;fixedCount=solids.length
  techObstacles.splice(0,techObstacles.length-2,...solids);delete base.view
+ cracks=[]
  // The second vault has the same two pillars beside its door.
  if(area.secs>1){const x=area.pitch+area.m;techObstacles.unshift({l:x-79,r:x-33,u:-6,d:100},{l:x+33,r:x+79,u:-6,d:100})}
  $('#rooms').hidden=area.secs<2;$('#play').classList.toggle('linked',area.secs>1)
  batteryLife=(loadout.has('cells')?75:45)+(partyHas('workshop')?15:0)
  $('#cam small').textContent=cameraText()
  siteTitle()
- reset();drillLeft=loadout.has('drill')?lockSkip():0;tip=side().task+' · Select crew and click the gold marker during a wave';until=9;if(i===7){tip='Two floors · Click the pictures under the map or press E to look around · The keycard is in the basement';until=12}if(i===3){tip='Select crew · Click the count room safe for loot or the gold 777 to bet job cash from wave 1';until=9}if(i===4){tip='Bigger map · Some police come through the rooms instead of the main route';until=9}if(i===6){tip='Hold the gaps between carriages · Some police walk round the trains';until=9}if(i===5){tip='Biggest map · Three police routes from every door';until=9}if(i==='custom'){tip=(sandbox?.editor?'Playtest · Nothing you win or lose here is kept':'Custom map · Escape to add your winnings to your map cash')+' · Start the wave when you are ready';until=9}if(i===9){tip='The crane drops a container on a random pad at wave 1, then every 30 seconds · Stay off the pads when it moves';until=12}inJob=true;$('#hub').hidden=true;$('#play').hidden=false;smoothMap();draw(0);startStream()
+ reset();if(!isGuest())cracks=pickCracks();drillLeft=loadout.has('drill')?lockSkip():0;tip=side().task+' · Select crew and click the gold marker during a wave';until=9;if(i===7){tip='Two floors · Click the pictures under the map or press E to look around · The keycard is in the basement';until=12}if(i===3){tip='Select crew · Click the count room safe for loot or the gold 777 to bet job cash from wave 1';until=9}if(i===4){tip='Bigger map · Some police come through the rooms instead of the main route';until=9}if(i===6){tip='Hold the gaps between carriages · Some police walk round the trains';until=9}if(i===5){tip='Biggest map · Three police routes from every door';until=9}if(i==='custom'){tip=(sandbox?.editor?'Playtest · Nothing you win or lose here is kept':'Custom map · Escape to add your winnings to your map cash')+' · Start the wave when you are ready';until=9}if(i===9){tip='The crane drops a container on a random pad at wave 1, then every 30 seconds · Stay off the pads when it moves';until=12}inJob=true;$('#hub').hidden=true;$('#play').hidden=false;smoothMap();draw(0);startStream()
 }
 const lossText=n=>paidIn&&n&&!sandbox?.editor?'Job abandoned · Total loss '+cashText(n)+'.':''
 function leaveSetup(msg=''){if(isHost())send({type:'wait'});hub(1,msg)}
@@ -9078,7 +9306,7 @@ updateBar.lastElementChild.onclick=()=>location.replace(location.pathname+'?buil
 checkUpdate();setInterval(checkUpdate,120000)
 addEventListener('focus',checkUpdate)
 // Raise this when old and new builds cannot play together. Rooms compare it before anything else.
-const netVersion=64
+const netVersion=65
 // The room code is a short alias for the normalized name. Neither is a password.
 const roomBytes=s=>new TextEncoder().encode(s)
 async function roomAlias(name){
@@ -9338,6 +9566,7 @@ function perform(kind,p,id=acting?.hit){
  if(kind==='start'&&!w&&!running&&(!coop()||allFunded)&&approve(kind))nextWave()
  if(kind==='go'&&w&&!running&&!escape&&approve(kind))nextWave()
  if(kind==='force'&&canForce())nextWave()
+ if(kind==='escape'&&denied())return note('Extraction denied · Clear the wave first')
  if(kind==='escape'&&!escape&&w&&approve(kind))startEscape()
  if(kind==='back'&&!w&&approve(kind))leaveSetup()
  if(kind==='board'&&escape)everyoneToVan()
@@ -9383,7 +9612,7 @@ const told_=()=>shared?.n
 const near=v=>Math.round(v*10)/10
 const points=path=>path?.map(p=>({x:near(p.x),y:near(p.y),...p.stop?{stop:1}:{}}))||[]
 const some=(a,keys)=>Object.fromEntries(keys.map(k=>[k,a[k]]))
-const crewKeys=['lead','form','num','bomb','facing','id','k','lv','life','top','armor','armorTop','dir','blind','gassed','markUntil','bags','toVan','helping','toSafe','cargo']
+const crewKeys=['downUntil','steadyUntil','wanted','lead','form','num','bomb','facing','id','k','lv','life','top','armor','armorTop','dir','blind','gassed','markUntil','bags','toVan','helping','toSafe','cargo']
 const copKeys=['swag','laser','rally','id','k','role','shield','facing','kits','life','max','dir','slowUntil','frozenUntil','spotUntil','scanTime']
 const camKeys=['by','paid','phase','wide','swaps','nvg','upgraded','id','k','lv','heading','life','power','glitch','x','y']
 const gearKeys=['by','paid','phase','upgraded','id','k','heading','charge','ready','alert','x','y']
@@ -9451,6 +9680,7 @@ function packState(){
  const at=a=>({x:near(a.x),y:near(a.y)})
  return {
   slots,slotReady,slotRecap,
+  ops,seizedUntil,cracks,fallen,fall,
   t,batteryLife,empUntil,allFunded,votes,earned,committedCut,hp,w,running,left,work,bonusLoot,jailed,vests,backupTime,forecast,waveTime,jammed,
   kitUses,packs:packs.map(at),
   banner,cache,hazards:hazards.map(h=>some(h,['x','y','kind','radius','delay','life','lastWave'])),clouds,downed:downed.map(at),
@@ -9586,7 +9816,9 @@ function applyState(r,d){
  if(!held)cutRows=d.cutRows
  slots=d.slots;slotReady=d.slotReady;slotRecap=d.slotRecap
  if(!held){kitUses=d.kitUses;money=d.money;committedCut=d.committedCut}
- if(clouds.length!==d.clouds.length)sightVersion++
+ ;({ops,seizedUntil,cracks,fall}=d)
+ while(fallen<d.fallen&&fallen<cracks.length)crackWall()
+ if(clouds.map(o=>o.x+','+o.y).join()!==d.clouds.map(o=>o.x+','+o.y).join())sightVersion++
  clouds=d.clouds
  if(d.chopper){chopper??={};chopper.left=d.chopper.left;chopper.spotted=d.chopper.spotted;glide(chopper,d.chopper.x,d.chopper.y)}else chopper=null
  d.walls.forEach((open,i)=>{if(open&&!weakWalls[i].open){breach=weakWalls[i];openWall()}})
@@ -9647,7 +9879,7 @@ function applyState(r,d){
 // A guest's own crew move on their screen at once, then settle where the host has them.
 const leads=a=>!!a.who&&mine(a)
 function walkAhead(a,dt){
- if(!(a.blind>t))walk(a,crewPace(a)*dt)
+ if(!pinned(a))walk(a,crewPace(a)*dt)
  if(area.secs>1&&secAt(a.hx)!==secAt(a.x))return
  const gap=Math.hypot(a.hx-a.x,a.hy-a.y),pull=Math.min(1,dt*(a.path?.length?gap>36?4:0:8))
  a.x+=(a.hx-a.x)*pull;a.y+=(a.hy-a.y)*pull
