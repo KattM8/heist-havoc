@@ -293,14 +293,9 @@ body:has(#hub:not([hidden])){background:radial-gradient(ellipse at 52% 28%,#2031
 #cards.store .researchTabs{grid-column:1/-1;display:flex;gap:6px;flex-wrap:wrap}
 #cards.store .researchTabs button{width:auto;flex:1 1 145px;padding:10px 12px}
 #cards.store .researchTabs [aria-pressed=false]{background:#192537;color:#b8cbe0;border-color:#35465a}
-#cards.store .nvgResearch{grid-column:1/-1;display:flex;align-items:center;gap:14px;padding:12px 16px;border:1px solid #387965;border-radius:12px;background:#102b2b}
-.nvgResearch div{display:grid;gap:3px;flex:1}
-.nvgResearch small{color:#74edbd;font:bold 11px monospace}
-.nvgResearch span{color:#c4d9dd;font-size:14px;line-height:1.4}
-#cards.store .nvgResearch button{margin:auto 0;width:auto;white-space:normal}
-@media(max-width:710px){#cards.store .nvgResearch{flex-wrap:wrap}#cards.store .nvgResearch button{width:100%}}
+.nvgNode:before{display:none}
 .techTree{grid-column:1/-1;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px}
-.techLane{display:grid;grid-template-rows:auto repeat(3,1fr);gap:19px}
+.techLane{display:grid;grid-template-rows:auto repeat(4,1fr);gap:19px}
 #hub .techLane header{padding:9px 12px;margin:0;border:0;border-bottom:2px solid var(--tone);color:var(--tone);display:flex;align-items:center;justify-content:space-between;font-size:17px;background:#121e30;border-radius:8px 8px 0 0}
 .techLane header span{font:bold 13px monospace}
 .techNode{position:relative;display:flex;flex-direction:column;padding:14px;border:1px solid #34475d;border-radius:11px;background:#121e30}
@@ -775,9 +770,12 @@ body.partyWaits #hub{padding-bottom:84px}dialog:has(>#waiting:not([hidden])):aft
 
 </style><script>
 // release.ps1 counts this up with every release. Do not change it by hand.
-const buildNumber=112
+const buildNumber=115
 // The Updates tab, newest first. Every release adds a line here for its own build number, in plain words for players.
 const updates=[
+ [115,'Jammer batteries',['Drone jammers no longer vanish when they run out. Click one and fit a new battery for $50. Engineers can bring a flat one back too.']],
+ [114,'Brighter mirrors',['Mirrors now throw floodlight twice as far in a blackout, and the beam is much brighter. Put the mirror inside the floodlight and aim it down a dark lane.']],
+ [113,'Night vision in the tech tree',['Camera night vision (NVG) now sits in the Surveillance column of the tech tree. It still costs $850 and needs Armoured casing first.']],
  [112,'Purple gas stays dangerous',['From wave 16, purple gas can linger for two waves. It keeps damaging crew between waves, so move out before planning your next move.']],
  [111,'Police tracking and drone defence',['K9 marks last 12 seconds and ignore jammers. Drones mark for 8 seconds. Helicopter marks last 30 seconds. The countdown starts when tracking stops.','Hackers destroy nearby drones instead of jamming police guns and shields. Existing Hacker training carries over.','Police Deck shows the weapon and gear for each unit.']],
  [110,'Cleaner mission cards',['Mission cards now focus on the objective, reward and your best payout.','Shorter instructions in Crew, Classes and match setup.']],
@@ -875,9 +873,9 @@ const equipment={
  fort:{cost:125,r:0,color:'#7fcfff',cap:Infinity,hint:'180 HP · Up to 80% cover · Scroll to turn'},
  
  powerbox:{cost:125,r:145,color:'#ffc95a',cap:Infinity,hint:'Powers cameras and jammers without battery drain · Keeps cameras on during outages'},
- mirror:{cost:25,r:150,color:'#aabfff',cap:Infinity,hint:'Place at a corner, then aim · A crew member must see the mirror'},
+ mirror:{cost:25,r:150,color:'#aabfff',cap:Infinity,hint:'See round corners while crew can see the mirror. In a blackout, put it in a floodlight and it throws the light where it faces.'},
  mat:{cost:25,r:36,cap:5,color:'#ffae57',hint:'Slows ground police for 3s · 5 uses'},
- jam:{cost:100,r:120,cap:45,color:'#b697ff',hint:'Blocks drone and helicopter marks for 45 combat seconds. K9s can still track you.'},
+ jam:{cost:100,r:120,cap:45,color:'#b697ff',hint:'Blocks drone and helicopter marks for 45 combat seconds. K9s can still track you. Click it to fit a new battery for $50.'},
  ammo:{cost:125,r:94,cap:Infinity,color:'#ffdc64',hint:'Crew in range fires 25% faster · Never runs out'},
  aid:{cost:150,r:85,cap:10,color:'#60f4b4',hint:'Restores 20 HP every 3s to one injured teammate · 10 uses'}
 }
@@ -894,7 +892,15 @@ function noticesCamera(officer,cam,dt){
  officer.scans.set(cam,elapsed+dt)
  return elapsed+dt>=1.5
 }
+// The jammer this player has clicked. It is only for the battery button, so sel stays crew, a camera or the base.
+let jamPick=null
+const jammerBattery=50
 function replaceBattery(){
+ const jam=acting?acting.hit&&devices.find(d=>d.k==='jam'&&d.id===acting.hit):sel?null:jamPick
+ if(jam){
+  if(jam.charge>=gearCap(jam)||money<jammerBattery)return
+  money-=jammerBattery;jam.charge=gearCap(jam);return note('Fresh jammer battery · '+jam.charge+' seconds')
+ }
  if(sel?.k!=='cam'||sel.power>=batteryLife||money<25)return
  money-=25;sel.power=batteryLife;note('Fresh battery · '+batteryLife+' seconds of coverage')
 }
@@ -1228,15 +1234,15 @@ const nightVision=a=>a.k==='cam'&&a.nvg&&cameraOn(a)
 function inLight(a,b){
  return !backupTime||a.k==='van'||nightVision(a)||dist(a,b)<=nightSight(a)||devices.some(d=>d.k==='light'&&onlineGear('light')&&reaches(d,b))||inGlow(b)
 }
-// A mirror inside a floodlight's range throws a dimmer beam the way it faces, half as far.
+// A mirror inside a floodlight's range throws a beam the way it faces, as far as the floodlight reaches.
 const lamp=m=>m.k==='mirror'&&onlineGear('light')?devices.find(d=>d.k==='light'&&reaches(d,m)):null
 const inGlow=p=>devices.some(m=>{
  const l=lamp(m)
- return !!l&&dist(m,p)<=gearRange(l)/2&&Math.abs(relativeAngle(Math.atan2(p.y-m.y,p.x-m.x),m.heading))<=cone(m)&&lineClear(m,p)
+ return !!l&&dist(m,p)<=gearRange(l)&&Math.abs(relativeAngle(Math.atan2(p.y-m.y,p.x-m.x),m.heading))<=cone(m)&&lineClear(m,p)
 })
 function glowPath(m,l){
  m.beam??={k:'mirror'}
- return sightPath(Object.assign(m.beam,{x:m.x,y:m.y,heading:m.heading}),gearRange(l)/2)
+ return sightPath(Object.assign(m.beam,{x:m.x,y:m.y,heading:m.heading}),gearRange(l))
 }
 function visible(a,b){
  return inLight(a,b)&&(a===base?lineClear(b,base):lineClear(a,b))
@@ -1464,7 +1470,7 @@ function paintFog(beams,views){
  fog.fillRect(0,0,area.w,area.h)
  fog.globalCompositeOperation='destination-out'
  fog.fillStyle='#fff';fog.setTransform(1,0,0,1,-viewX(),0)
- fog.globalAlpha=.25
+ fog.globalAlpha=.7
  for(const path of beams)fog.fill(path)
  fog.globalAlpha=1
  for(const path of views)fog.fill(path)
@@ -2430,9 +2436,9 @@ const upgradedHints={
  medkit:'Heal 50 HP · 4 per job',platekit:'Add 50 armour · 4 per job',
  cam:'75 HP · 45s base battery',door:'Shuts a door for 2 waves · One at a time',
  bar:'90 HP · Up to 70% crew cover',fort:'180 HP · Up to 90% crew cover',
- sensor:'Motion alerts · +25% range',light:'Floodlight · +25% range',mirror:'60° view · +25% range',
+ sensor:'Motion alerts · +25% range',light:'Floodlight · +25% range',mirror:'60° view · +25% range · Bounces floodlight in blackouts',
  powerbox:'Local power · +25% range',mat:'−60% speed · 8 uses',
- dummy:'Draws fire · 105 HP',smoke:'Blocks sight for both sides · 9s',jam:'Blocks drone and helicopter marks · 60s',
+ dummy:'Draws fire · 105 HP',smoke:'Blocks sight for both sides · 9s',jam:'Blocks drone and helicopter marks · 60s · New battery $50',
  ammo:'+25% fire rate · +25% range',aid:'+20 HP every 2s · 12 uses'
 }
 const kitsLeft=(k,seat=seatOf())=>kitLimit(k)-(kitUses[seat+k]||0)
@@ -2682,14 +2688,15 @@ function buyResearch(branch,i){
  if(button){button.parentElement.tabIndex=-1;button.parentElement.focus({preventScroll:true})}
 }
 const nvgCost=850
+// An optional extra at the foot of the Surveillance lane. It needs only tier 1, so it is not a fourth tier.
 function cameraResearch(){
- const card=document.createElement('section'),home=profile.home
- card.className='nvgResearch'
- card.innerHTML='<canvas></canvas><div><small>SURVEILLANCE · OPTIONAL</small><strong>Camera night vision (NVG)</strong><span>Full sight during blackouts. Needs Backup generator or a nearby portable generator. EMP still shuts cameras down.</span></div><button></button>'
+ const card=document.createElement('div'),home=profile.home,open=home.research.optics>0
+ card.className='techNode nvgNode '+(home.nvg?'complete':open?'ready':'locked')
+ card.innerHTML='<div class="techName"><canvas></canvas><div><small>OPTIONAL</small><strong>Night vision (NVG)</strong></div></div><p>Cameras keep full sight in blackouts. Needs a Backup generator or a portable generator nearby.</p><button class="techBuy"></button>'
  kitIcon(card.querySelector('canvas'),'cam')
  const b=card.querySelector('button')
- b.textContent=home.nvg?'✓ Researched':!home.research.optics?'Requires Armoured casing · '+cashText(nvgCost):'Research NVG · '+cashText(nvgCost)
- b.disabled=home.nvg||!home.research.optics||profile.cash<nvgCost
+ b.textContent=home.nvg?'✓ Researched':!open?'Requires tier 1 · '+cashText(nvgCost):profile.cash<nvgCost?'Need '+cashText(nvgCost-profile.cash)+' more · '+cashText(nvgCost):'Research · '+cashText(nvgCost)
+ b.disabled=home.nvg||!open||profile.cash<nvgCost
  b.onclick=()=>{
   if(inJob||hubTab!==4||!showResearch||home!==profile.home||home.nvg||!home.research.optics||profile.cash<nvgCost)return
   profile.cash-=nvgCost;home.nvg=true;save();hub(4,'Camera night vision researched')
@@ -2701,11 +2708,11 @@ function researchPage(cards){
  $('#intro').textContent='Buy permanent upgrades with stash cash. Start at the top of any branch. Research applies to gear you place. Unlock and equip the gear separately.'
  const tree=document.createElement('section')
  tree.className='techTree'
- cards.append(cameraResearch(),tree)
+ cards.append(tree)
  for(const [id,[name,color,nodes]] of Object.entries(equipmentTree)){
   const level=profile.home.research[id],lane=document.createElement('div')
   lane.className='techLane';lane.style.setProperty('--tone',color)
-  lane.innerHTML='<header><strong>'+name+'</strong><span>'+level+' / '+nodes.length+'</span></header>'
+  lane.innerHTML='<header><strong>'+name+'</strong><span>'+(level+(id==='optics'&&profile.home.nvg?1:0))+' / '+(nodes.length+(id==='optics'?1:0))+'</span></header>'
   nodes.forEach(([title,tools,desc],i)=>{
    const cost=techCost[i],owned=i<level,ready=i===level
    const el=document.createElement('div')
@@ -2726,6 +2733,7 @@ function researchPage(cards){
    b.onclick=()=>buyResearch(id,i)
    el.append(b);lane.append(el)
   })
+  if(id==='optics')lane.append(cameraResearch())
   tree.append(lane)
  }
 }
@@ -2742,7 +2750,7 @@ function specialsShop(cards){
   jump.textContent=k==='cam'&&profile.home.research.optics?(profile.home.nvg?'✓ Night vision':'Research NVG')+' ↗':(researched(k)?'✓ ':'')+info.title+' · Tier '+info.rank+' ↗'
   jump.onclick=()=>{
    showResearch=true;hub(4)
-   const node=k==='cam'&&profile.home.research.optics?$('.nvgResearch'):$('#research-'+info.branch+'-'+(info.rank-1)).parentElement
+   const node=k==='cam'&&profile.home.research.optics?$('.nvgNode'):$('#research-'+info.branch+'-'+(info.rank-1)).parentElement
    node.scrollIntoView({block:'center'});node.tabIndex=-1;node.focus({preventScroll:true})
   }
   card.querySelector('p').after(jump)
@@ -5107,7 +5115,7 @@ function repairGear(a){
    d.power=Math.min(batteryLife,d.power+8*amount);d.glitch=0
   }else{
    const cap=gearCap(d)
-   if(!Number.isFinite(cap)||d.charge>=cap||d.charge<=0)continue
+   if(!Number.isFinite(cap)||d.charge>=cap||d.charge<=0&&d.k!=='jam')continue
    d.charge=Math.min(cap,d.charge+Math.ceil(cap*.2)*amount)
   }
   const y=Math.max(16,d.y-lift)
@@ -5558,7 +5566,7 @@ function cameraIcon(a){
 }
 const cameraSpace=p=>floor(p)&&![...crew,...cameras,...devices].some(a=>dist(a,p)<23)
 function deviceIcon(p){
- const {x,y,k}=p,{color,cap}=equipment[k]
+ const {x,y,k}=p,{color}=equipment[k]
  rect(x-12,y-9,24,19,ink);rect(x-10,y-7,20,15,color);rect(x-8,y-5,16,11,'#1e2d40')
  if(k==='dummy'){
   unit({x,y:y-2,k:'gun'});rect(x-10,y+6,21,3,color)
@@ -5586,7 +5594,7 @@ function deviceIcon(p){
   for(const r of [6,10]){c.beginPath();c.arc(x,y-10,r,Math.PI*1.2,Math.PI*1.8);c.strokeStyle=color;c.stroke()}
  }
  if(Number.isFinite(p.charge)){
-  rect(x-12,y+10,24,5,ink);rect(x-11,y+11,Math.ceil(22*p.charge/cap),3,color)
+  rect(x-12,y+10,24,5,ink);rect(x-11,y+11,Math.ceil(22*Math.min(1,p.charge/gearCap(p))),3,color)
  }
 }
 function toggleGear(open){
@@ -5654,7 +5662,7 @@ function updateDevices(dt){
   }
   if(d.k==='jam'){
    for(const p of [base,...crew])if(p.markUntil>t&&reaches(d,p))p.markUntil=p.trailUntil>t?p.trailUntil:0
-   if(!station('powerbox',d))d.charge=Math.max(0,d.charge-dt)
+   if(!station('powerbox',d)){d.charge=Math.max(0,d.charge-dt);if(!d.charge)note('Jammer flat · Select it to replace the battery')}
   }else if(d.k==='mat'){
    for(const a of cops){
     if(!d.charge)break
@@ -5671,28 +5679,30 @@ function updateDevices(dt){
    }
   }
  }
- devices=devices.filter(d=>d.charge>0)
+ devices=devices.filter(d=>d.charge>0||d.k==='jam')
 }
 function drawDevices(){
  if(mode==='mirror'&&aim&&mouse)pointPlacement(mouse)
  const preview=equipment[mode]&&mode!=='fort'&&mouse?(aim||{...mouse,k:mode,heading:0}):null
- const hover=!mode&&(!sel||shiftHeld)&&mouse&&devices.find(d=>dist(d,mouse)<16)
+ const hover=!mode&&(!sel||shiftHeld)&&mouse&&devices.find(d=>dist(d,mouse)<16)||!mode&&jamPick
  const p=preview?{...preview,upgraded:researched(mode)}:hover
  if(p){
   const spec=equipment[p.k],color=preview&&!deviceSpace(p)?'#ff5362':spec.color
   c.save();if(p.k!=='sensor')c.clip(sightPath(p));disk(p.x,p.y,gearRange(p),color+'22')
   c.setLineDash([5,4]);ring(p.x,p.y,gearRange(p),color);c.restore()
   if(hover){
-   const text=p.k==='jam'?Math.ceil(p.charge)+'s':p.k==='mirror'?(watching(p)?'LIVE':'IDLE'):Number.isFinite(p.charge)?p.charge+' / '+gearCap(p):'READY'
+   const text=p.k==='jam'?p.charge>0?Math.ceil(p.charge)+'s':'FLAT':p.k==='mirror'?(watching(p)?'LIVE':'IDLE'):Number.isFinite(p.charge)?p.charge+' / '+gearCap(p):'READY'
    rect(p.x-21,p.y-32,42,14,ink);label(text,p.x,p.y-22,color,10)
   }
  }
  for(const d of devices){
   const source=lamp(d)
- if(source){c.fillStyle='#ffe16a1c';c.fill(glowPath(d,source))}
+ if(source){c.fillStyle='#ffe16a38';c.fill(glowPath(d,source))}
  if(d.k==='light'&&onlineGear(d.k)){c.save();c.clip(sightPath(d));disk(d.x,d.y,gearRange(d),'#ffe16a25');c.restore()}
   if(d.alert>t&&running){ring(d.x,d.y,18+(t*40)%18,'#ff8966');label('MOTION',d.x,d.y-26,'#ffac76',10)}
   deviceIcon(d)
+  if(d.k==='jam'&&d.charge<=0)label('FLAT',d.x,d.y-22,'#ffae46',10)
+  if(d===jamPick)ring(d.x,d.y,17,'#ffdf65')
  }
  for(const o of clouds){
   rect(o.x-65,o.y-65,130,130,'#647289ac')
@@ -6068,7 +6078,7 @@ function drawHack(){
  c.restore()
 }
 map.onmousemove=e=>{shiftHeld=e.shiftKey;let r=map.getBoundingClientRect();mouse={x:(e.clientX-r.left)*area.w/r.width+viewX(),y:(e.clientY-r.top)*area.h/r.height}}
-function deselect(){aim=sel=mode=null;until=0;squad=[];linking=false;box=null}
+function deselect(){aim=sel=mode=jamPick=null;until=0;squad=[];linking=false;box=null}
 // Put the tool away but keep whoever is selected.
 function dropTool(){aim=mode=null;until=0}
 document.oncontextmenu=e=>{if(!inJob)return;e.preventDefault();deselect()}
@@ -6306,7 +6316,7 @@ map.onmousedown=e=>{
  // Stops the browser's own middle-click scrolling.
  if(e.button===1){e.preventDefault();map.onmousemove(e);return pingHere(mouse)}
  if(e.button!==0)return
- map.onmousemove(e);until=0
+ map.onmousemove(e);until=0;jamPick=null
  if(jammed&&!mode&&!aim&&Math.hypot(mouse.x-siteOff()-area.m-13,mouse.y-62)<48)return act('drill')
  if(linking){
   const lead=crew.filter(a=>dist(a,mouse)<20).sort((a,b)=>dist(a,mouse)-dist(b,mouse))[0]
@@ -6326,6 +6336,8 @@ map.onmousedown=e=>{
  if(!mode&&!aim){
   const under=crew.filter(a=>dist(a,mouse)<15).sort((a,b)=>dist(a,mouse)-dist(b,mouse))[0]
   if(e.shiftKey&&under&&mine(under))return toggleSquad(under)
+  const jam=!under&&!escape&&!e.shiftKey&&devices.find(d=>d.k==='jam'&&dist(d,mouse)<14)
+  if(jam){sel=null;squad=[];jamPick=jam;return}
   if(!under&&(e.shiftKey||!sel)&&!cameras.some(a=>dist(a,mouse)<14)&&!(escape&&!base.aboard&&dist(mouse,base)<18)){
    box={x:mouse.x,y:mouse.y,add:e.shiftKey};return
   }
@@ -6462,7 +6474,7 @@ document.onkeydown=e=>{if(!inJob)return spacePrep(e);if(e.key==='Escape')deselec
 function dropPicked(n){if(sel===base)act('drop',null,n);else eachPicked(()=>act('drop',null,n))}
 $('#takeBtn').onclick=e=>{e.currentTarget.blur();eachPicked(()=>act('take'))}
 $('#dropBtn').onclick=e=>{e.currentTarget.blur();dropPicked(e.shiftKey?2:1)}
-$('#battery').onclick=()=>act('battery')
+$('#battery').onclick=()=>act('battery',null,jamPick?.id)
 $('#force').onclick=()=>act('force')
 // Player 1 can go without players who are away. On wave 1 that is safe: readying up before the job agreed to the cost,
 // and anyone who did not ready up brought nothing.
@@ -6931,14 +6943,15 @@ hearScene()
 if(!drawVote()&&$('#report').textContent!==reportText)$('#report').textContent=reportText
 put($('#door'),'disabled',!!running||doors.some(d=>d.remaining>0))
 $('#status').style.color=cooling()?'#ff996f':''
+if(sel||mode||!devices.includes(jamPick))jamPick=null
 const cameraSelected=sel?.k==='cam'
 if(aim&&mode==='cam'){pointPlacement(mouse);highlightCamera(aim);cameraIcon(aim)}
 else if(mode==='cam'&&mouse&&cameraSpace(mouse))cameraIcon(mouse)
 put($('#force'),'hidden',!canForce())
 drawAutoReady()
-put($('#battery'),'hidden',!cameraSelected)
-put($('#battery'),'textContent','New battery · $25'+(cameraSelected&&loadout.has('spares')?' · '+(3-(sel.swaps||0))+' spare':''))
-put($('#battery'),'disabled',!cameraSelected||sel.power>=batteryLife||money<25)
+put($('#battery'),'hidden',!cameraSelected&&!jamPick)
+put($('#battery'),'textContent',jamPick?'New battery · $'+jammerBattery:'New battery · $25'+(cameraSelected&&loadout.has('spares')?' · '+(3-(sel.swaps||0))+' spare':''))
+put($('#battery'),'disabled',jamPick?jamPick.charge>=gearCap(jamPick)||money<jammerBattery:!cameraSelected||sel.power>=batteryLife||money<25)
 if(sel){if(cameraSelected){if(cameraOn(sel))highlightCamera(sel)}else if(!incapacitated(sel))showSight(sel);ring(sel.x,sel.y,13,'#ffdf65')}
 drawSquad()
 if((mode==='bar'||mode==='fort')&&mouse){
@@ -8500,7 +8513,7 @@ updateBar.lastElementChild.onclick=()=>location.replace(location.pathname+'?buil
 checkUpdate();setInterval(checkUpdate,120000)
 addEventListener('focus',checkUpdate)
 // Raise this when old and new builds cannot play together. Rooms compare it before anything else.
-const netVersion=58
+const netVersion=60
 // The room code is a short alias for the normalized name. Neither is a password.
 const roomBytes=s=>new TextEncoder().encode(s)
 async function roomAlias(name){
