@@ -769,9 +769,10 @@ body.partyWaits #hub{padding-bottom:84px}dialog:has(>#waiting:not([hidden])):aft
 
 </style><script>
 // release.ps1 counts this up with every release. Do not change it by hand.
-const buildNumber=106
+const buildNumber=107
 // The Updates tab, newest first. Every release adds a line here for its own build number, in plain words for players.
 const updates=[
+ [107,'Hunter and Sniper',['Start with the Robber and the Hunter. The Hunter uses a hunting rifle that works at close and medium range.','Unlock the Sniper in Classes for $2,000. If you already own one, you keep it and all its training.','Existing crews can equip the free Hunter in Crew.']],
  [106,'25-wave jobs',['Vaults open one lock after each wave you clear. Then you pack one bag a wave, or two at the Grand Museum. Union Bank starts packing on wave 5, most vaults on wave 9 and the Grand Museum on wave 11.','Vault tools and the industrial drill each open the vault two waves sooner, or one at Union Bank. If the drill is jammed when a wave ends, no lock opens. Liquid cooling stops jams.','Every lock you open pays each player cash to spend during the job: $200 solo, $150 with two players and $100 with three or four.','Vaults, Meridian’s second vault and Union Bank’s hidden vault are worth double, and bags hold $500. Bigger bags now hold 50% more.','Data Centre is no longer endless. It pays $250 a wave and the hard drive is full at wave 25.','Tougher police arrive more slowly, with new types spread from wave 3 to wave 20.']],
  [105,'Start with empty equipment slots',['New players start with no specials. Buy equipment in Specials, then equip it in Crew.','Existing players keep their unlocked and equipped gear.']],
  [104,'Simpler results',['Removed the Police Intel tab and the wave report after each job. Police Deck and career stats are still available.']],
@@ -953,7 +954,13 @@ function label(s,x,y,f='#fff',size=8){c.fillStyle=f;c.textAlign='center';c.font=
 function ring(x,y,r,f){c.beginPath();c.arc(x,y,r,0,7);c.strokeStyle=f;c.stroke()}
 function specialistArt(a,x,y,d,col){
  const dark='#0a1221'
- if(a.k==='medic'){
+ if(a.k==='hunting'){
+  rect(x-6,y-16,13,4,'#547c46');rect(x-7,y-13,15,2,col)
+  rect(x+d*6-3,y-13,7,2,'#ffa851')
+  rect(x+(d>0?2:-17),y-3,16,3,dark)
+  rect(x+(d>0?1:-10),y-2,10,3,'#bc7941')
+  rect(x+d*7-2,y-5,5,2,'#dae5cf')
+ }else if(a.k==='medic'){
   rect(x-6,y-16,13,6,'#f5fffa');rect(x-1,y-16,3,6,'#e43f59');rect(x-3,y-14,7,2,'#e43f59')
  }else if(a.k==='engineer'){
   rect(x-8,y-13,17,3,'#e49332');rect(x-5,y-17,11,5,col);rect(x-1,y-18,2,5,'#fff4a4');rect(x-9,y,4,7,'#b27742')
@@ -980,7 +987,7 @@ function specialistArt(a,x,y,d,col){
 function unit(a){
 let {x,y,k}=a;x=Math.round(x);y=Math.round(y)
 let police=k==='cop'||k==='swat',dark='#09101b',col=k==='smg'?'#93f885':k==='heavy'?'#ff714d':k==='tech'?'#5afce3':police?k==='cop'?'#589eff':'#818eb3':k==='rifle'?'#af82ff':'#ffc64a'
-if(a.who&&specialists[k])col=classColor[k]
+if((a.who||k==='hunting')&&specialists[k])col=classColor[k]
 if(police&&specialPolice[a.role])col=specialPolice[a.role][1]
 rect(x-9,y+5,19,5,'#0a132288')
 if(k==='drone'){rect(x-10,y-5,21,4,dark);for(let i of [-9,6]){rect(x+i,y-8,4,9,'#799bba');rect(x+i-3,y-9,10,2,'#b3f4ff')}rect(x-5,y-8,11,10,dark);rect(x-3,y-5,7,3,'#ff5367');return}
@@ -992,7 +999,7 @@ if(police){rect(x-8,y-14,17,4,col);rect(x-1,y-14,3,3,'#ffec8e')}
 if(police&&gasMask(a)){rect(x-5,y-7,11,5,dark);rect(x-5,y-6,3,3,gold);rect(x+3,y-6,3,3,gold)}
 if(k==='tech'&&!a.defending){rect(x-12,y-3,10,5,'#273447');rect(x-16,y-2,6,2,a.hot?'#ff643e':'#cceeff');rect(x-9,y-3,5,3,a.hot?'#ff7640':'#ffcb48');return}let dir=a.dir||1,n=k==='rifle'?15:k==='heavy'?14:9
 rect(x+(dir===1?3:-n-3),y-2,n,4,dark);rect(x+(dir===1?4:-n-2),y-2,n-2,1,'#91a1ae');rect(x+dir*5-1,y,3,3,col)
-if(a.who&&specialists[k])specialistArt(a,x,y,dir,col)
+if((a.who||k==='hunting')&&specialists[k])specialistArt(a,x,y,dir,col)
 if(a.lv)label('★'.repeat(a.lv),x,y-18,'#ffe270',10)
 if(specialPolice[a.role]){
  label(specialPolice[a.role][0].toUpperCase(),x,y-20,col,9)
@@ -1871,7 +1878,8 @@ let sandbox=null
 const realProfile=()=>sandbox?sandbox.real:profile
 // Raise this to give everyone a fresh start. Saves from an earlier season are set aside, never read.
 const season=1
-let profile={v:2,season,cash:0,owned:['gun','rifle'],bring:['gun','rifle'],classes:{},best:[]},persistent=true,mission=0,inJob=false,freshStart=false
+const starterRoster=()=>({owned:['gun','hunting'],bring:['gun','hunting']})
+let profile={v:2,season,cash:0,...starterRoster(),classes:{},best:[]},persistent=true,mission=0,inJob=false,freshStart=false
 try{
  const text=localStorage.getItem(saveKey),old=JSON.parse(text)
  if(old?.v===2&&old.season===season)profile=old
@@ -1926,9 +1934,9 @@ for(const box of document.querySelectorAll('.myName')){
  box.onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();box.blur()}}
 }
 // Each class has one level, one skill tree and one set of effects, shared by everyone in it.
-const classNames={gun:'Robber',rifle:'Sniper',smg:'SMG Specialist',heavy:'Heavy Gunner'}
+const classNames={gun:'Robber',hunting:'Hunter',rifle:'Sniper',smg:'SMG Specialist',heavy:'Heavy Gunner'}
 const classCut={gun:3,rifle:6,smg:5,heavy:8}
-const classPrice={gun:0,rifle:0,smg:1600,heavy:3200}
+const classPrice={gun:0,rifle:2000,smg:1600,heavy:3200}
 const classColor={gun:'#ff9a4d',rifle:'#9a7bff',smg:'#7dff9a',heavy:'#ff5d73'}
 const classInfo={
  gun:'A steady all-rounder and the cheapest to hire.',
@@ -1938,6 +1946,8 @@ const classInfo={
 }
 // Class stats, deployment prices and automatic abilities.
 const specialists={
+ hunting:{name:'Hunter',cost:0,deploy:250,cut:4,color:'#acd572',damage:42,delay:.85,range:390,
+  info:'A hunting rifle for medium lanes. Fires faster than a Sniper and stays accurate up close.'},
  medic:{name:'Medic',cost:2500,deploy:350,cut:5,color:'#4de4ac',damage:20,delay:.68,range:220,
   info:'Heals the crew or safecracker within 8 steps for 25 HP every 3s. Revives one teammate in reach per wave.'},
  shotgun:{name:'Shotgunner',cost:2000,deploy:400,cut:6,color:'#ffaf5d',damage:54,delay:.91,range:148,
@@ -1959,6 +1969,8 @@ for(const [k,s] of Object.entries(specialists)){
  classNames[k]=s.name;classCut[k]=s.cut;classPrice[k]=s.cost;classColor[k]=s.color;classInfo[k]=s.info;price[k]=s.deploy
 }
 const classIds=Object.keys(classNames)
+// Grant new free classes without replacing a returning player's crew or starter.
+for(const k of classIds)if(!classPrice[k]&&!owns(k))profile.owned.push(k)
 // Only the owner pays for a room. The van and the camera bench benefit the party.
 const facilities=[
  ['Armoury','armoury','Fit one attachment to all your crew weapons.',[['scope','Optic · +12% aim range',1800],['mag','Extended mag · 8% faster fire',2400],['torch','Flashlight · 2× blackout sight',1800]]],
@@ -4919,6 +4931,7 @@ const skillTrees={
 }
 // Each new class has a five-tier specialty and a choice of two established training paths.
 const specialties={
+ hunting:['Fieldcraft','scope','Quick bolt','Cycle the rifle 15% faster.',{fire:1/1.15},'Leg shot','Hits slow officers by 60% for one second.',{slow:1},'Clean shot','One in five hits deals triple damage.',{crit:.2}],
  medic:['First aid','cross','Better dressings','+8 HP per heal.',{heal:8},'Resuscitation','Revive two teammates per wave instead of one.',{revives:1},'Trauma team','Revived allies return at full health. Heal every 2s.',{fullRevive:1,interval:1}],
  shotgun:['Scattershot','bullets','Long barrel','Spread reaches 14 steps instead of 11.',{reach:40},'Wide choke','Hit two more officers in the spread.',{pellets:2},'Both barrels','Fire a second blast at the primary target.',{double:1}],
  engineer:['Workshop','plate','Repair kit','Double the amount repaired.',{repair:2},'Cross braces','Add another 10 points of cover, up to 90%.',{brace:.1},'Field workshop','Repair all damaged barriers, cameras and gear in reach every 3s.',{workshop:1,interval:2}],
@@ -4937,7 +4950,7 @@ const juggerMove=[
  ['Armour piercing','Shots ignore riot shields and police cover.','pierce',{pierce:1}]
 ]
 for(const [k,[name,icon,a,b,c,d,e,f,g,h,i]] of Object.entries(specialties)){
- const mobile=['assassin','shotgun'].includes(k)
+ const mobile=['assassin','shotgun','hunting'].includes(k)
  branchNames[k]={power:name,move:mobile?'Mobility':'Gunplay',guard:'Grit'}
  skillTrees[k]={
   power:[[a,b,icon,c],['Steady aim','+20% weapon accuracy range.','scope',{aim:1.2}],[d,e,icon,f],['Hard hitter','+30% weapon damage.','bullets',{dmg:1.3}],[g,h,icon,i]],
@@ -7569,7 +7582,7 @@ const sound=(()=>{
   const time=ac.currentTime
   if(time-lastShot>.08){lastShot=time;volley=0}
   if(++volley>4)return
-  const [pitch,len,tone]=({rifle:[142,.42,810],smg:[194,.14,1100],heavy:[115,.29,680],van:[115,.29,680],swat:[158,.22,850],cop:[205,.19,1030],drone:[225,.16,1180]})[a.k]||[179,.22,935]
+  const [pitch,len,tone]=({hunting:[158,.32,875],rifle:[142,.42,810],smg:[194,.14,1100],heavy:[115,.29,680],van:[115,.29,680],swat:[158,.22,850],cop:[205,.19,1030],drone:[225,.16,1180]})[a.k]||[179,.22,935]
   const bus=ac.createStereoPanner();bus.pan.value=(a.x/area.m-1)*.72;bus.connect(fx)
   const size=(a.max?.60:1)/volley,freq=pitch*(.95+Math.random()*.1)
   voice(bus,time,len*.82,.29*size,'sine',freq,52,.007)
@@ -8017,7 +8030,7 @@ function takeOnline(online){
  if(online.reset)saveOnline()
 }
 const freshText='Fresh start for everyone · Data Centre paid far too much, so cash, classes and upgrades are back to the beginning. Friends and custom maps are still here.'
-const freshSave=()=>readSave({v:2,season,cash:0,owned:['gun','rifle'],bring:['gun','rifle']})
+const freshSave=()=>readSave({v:2,season,cash:0,...starterRoster()})
 const hasProgress=p=>p.cash>0||p.mapCash>0||p.best.some(Boolean)||p.owned.length>2||p.specials.length>0||classIds.some(k=>p.classes[k].xp>0||p.classes[k].level>1)
 const loginNote=(s='')=>{$('#loginNote').textContent=s}
 function loginPart(part){
@@ -8423,7 +8436,7 @@ updateBar.lastElementChild.onclick=()=>location.replace(location.pathname+'?buil
 checkUpdate();setInterval(checkUpdate,120000)
 addEventListener('focus',checkUpdate)
 // Raise this when old and new builds cannot play together. Rooms compare it before anything else.
-const netVersion=55
+const netVersion=56
 // The room code is a short alias for the normalized name. Neither is a password.
 const roomBytes=s=>new TextEncoder().encode(s)
 async function roomAlias(name){
