@@ -632,6 +632,9 @@ body.partyWaits #hub{padding-bottom:84px}dialog:has(>#waiting:not([hidden])):aft
 #makerList .find{border-left:4px solid var(--tone)}#maker #makerList .find{border-left:4px solid var(--tone);font-weight:600}
 #makerList .find small{color:#a8bed6}#maker #makerPlay{background:#1f5c49;border-color:#5dff8c;color:#d6ffeb}
 #cards.maps .row{grid-column:1/-1;margin:6px 0 0}#cards.maps h3{font-size:20px}#cards.maps canvas{display:block;width:100%;height:auto;aspect-ratio:2;background:#0c1626}
+#cards.maps .tools{display:flex;flex-wrap:wrap;align-items:center;gap:10px;margin:0}#cards.maps .tools button{width:auto;margin:0;padding:10px 16px;font-size:14px}
+#cards.maps .tools span{flex:1 1 260px;color:#8df5c0;font:700 14px/1.4 system-ui;overflow-wrap:anywhere}#cards.maps .tools .bad{color:#ffb09c}
+#cards.maps .pair{display:grid;grid-template-columns:1fr 1fr;gap:7px;margin-top:7px}#cards.maps article .pair button{margin:0;padding:9px 6px;font-size:13px;background:#162739;color:#e4eefb;border-color:#3c566f}
 #cards.maps article button{padding:10px;font-size:14px;margin-top:auto}#cards.maps article .bin{margin-top:7px;background:none;color:#a9bcd2;border-color:#34475a}
 </style>
 <dialog id="maker" aria-label="Map editor">
@@ -763,9 +766,10 @@ body.partyWaits #hub{padding-bottom:84px}dialog:has(>#waiting:not([hidden])):aft
 
 </style><script>
 // release.ps1 counts this up with every release. Do not change it by hand.
-const buildNumber=94
+const buildNumber=95
 // The Updates tab, newest first. Every release adds a line here for its own build number, in plain words for players.
 const updates=[
+ [95,'Share your maps',['Custom Maps: press Save to file on a map and send that file to a friend. They press Open a map file to add it to their own list.','Back up all maps puts every map you have in one file. Use it to move your maps between browsers.','Opening a file always adds a new copy, so it never replaces a map you already have. Make a copy lets you try changes safely.']],
  [94,'Play your own maps',['Custom Maps: press Playtest to play a full solo job on your map. You get $3,000 of test cash and your own crew. Nothing you win, lose or spend is kept.','The Test tab now shows police routes, how long each takes, and anything that would break the map. Problems that stop a job are red and must be fixed first.','The editor now shows the real vault, doors and weak walls. Sharing maps and co-op on them come later.']],
  [93,'Map editor: first trial',['A new Custom Maps tab. Pick a size, place walls, containers, furniture and floor decoration, and save the layout as a draft.','Walls and tall objects block sight. Desks, tables and sofas stop people walking but can be seen and shot over. The Check sight tool shows the difference.','You cannot play your maps yet. That comes in a later update.']],
  [92,'Police Intel',['Compare police numbers, health, damage and arrival times across missions and party sizes.','Check the results graph for arrests, takedowns and cash by wave. Police Intel keeps your latest job and trends for up to 30 jobs.']],
@@ -9049,7 +9053,8 @@ async function stored(way,work){
  const d=await library()
  return new Promise((ok,no)=>{const x=d.transaction('maps',way),q=work(x.objectStore('maps'));x.oncomplete=()=>ok(q.result);x.onerror=x.onabort=()=>no(x.error)})
 }
-const cleanTitle=v=>String(v??'').replace(/[\u0000-\u001f\u007f]/g,'').trim().slice(0,30)||'My map'
+const cleanTitle=v=>[...String(v??'').replace(/\p{C}/gu,'').trim()].slice(0,30).join('').trim()||'My map'
+const newId=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,8)
 // Keeps only what this version understands, so a damaged draft cannot break the page.
 function readMap(m){
  const s=Object.hasOwn(sizes,m?.size)?sizes[m.size]:null
@@ -9063,7 +9068,58 @@ function readMap(m){
   if(b.x<40||b.y<40||b.x+b.w>s.w-40||b.y+b.h>s.h-(k.wall?30:34)||left[!!k.solid]--<=0)continue
   list.push(v)
  }
- return {format:1,id:m.id,rev:Number.isInteger(m.rev)?m.rev:0,name:cleanTitle(m.name),size:m.size,saved:Number(m.saved)||0,objects:list}
+ return {format:1,id:m.id,rev:Number.isInteger(m.rev)?m.rev:0,name:cleanTitle(m.name),size:m.size,saved:Number(m.saved)||0,objects:list,...(m.got===true?{got:true,by:cleanName(m.by)}:{})}
+}
+
+// ---- Map files ----
+// One kind of file holds a single map or a whole backup. It carries the player's display name and nothing else about them.
+const fileKind='heist-havoc-maps',fileLimit=2e7,mapLimit=1000
+function packMaps(list){
+ const me=cleanName(profile.name)
+ return JSON.stringify({kind:fileKind,format:1,maps:list.map(({id,rev,name,size,objects,got,by})=>({format:1,id,rev,name,by:got?by:me,size,objects}))})
+}
+// Files come from other people, so nothing in one is trusted. Any bad map refuses the whole file. Throws the reason in plain words.
+function unpackMaps(text){
+ let o=null;try{o=JSON.parse(text)}catch{}
+ if(o?.kind!==fileKind||!Array.isArray(o.maps)||!o.maps.length)throw Error('is not a Heist Havoc map file')
+ const newer=v=>Number.isInteger(v)&&v>1
+ if(newer(o.format)||o.maps.some(m=>newer(m?.format)))throw Error('was made with a newer version of the game. Refresh the page and try again')
+ if(o.maps.length>mapLimit)throw Error('holds too many maps')
+ return o.maps.map(m=>{
+  const clean=readMap({...m,got:true})
+  if(o.format!==1||!clean||clean.objects.length!==m.objects.length)throw Error('is damaged, or uses pieces this version of the game does not have')
+  return clean
+ })
+}
+const sameMap=m=>JSON.stringify([m.name,m.size,m.objects])
+let news=null
+function download(name,list){
+ const a=document.createElement('a'),url=URL.createObjectURL(new Blob([packMaps(list)],{type:'application/json'}))
+ a.href=url;a.download=('Heist Havoc - '+name.replace(/[\\/:*?"<>|.]+/g,' ').replace(/\s+/g,' ').trim()).slice(0,60).trim()+'.hhm';a.click()
+ setTimeout(()=>URL.revokeObjectURL(url),60000)
+}
+// Each file is added whole or not at all, always as new copies.
+async function receive(files){
+ const added=[],bad=[];let already=0
+ for(const f of [...files].slice(0,20)){
+  try{
+   if(f.size>fileLimit)throw Error('is too big to be a map file')
+   const list=unpackMaps(await f.text().catch(()=>{throw Error('could not be read')}))
+   let have
+   try{have=new Set((await stored('readonly',s=>s.getAll())).map(readMap).filter(Boolean).map(sameMap))}catch{throw Error('could not be saved. This browser is blocking storage')}
+   const fresh=list.filter(m=>{const k=sameMap(m);if(have.has(k)){already++;return false}have.add(k);return true})
+   if(!fresh.length)continue
+   const now=Date.now();fresh.forEach((m,i)=>Object.assign(m,{id:newId()+i,rev:1,saved:now-i}))
+   try{await stored('readwrite',s=>{let q;for(const m of fresh)q=s.put(m);return q})}catch{throw Error('could not be saved. This browser is blocking storage or is full')}
+   added.push(...fresh)
+  }catch(e){bad.push('“'+cleanTitle(f.name)+'” '+e.message+'.')}
+ }
+ const parts=[]
+ if(added.length===1)parts.push('Added “'+added[0].name+'”'+(added[0].by?' by '+added[0].by:'')+'. It is first in your list.')
+ else if(added.length)parts.push('Added '+added.length+' maps.')
+ if(already)parts.push(already===1?'You already have '+(added.length?'one of them.':'that map.'):'You already have '+already+' of them.')
+ news={text:[...parts,...bad].join(' '),bad:!!bad.length}
+ if(hubTab===10&&!inJob&&!box.open)hub(10)
 }
 
 // ---- The editor window ----
@@ -9380,13 +9436,13 @@ function endTest(){
  if(room){doc=null;return false}
  closeDialogs();hub(10);box.showModal();document.activeElement?.blur?.();refresh();return true
 }
-const create=(which,name)=>open({format:1,id:Date.now().toString(36)+Math.random().toString(36).slice(2,8),rev:0,name,size:which,saved:0,objects:[]})
+const create=(which,name)=>open({format:1,id:newId(),rev:0,name,size:which,saved:0,objects:[]})
 // Saves run one after another, so an older copy can never land last.
 function save(){
  if(!doc)return Promise.resolve(true)
  const target=doc,mark=snapshot(),name=cleanTitle(nameBox.value),objects=structuredClone(objs)
  return saving=(saving||Promise.resolve()).then(async()=>{
-  const m={format:1,id:target.id,rev:target.rev+1,name,size:target.size,saved:Date.now(),objects}
+  const m={format:1,id:target.id,rev:target.rev+1,name,size:target.size,saved:Date.now(),objects,...(target.got?{got:true,by:target.by}:{})}
   try{await stored('readwrite',s=>s.put(m))}catch{if(doc===target){notice='Could not save. This browser is blocking storage or is full';panel();request()}return false}
   target.rev=m.rev
   if(doc===target){savedAs=mark;panel();request()}
@@ -9441,9 +9497,16 @@ async function page(cards){
   const [a,d]=card(s.name+(id==='medium'?' · Suggested':''),s.w+' × '+s.h+' · Up to '+s.solids+' solid objects and '+s.decor+' decorations',[],s)
   d.append(button('New '+s.name.toLowerCase()+' map',()=>create(id,'My map '+(good.length+1))));cards.append(a)
  }
- cards.append(head('Your drafts'))
+ cards.append(head('Your maps'))
+ const tools=document.createElement('div'),pickFile=document.createElement('input');tools.className='row tools'
+ pickFile.type='file';pickFile.accept='.hhm,.json';pickFile.multiple=true;pickFile.hidden=true
+ pickFile.onchange=()=>{if(pickFile.files.length)receive(pickFile.files)}
+ const all=button('Back up all maps',()=>download('all maps '+new Date().toLocaleDateString('en-CA'),good.slice(0,mapLimit)));all.disabled=!good.length
+ tools.append(button('Open a map file',()=>pickFile.click()),all,pickFile)
+ if(news){const s=document.createElement('span');s.textContent=news.text;s.setAttribute('role','status');s.classList.toggle('bad',news.bad);tools.append(s);news=null;requestAnimationFrame(()=>tools.scrollIntoView({block:'center'}))}
+ cards.append(tools)
  for(const m of good){
-  const [a,d]=card(m.name,sizes[m.size].name+' · '+m.objects.length+(m.objects.length===1?' object':' objects')+' · Saved '+new Date(m.saved).toLocaleString([],{dateStyle:'medium',timeStyle:'short'}),m.objects,sizes[m.size])
+  const [a,d]=card(m.name,sizes[m.size].name+' · '+m.objects.length+(m.objects.length===1?' object':' objects')+' · Saved '+new Date(m.saved).toLocaleString([],{dateStyle:'medium',timeStyle:'short'})+(m.got?m.by?' · Made by '+m.by:' · From a file':''),m.objects,sizes[m.size])
   let sure=false
   const bin=button('Delete',async()=>{
    if(!sure){sure=true;bin.textContent='Delete for good?';return}
@@ -9452,13 +9515,19 @@ async function page(cards){
    if(hubTab===10&&!inJob)hub(10)
   })
   bin.className='bin';bin.onblur=()=>{if(sure&&!bin.disabled){sure=false;bin.textContent='Delete'}}
-  d.append(button('Open',()=>open(m)),bin);cards.append(a)
+  const share=button('Save to file',()=>download(m.name,[m])),twin=button('Make a copy',async()=>{
+   twin.disabled=true
+   try{await stored('readwrite',s=>s.put({...m,id:newId(),rev:1,saved:Date.now(),name:cleanTitle([...m.name].slice(0,25).join('')+' copy')}))}catch{twin.disabled=false;twin.textContent='Could not copy';return}
+   if(hubTab===10&&!inJob&&!box.open)hub(10)
+  }),pair=document.createElement('div')
+  share.title='Send this file to a friend';pair.className='pair';pair.append(share,twin)
+  d.append(button('Open',()=>open(m)),pair,bin);cards.append(a)
  }
  const p=document.createElement('p');p.className='row'
- p.textContent=trouble||(good.length?'':'Nothing saved yet. ')+'Drafts stay in this browser. Clearing its site data deletes them, and the website and the PC copy each keep their own list.'
+ p.textContent=trouble||(good.length?'':'Nothing saved yet. ')+'Maps stay in this browser. Clearing its site data deletes them, so back them up. The website and the PC copy each keep their own list. Map files include your player name.'
  cards.append(p)
 }
-return {page,open,create,save,frame,analyse,playtest,endTest,
+return {page,open,create,save,frame,packMaps,unpackMaps,receive,analyse,playtest,endTest,
  mapSize:()=>[test.size.w,test.size.h,test.size.d],floor:()=>{laid=test.size;lay(test.list,test.size,test.name)},thirdWall:()=>laid.third,vanTime:()=>test.size.van,judge,boxOf,snapEnds,readMap,seen,free,kinds,sizes,stored,paint,drawOn,
  get state(){return {doc,size,objs,undo,redo,pick,tool,turn,cam,eye,at,drag,notice,dirty:dirty(),hint:hintLine.textContent}}}
 })()
