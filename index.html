@@ -634,6 +634,7 @@ body.partyWaits #hub{padding-bottom:84px}dialog:has(>#waiting:not([hidden])):aft
 #cards.maps .row{grid-column:1/-1;margin:6px 0 0}#cards.maps h3{font-size:20px}#cards.maps canvas{display:block;width:100%;height:auto;aspect-ratio:2;background:#0c1626}
 #cards.maps .tools{display:flex;flex-wrap:wrap;align-items:center;gap:10px;margin:0}#cards.maps .tools button{width:auto;margin:0;padding:10px 16px;font-size:14px}
 #cards.maps .tools span{flex:1 1 260px;color:#8df5c0;font:700 14px/1.4 system-ui;overflow-wrap:anywhere}#cards.maps .tools .bad{color:#ffb09c}
+#cards.oneMap{grid-template-columns:minmax(0,440px)}#cards.oneMap .bad{color:#ffb09c;font-weight:700}
 #cards.maps .pair{display:grid;grid-template-columns:1fr 1fr;gap:7px;margin-top:7px}#cards.maps article .pair button{margin:0;padding:9px 6px;font-size:13px;background:#162739;color:#e4eefb;border-color:#3c566f}
 #cards.maps article button{padding:10px;font-size:14px;margin-top:auto}#cards.maps article .bin{margin-top:7px;background:none;color:#a9bcd2;border-color:#34475a}
 </style>
@@ -766,9 +767,10 @@ body.partyWaits #hub{padding-bottom:84px}dialog:has(>#waiting:not([hidden])):aft
 
 </style><script>
 // release.ps1 counts this up with every release. Do not change it by hand.
-const buildNumber=95
+const buildNumber=96
 // The Updates tab, newest first. Every release adds a line here for its own build number, in plain words for players.
 const updates=[
+ [96,'Custom maps with friends',['Custom Maps: press Play on a map to play it alone, or with your party if you are the host. Friends get the map automatically, so nobody needs a file.','Everyone gets $3,000 of test cash and brings their own crew. Nobody’s real cash, XP or records change.','Friends can press Save a copy to keep the host’s map. The Open button on your maps is now called Edit.']],
  [95,'Share your maps',['Custom Maps: press Save to file on a map and send that file to a friend. They press Open a map file to add it to their own list.','Back up all maps puts every map you have in one file. Use it to move your maps between browsers.','Opening a file always adds a new copy, so it never replaces a map you already have. Make a copy lets you try changes safely.']],
  [94,'Play your own maps',['Custom Maps: press Playtest to play a full solo job on your map. You get $3,000 of test cash and your own crew. Nothing you win, lose or spend is kept.','The Test tab now shows police routes, how long each takes, and anything that would break the map. Problems that stop a job are red and must be fixed first.','The editor now shows the real vault, doors and weak walls. Sharing maps and co-op on them come later.']],
  [93,'Map editor: first trial',['A new Custom Maps tab. Pick a size, place walls, containers, furniture and floor decoration, and save the layout as a draft.','Walls and tall objects block sight. Desks, tables and sofas stop people walking but can be seen and shot over. The Check sight tool shows the difference.','You cannot play your maps yet. That comes in a later update.']],
@@ -1990,7 +1992,7 @@ function intelPage(cards){
  $('#intro').textContent='Compare any two squads or missions. Select a wave to see who arrives.'
  cards.innerHTML='<section class="intel"><div class="ic"></div><div class="ikey"></div><div class="ib"></div><div class="ipair"></div><small>Base schedule only. Events, revives, escape squads and delays at the active limit can change the fight. Specialists include elite SWAT. Drones and armoured commanders have fixed HP.</small></section><section class="intel history"></section><section class="intel latest"></section>'
  const panel=cards.firstChild,controls=panel.querySelector('.ic'),sites=jobs.map(j=>j[0]),sizes={1:'Solo',2:'2 players',3:'3 players',4:'4 players'}
- const size=partySize(),site=room?.plan?.site??mission
+ const size=partySize(),site=[room?.plan?.site,mission].find(Number.isInteger)??0
  controls.innerHTML=intelSelect('Mission A',sites,site)+intelSelect('Party A',sizes,size)+intelSelect('Compare B',sites,site)+intelSelect('Party B',sizes,size===1?4:1)+intelSelect('Measure',intelMetrics,'total')+'<label>First wave<input type="number" value="1" min="1" max="9999"></label>'
  let pick=4
  function refresh(){
@@ -6409,8 +6411,8 @@ function refreshVaultCards(){
  const boost=teamLoot(),party=partySize()
  for(const el of document.querySelectorAll('[data-vault]')){
   if(Number(el.dataset.vault)===8){el.textContent='From $250 a wave';el.title='Before crew cut. Wave 10 pays $700.';continue}
-  if(el.closest('.jobs')){el.textContent='Vault '+cashText(vaultMax(Number(el.dataset.vault),boost));el.title='The most this vault can hold'+(boost?', with your 15% Robber boost':'')+(party>1?', for '+party+' players':'')+'. Before crew cut.';continue}
-  el.textContent='Vault max '+cashText(vaultMax(Number(el.dataset.vault),boost))+(boost?' (+15%)':'')+(party>1?' · '+party+' players':'')+(el.closest('#bringRow')?' · '+Math.ceil(vaultMax(mission,boost)/capacity(party))+' bags':'')
+  if(el.closest('.jobs')){el.textContent='Vault '+cashText(vaultMax(el.dataset.vault,boost));el.title='The most this vault can hold'+(boost?', with your 15% Robber boost':'')+(party>1?', for '+party+' players':'')+'. Before crew cut.';continue}
+  el.textContent='Vault max '+cashText(vaultMax(el.dataset.vault,boost))+(boost?' (+15%)':'')+(party>1?' · '+party+' players':'')+(el.closest('#bringRow')?' · '+Math.ceil(vaultMax(mission,boost)/capacity(party))+' bags':'')
  }
 }
 let bagCount=0,lootBags=[],earned=0
@@ -6906,15 +6908,22 @@ stakeField.onchange=()=>{stakeField.value=stake}
 // The host picks the mission and keeps the list of upgrades. Guests add theirs through it.
 const seesPlan=()=>!!room?.ready&&!room.host&&!!room.plan
 let hubTab=0
+// A custom map counts as a new pick whenever the map or its saved version changes.
+const siteKey=()=>mission==='custom'?maker.key():mission
+// Each guest gets a custom map once, just before the plan that uses it.
+function sendPlan(p,plan){
+ if(plan?.site==='custom'&&p.mapKey!==plan.map){sendTo(p,{type:'map',map:maker.packChosen()});p.mapKey=plan.map}
+ sendTo(p,{type:'plan',plan})
+}
 function sharePlan(tab,editing){
  if(!room?.host||!room.ready)return
  const open=tab===1||editing
  // Another mission, or none, means everyone readies up again.
- if(!open||room.prepSite!==mission)clearPrep(room)
- room.prepSite=open?mission:null
- const plan=open?{site:mission,loadout:[...loadout],buyers:packBuyers(),park:parkVotes,ready:prepSeats()}:null,text=JSON.stringify(plan)
+ if(!open||room.prepSite!==siteKey())clearPrep(room)
+ room.prepSite=open?siteKey():null
+ const plan=open?{site:mission,loadout:[...loadout],buyers:packBuyers(),park:parkVotes,ready:prepSeats(),...(mission==='custom'?{map:maker.key()}:{})}:null,text=JSON.stringify(plan)
  if(text===room.planText)return
- room.planText=text;send({type:'plan',plan})
+ room.planText=text;for(const p of room.players)sendPlan(p,plan)
 }
 // Ready up before a job. The host counts who is ready and starts once everyone is.
 const prepSeats=()=>room?.host?[...(room.prep?[1]:[]),...room.players.filter(p=>p.prep).map(p=>p.seat)]:room?.plan?.ready||[]
@@ -6929,15 +6938,16 @@ function togglePrep(){
  r.prep=!r.prep
  if(r.host)return prepChanged()
  r.plan.ready=r.plan.ready.filter(seat=>seat!==r.seat).concat(r.prep?[r.seat]:[])
- send({type:'prep',on:r.prep,site:r.plan.site});updateDeploy()
+ send({type:'prep',on:r.prep,site:r.plan.site,map:r.plan.map});updateDeploy()
 }
 // Going without someone leaves out the upgrades they picked, so they are never charged.
 function startParty(force=false){
  const r=room,late=r.players.filter(p=>!p.prep)
  if(!r.ready||r.settled||!r.prep||late.length&&!force)return
  dropPicks(seat=>late.some(p=>p.seat===seat))
- trimOwn();closeDialogs();startMission(mission)
+ trimOwn();closeDialogs();launch()
 }
+const launch=()=>mission==='custom'?maker.begin():startMission(mission)
 // The host may spend stash while a job is open. Drop what they can no longer pay for.
 function trimOwn(){
  for(const [id] of perks)if(upgradeCost()>profile.cash&&loadout.has(id)&&buyerOf(id)===1)loadout.delete(id)
@@ -7015,11 +7025,11 @@ function togglePick(id,cost){
 }
 // A guest's pick reaches the host. The first to add an upgrade gets it.
 function takePick(r,p,{id,on,site}){
- if(planOpen(r)&&site===mission&&perks.some(k=>k[0]===id)){
+ if(planOpen(r)&&site===mission&&site!=='custom'&&perks.some(k=>k[0]===id)){
   if(on&&!loadout.has(id)){loadout.add(id);buyers.set(id,p.seat);planChanged()}
   else if(!on&&loadout.has(id)&&buyerOf(id)===p.seat){loadout.delete(id);planChanged()}
  }
- if(!inJob)sendTo(p,{type:'plan',plan:JSON.parse(r.planText||'null')})
+ if(!inJob)sendPlan(p,JSON.parse(r.planText||'null'))
 }
 function takePark(r,p,{side,site}){
  if(planOpen(r)&&site===mission&&[0,1,2].includes(side)){parkVotes[p.seat]=side;planChanged()}
@@ -7033,8 +7043,11 @@ function trimPicks(){
  }
 }
 function takePlan(r,plan){
- if(plan&&(!Number.isInteger(plan.site)||!jobs[plan.site]||!Array.isArray(plan.ready)||!Array.isArray(plan.loadout)||!plan.loadout.every(id=>perks.some(p=>p[0]===id))))throw Error('Invalid plan')
- const fresh=plan&&plan.site!==r.plan?.site
+ const own=plan?.site==='custom'
+ if(own&&(typeof plan.map!=='string'||plan.map!==r.mapKey))throw Error('Missing map')
+ if(own)maker.nameJob()
+ if(plan&&(!own&&!Number.isInteger(plan.site)||!jobs[plan.site]||!Array.isArray(plan.ready)||!Array.isArray(plan.loadout)||!plan.loadout.every(id=>perks.some(p=>p[0]===id))))throw Error('Invalid plan')
+ const fresh=plan&&(plan.site!==r.plan?.site||plan.map!==r.plan?.map)
  r.plan=plan
  if(!plan||fresh)r.prep=false
  if((!plan||fresh)&&(r.site==null||r.settled))stake=0
@@ -7081,10 +7094,12 @@ function hub(tab=0,msg='',editing=false){
  if(tab!==1&&!editing&&!keep){loadout.clear();parkVotes={};if(!seesPlan())stake=0}
  // Moving the box would interrupt typing, so only do it when it is elsewhere.
  if($('#bringRow').previousElementSibling!==budget)$('#bringRow').before(budget)
- budget.hidden=tab!==1
+ // Custom maps use test cash, so there is nothing to buy or bring.
+ const own=tab===1&&mission==='custom'
+ budget.hidden=tab!==1||own
  $('#backJobs').hidden=viewer
  $('#checkout').hidden=tab!==1
- $('#groups').hidden=$('#picked').hidden=tab!==1
+ $('#groups').hidden=$('#picked').hidden=tab!==1||own
  $('#bringRow').hidden=tab!==1&&tab!==3
  if(tab===1||tab===3)drawBringRow(tab,editing)
  parkRow(tab)
@@ -7108,6 +7123,7 @@ function hub(tab=0,msg='',editing=false){
  if(tab===1){
   budgetView()
   $('#bill').textContent=(party?'Your upgrades ':'Upgrades ')+cashText(upgradeCost())+' · Your budget '+cashText(stake)
+  if(own)$('#bill').textContent='Test cash '+cashText(maker.testCash)+(party?' each':'')
   updateDeploy()
  }
  $('#heading').textContent=['Choose a mission',jobs[mission][0]+' · Match upgrades','Unlock and train classes','Choose your crew','Unlock specials','What’s changed','Criminal hideout','Career record'][tab]
@@ -7117,8 +7133,9 @@ function hub(tab=0,msg='',editing=false){
  document.querySelectorAll('#hub nav button').forEach((b,i)=>{const target=[0,3,2,4,6,8,7,9,5,10][i]
   b.classList.toggle('active',target===tab||tab===1&&i===0)
   b.onclick=()=>target===0&&hubTab!==1&&room?.host&&room.ready&&planOpen(room)?hub(1):hub(target,'',target===3&&(tab===1||editing))})
- const cards=$('#cards');cards.replaceChildren();cards.classList.remove('maps')
+ const cards=$('#cards');cards.replaceChildren();cards.classList.remove('maps','oneMap')
  if(tab===10)return maker.page(cards)
+ if(own){maker.lobby(cards);return refreshVaultCards()}
  if(tab===6)return hideoutPage(cards)
  if(tab===7)return careerPage(cards)
  if(tab===9)return intelPage(cards)
@@ -7150,9 +7167,10 @@ function hub(tab=0,msg='',editing=false){
 }
 $('#backJobs').onclick=()=>hub()
 function updateDeploy(){
- const r=room,party=!!r?.ready&&(r.host||seesPlan()),row=$('#readyRow')
+ const r=room,party=!!r?.ready&&(r.host||seesPlan()),row=$('#readyRow'),own=mission==='custom'
+ $('#deploy').disabled=party&&!r.host&&r.plan.site==='custom'&&!!r.mapTrouble
  row.hidden=!party;$('#deployNow').hidden=true
- if(!party){$('#deploy').classList.remove('callout');$('#deploy').textContent=r?.host?'Enter bank alone ▶':'Enter bank ▶';return}
+ if(!party){$('#deploy').classList.remove('callout');$('#deploy').textContent=own?r?.host?'Play alone ▶':'Play ▶':r?.host?'Enter bank alone ▶':'Enter bank ▶';return}
  const ready=prepSeats(),me=mySeat(),at=performance.now(),seen=r.readySeen||(r.readySeen={})
  const fresh=ready.filter(seat=>!seen[seat])
  r.readySeen=Object.fromEntries(ready.map(seat=>[seat,seen[seat]||at]))
@@ -7166,12 +7184,12 @@ function updateDeploy(){
   el.textContent=playerName(seat)+(on?' ✓':away?' · Still on results':' · Not ready')
   return el
  }),tally)
- $('#deploy').textContent=r.prep?'Ready ✓ · Undo':'Ready up with '+cashText(stake)+' ▶'
+ $('#deploy').textContent=r.prep?'Ready ✓ · Undo':own?'Ready up ▶':'Ready up with '+cashText(stake)+' ▶'
  $('#deployNow').hidden=!r.host||!r.prep||r.settled||ready.length===r.party.length
 }
 $('#deployNow').onclick=()=>startParty(true)
 $('#deploy').onclick=()=>{
- if(!room||room.host&&!room.ready)startMission(mission)
+ if(!room||room.host&&!room.ready)launch()
  else if(room.ready&&(room.host||seesPlan()))togglePrep()
 }
 // Keep placement controls in slot order, including the three starter tools.
@@ -7267,13 +7285,13 @@ function startMission(i,boost=teamLoot(),party=partySize()){
  batteryLife=(loadout.has('cells')?75:45)+(partyHas('workshop')?15:0)
  $('#cam small').textContent=cameraText()
  siteTitle()
- reset();tip=side().task+' · Select crew and click the gold marker during a wave';until=9;if(i===7){tip='Two floors · Click the pictures under the map or press Q to look around · The keycard is in the basement';until=12}if(i===3){tip='Select crew · Click the count room safe for loot or the gold 777 to bet job cash from wave 1';until=9}if(i===4){tip='Bigger map · Some police come through the rooms instead of the main route';until=9}if(i===6){tip='Hold the gaps between carriages · Some police walk round the trains';until=9}if(i===5){tip='Biggest map · Three police routes from every door';until=9}if(i==='custom'){tip='Playtest · Nothing you win or lose here is kept · Start the wave when you are ready';until=9}if(i===9){tip='The crane drops a container on a random pad at wave 1, then every 30 seconds · Stay off the pads when it moves';until=12}inJob=true;$('#hub').hidden=true;$('#play').hidden=false;smoothMap();draw(0);startStream()
+ reset();tip=side().task+' · Select crew and click the gold marker during a wave';until=9;if(i===7){tip='Two floors · Click the pictures under the map or press Q to look around · The keycard is in the basement';until=12}if(i===3){tip='Select crew · Click the count room safe for loot or the gold 777 to bet job cash from wave 1';until=9}if(i===4){tip='Bigger map · Some police come through the rooms instead of the main route';until=9}if(i===6){tip='Hold the gaps between carriages · Some police walk round the trains';until=9}if(i===5){tip='Biggest map · Three police routes from every door';until=9}if(i==='custom'){tip=(sandbox?.editor?'Playtest':'Custom map')+' · Nothing you win or lose here is kept · Start the wave when you are ready';until=9}if(i===9){tip='The crane drops a container on a random pad at wave 1, then every 30 seconds · Stay off the pads when it moves';until=12}inJob=true;$('#hub').hidden=true;$('#play').hidden=false;smoothMap();draw(0);startStream()
 }
-const lossText=n=>paidIn&&n?'Job abandoned · Total loss '+cashText(n)+'.':''
+const lossText=n=>paidIn&&n&&!sandbox?'Job abandoned · Total loss '+cashText(n)+'.':''
 function leaveSetup(msg=''){if(isHost())send({type:'wait'});hub(1,msg)}
 $('#leave').onclick=()=>{if(w===0&&!isGuest())return leaveSetup();$('#abort').showModal()}
 $('#resume').onclick=()=>$('#abort').close()
-$('#quit').onclick=()=>{$('#abort').close();if(isData()&&!isGuest()&&w&&netLoot())return finish(true);recordJob(null,0,mission);if(isGuest())save();if(isGuest()){const lost=lossText(totalCost());endRoom();return hub(0,lost)}if(escape)crew=crew.concat(escape.aboard);closeJob('quit');settleRoom(0);hub(0,lossText(totalCost()))}
+$('#quit').onclick=()=>{$('#abort').close();if(isData()&&!isGuest()&&w&&netLoot())return finish(true);recordJob(null,0,mission);if(isGuest())save();if(isGuest()){const lost=lossText(totalCost());endRoom();return hub(0,lost)}if(escape)crew=crew.concat(escape.aboard);closeJob('quit');settleRoom(0);hub(sandbox&&!sandbox.editor?10:0,lossText(totalCost()))}
 // Live sequencer: schedule against the audio clock so animation stalls do not shift the beat.
 const sound=(()=>{
  const key='heist-havoc.mix.v1'
@@ -8185,7 +8203,7 @@ updateBar.lastElementChild.onclick=()=>location.replace(location.pathname+'?buil
 checkUpdate();setInterval(checkUpdate,120000)
 addEventListener('focus',checkUpdate)
 // Raise this when old and new builds cannot play together. Rooms compare it before anything else.
-const netVersion=49
+const netVersion=50
 // The room code is a short alias for the normalized name. Neither is a password.
 const roomBytes=s=>new TextEncoder().encode(s)
 async function roomAlias(name){
@@ -8292,7 +8310,7 @@ async function connectRoom(host,ticket){
     r.pending.delete(p);r.players.push(p)
     link.send({type:'ready',seat:p.seat,loot:lootBeside(p)})
     shareParty()
-    if(r.planText)link.send({type:'plan',plan:JSON.parse(r.planText)})
+    if(r.planText)sendPlan(p,JSON.parse(r.planText))
     else if(!inJob&&!$('#hub').hidden)sharePlan(hubTab,false)
    }
    // Exchange fresh proofs before sharing either player's crew or job state.
@@ -8350,7 +8368,7 @@ function receive(r,d,p){
   if(d.type==='mark'&&!r.settled&&!p.away)takePing(d,p)
   if(d.type==='perk'&&!p.away)takePick(r,p,d)
  if(d.type==='park'&&!p.away)takePark(r,p,d)
-  if(d.type==='prep'&&!p.away&&planOpen(r)&&d.site===mission){p.prep=d.on===true;prepChanged()}
+  if(d.type==='prep'&&!p.away&&planOpen(r)&&d.site===mission&&(d.site!=='custom'||d.map===maker.key())){p.prep=d.on===true;prepChanged()}
   if(d.type==='name'){p.name=cleanName(d.name);nameParty(r);send({type:'names',names:r.names});showNames(r)}
   if(d.type==='returned'&&p.away){
    p.team=readTeam(d.crew,p.seat);p.tools=readTools(d.tools);p.card=takeCard(d.card);p.away=false;shareCards()
@@ -8365,11 +8383,14 @@ function receive(r,d,p){
  }
  if(d.type==='names'){r.names=readNames(d.names);showNames(r);return}
  if(d.type==='cards'){takeCards(r,d.cards);return}
+ if(d.type==='map'){r.mapTrouble=maker.take(d.map);r.mapKey=maker.key();return}
  if(d.type==='plan'){takePlan(r,d.plan);return}
  if(d.type==='bonus'){r.partyLoot=!!d.loot;refreshVaultCards();return}
  if(r.settled)return
  if(d.type==='mark'){if(r.site!=null)takePing(d);return}
- if(d.type==='start'&&Number.isInteger(d.site)&&jobs[d.site]){
+ if(d.type==='start'&&(Number.isInteger(d.site)&&jobs[d.site]||d.site==='custom'&&d.map===r.mapKey&&r.mapKey)){
+  const own=d.site==='custom'
+  if(own&&r.mapTrouble)return endRoom(r.mapTrouble)
   closeDialogs();loadout.clear();r.plan=r.voters=null
   for(const [id] of perks)if(d.loadout.includes(id))loadout.add(id)
    readBuyers(d.buyers)
@@ -8377,11 +8398,12 @@ function receive(r,d,p){
   const late=!r.prep
   r.prep=false;if(late)stake=0
   // Readying up agreed to the cost. Someone left behind agreed to nothing, so they can only join for free.
-  r.agreed=!late||!totalCost()
+  r.agreed=own||!late||!totalCost()
  ;r.mates.clear();base.hx=null
   r.told=0;r.sentAt=-Infinity;r.full=null
-  startMission(d.site,!!d.boost,[2,3,4].includes(d.party)?d.party:partySize());parking=[0,1,2].includes(d.park)?d.park:null;room.greet=true;bringCash()
-  if(late){tip=playerName(1)+' started without you · You have your free starter but no cash';until=9}
+  const play=()=>startMission(d.site,!!d.boost,[2,3,4].includes(d.party)?d.party:partySize())
+  own?maker.begin(play):play();parking=[0,1,2].includes(d.park)?d.park:null;room.greet=true;bringCash()
+  if(late&&!own){tip=playerName(1)+' started without you · You have your free starter but no cash';until=9}
  }else if(d.type==='committed'&&r.site!=null&&!paidIn&&r.agreed){
   profile.cash=Math.max(0,profile.cash-totalCost());paidIn=true;save()
  }else if(d.type==='wait'){
@@ -8576,14 +8598,17 @@ function stopStream(r){
  if(r.workerURL){URL.revokeObjectURL(r.workerURL);r.workerURL=null}
 }
 function returnToParty(msg=''){
- if(!room?.ready)return hub(0,msg)
+ // The real profile must be back before the crew is sent to the host again.
+ const own=sandbox&&!sandbox.editor
+ if(own)maker.endTest()
+ if(!room?.ready)return hub(own?10:0,msg)
  const r=room
  if(!r.host){
   if(!r.settled&&r.site==null)return hub(3,msg)
   r.site=null;r.live=false;r.settled=false
   send({type:'returned',crew:myTeam(),tools:packedTools(),card:myCard()})
  }
- hub(r.host||r.plan?0:3,msg||(r.host?'Party connected · Pick your next job.':'Party connected · Pick your crew while the host chooses a job.'))
+ hub(r.host&&own?10:r.host||r.plan?0:3,msg||(r.host?'Party connected · Pick your next job.':'Party connected · Pick your crew while the host chooses a job.'))
 }
 function startStream(){
  if(!isHost())return
@@ -8591,7 +8616,7 @@ function startStream(){
  shared=null;r.planText='';clearPrep(r);r.prepSite=null
  for(const p of r.players){
   p.ack=p.seq;p.say=null;p.bangs=[];p.known.clear();p.sent=null
-  sendTo(p,{type:'start',site:mission,park:parking,boost:vaultBoost,party:jobParty,tools:p.tools,loadout:[...loadout],buyers:packBuyers(),team:Object.values(p.team).map(packMember)})
+  sendTo(p,{type:'start',site:mission,...(mission==='custom'?{map:maker.key()}:{}),park:parking,boost:vaultBoost,party:jobParty,tools:p.tools,loadout:[...loadout],buyers:packBuyers(),team:Object.values(p.team).map(packMember)})
  }
  if(r.clock||r.stream)return
  r.tick=performance.now()
@@ -8756,7 +8781,7 @@ function guestFrame(dt){
 // ---- End of the job ----
 const endings=['','SAFECRACKER ARRESTED','CLEAN GETAWAY','JOB COMPLETE','ESCAPED']
 function showResults(o,pay){
- $('#again').textContent=sandbox?'Back to the editor':room?.ready?'Back to party':'Back to missions'
+ $('#again').textContent=sandbox?.editor?'Back to the editor':room?.ready?'Back to party':sandbox?'Back to your maps':'Back to missions'
  decision.close()
  $('#crewReport').innerHTML=crewReport()
  const review=$('#waveReview')
@@ -8766,14 +8791,14 @@ function showResults(o,pay){
  $('#results h2').textContent=isData()&&o.title===1?'HACK OVER':endings[o.title]
  const loot=o.vaultGross+o.bonusLoot,profit=jobProfit(o,pay)
  $('#results p').innerHTML=[
-  (sandbox?'Your map':jobs[mission][0])+' · Wave '+o.wave+' · '+o.jailed+' arrested',
+  (sandbox?'Custom map':jobs[mission][0])+' · Wave '+o.wave+' · '+o.jailed+' arrested',
   (isData()?'Hacked '+cashText(o.vaultGross):'Vault '+cashText(o.vaultGross)+' / '+cashText(vaultTop()))+(o.bonusLoot?' + bonus '+cashText(o.bonusLoot):''),
   ...(o.prize?['Trophy secured · '+sideJobs[mission].prize]:[]),
   'Crew cut −'+cashText(loot-o.net)+' · Net '+cashText(o.net),
   ...(o.taken>0&&Number.isFinite(o.takenCash)?['Police took '+o.taken+(o.taken>1?' bags':' bag')+' · −'+cashText(o.takenCash)]:[]),
   isData()?o.title===1?'Kept 75% · '+cashText(o.gross):'Escaped with all of it · '+cashText(o.gross):o.count?'Loaded '+o.loaded+' / '+o.count+' bags · Secured '+cashText(o.gross):'No bags loaded · $0',
   ...(o.stake||o.returned||o.upgrades?['You brought '+cashText(o.stake)+(o.upgrades?' + '+cashText(o.upgrades)+' upgrades':'')+' · Unused cash returned '+cashText(o.returned)+(o.refund?' · Crew refund '+cashText(o.refund):'')]:[]),
-  sandbox?'Playtest · Your real cash, XP and crew have not changed':(room?.ready?'Your share ':'Payout ')+'<b>'+cashText(pay)+'</b> · Stash '+cashText(profile.cash)
+  sandbox?'Custom maps use test cash · Your real cash, XP and crew have not changed':(room?.ready?'Your share ':'Payout ')+'<b>'+cashText(pay)+'</b> · Stash '+cashText(profile.cash)
  ].join('<br>')+'<span class="total'+(profit<0?' loss':'')+'"><span>'+(profit<0?'TOTAL LOSS':'TOTAL PROFIT')+'</span><span>'+(profit<0?'−':profit?'+':'')+cashText(Math.abs(profit))+'</span></span>'
  dlg.showModal();dlg.scrollTop=0
 }
@@ -8803,7 +8828,7 @@ function takeResult(r,d){
  recordJob(end,d.pay,r.site)
  settleEffects();save()
  if(end)showResults(end,d.pay)
- else returnToParty('The host ended this job. '+(paidIn&&totalCost()?'Total loss '+cashText(totalCost())+'. ':'')+'Choose your crew for the next one.')
+ else returnToParty('The host ended this job. '+(paidIn&&totalCost()&&!sandbox?'Total loss '+cashText(totalCost())+'. ':'')+'Choose your crew for the next one.')
 }
 
 hub(0,freshStart?'New class system · Everyone starts fresh. Your old save is kept as a backup.':'')
@@ -9074,9 +9099,12 @@ function readMap(m){
 // ---- Map files ----
 // One kind of file holds a single map or a whole backup. It carries the player's display name and nothing else about them.
 const fileKind='heist-havoc-maps',fileLimit=2e7,mapLimit=1000
-function packMaps(list){
- const me=cleanName(profile.name)
- return JSON.stringify({kind:fileKind,format:1,maps:list.map(({id,rev,name,size,objects,got,by})=>({format:1,id,rev,name,by:got?by:me,size,objects}))})
+const packMap=({id,rev,name,size,objects,got,by})=>({format:1,id,rev,name,by:got?by:cleanName(profile.name),size,objects})
+const packMaps=list=>JSON.stringify({kind:fileKind,format:1,maps:list.map(packMap)})
+// Reads one map from someone else. Returns nothing if any part of it had to be dropped.
+function strictMap(m){
+ const clean=readMap({...m,got:true})
+ return clean&&clean.objects.length===m.objects.length?clean:null
 }
 // Files come from other people, so nothing in one is trusted. Any bad map refuses the whole file. Throws the reason in plain words.
 function unpackMaps(text){
@@ -9086,8 +9114,8 @@ function unpackMaps(text){
  if(newer(o.format)||o.maps.some(m=>newer(m?.format)))throw Error('was made with a newer version of the game. Refresh the page and try again')
  if(o.maps.length>mapLimit)throw Error('holds too many maps')
  return o.maps.map(m=>{
-  const clean=readMap({...m,got:true})
-  if(o.format!==1||!clean||clean.objects.length!==m.objects.length)throw Error('is damaged, or uses pieces this version of the game does not have')
+  const clean=strictMap(m)
+  if(o.format!==1||!clean)throw Error('is damaged, or uses pieces this version of the game does not have')
   return clean
  })
 }
@@ -9410,21 +9438,79 @@ function open(m){
 // A real solo job on this map, played with a copy of the profile. See `sandbox`, save() and hub().
 async function playtest(){
  if(!doc||drag||test)return
- if(room){notice='Playtests are solo for now. Leave your party first';return request()}
+ if(room){notice=room.host?'Playtests are solo. To play with your party, save, go back to your maps and press Play':'Playtests are solo. Leave your party first';return request()}
  const now=analyse(objs,size)
  if(now.errors.length){tab='test';setTool(null);notice='This map cannot be played yet. Fix the red problems first';return request()}
  const target=doc
  if(dirty())await save()
  if(doc!==target||!box.open||test||inJob||room)return
  test={size,list:structuredClone(objs),name:cleanTitle(nameBox.value)}
- jobs.custom=[test.name,'Playtest','',4000,'#79e6c5']
- sandbox={real:profile,mission,loadout:[...loadout],buyers:packBuyers(),leave:$('#leave').textContent,warning:$('#abort p').textContent}
  box.close()
  try{
-  profile=structuredClone(profile);profile.cash=stake=testCash;loadout.clear();buyers.clear();parkVotes={}
-  startMission('custom')
+  enter(true,()=>startMission('custom'))
   $('#leave').textContent='‹ Editor';$('#abort p').textContent='This is a playtest, so you lose nothing. You go back to the editor.'
  }catch(e){console.error(e);endTest();notice='The playtest could not start';request()}
+}
+const nameTitle=name=>{jobs.custom=[name,'Custom','',4000,'#79e6c5']}
+// Swaps in a throwaway profile with test cash, then starts the job. `editor` says where to go afterwards.
+function enter(editor,start){
+ nameTitle(test.name)
+ sandbox={editor,real:profile,mission,loadout:[...loadout],buyers:packBuyers(),leave:$('#leave').textContent,warning:$('#abort p').textContent}
+ profile=structuredClone(profile);profile.cash=stake=testCash;loadout.clear();buyers.clear();parkVotes={}
+ start()
+}
+
+// ---- Playing a saved map, alone or with the party ----
+// The host's pick, or on a guest the map the host sent. A copy, so later edits never change a job.
+let chosen=null
+const key=()=>chosen?chosen.id+':'+chosen.rev:''
+const nameJob=()=>nameTitle(chosen.name)
+function pickMap(m){
+ if(room&&!room.host)return
+ if(analyse(m.objects,sizes[m.size]).errors.length){open(m);tab='test';setTool(null);refresh();notice='This map cannot be played yet. Fix the red problems first';return request()}
+ chosen=structuredClone({...m,by:m.got?m.by:cleanName(profile.name)});nameJob()
+ mission='custom';group=0;loadout.clear();parkVotes={};stake=0;hub(1)
+}
+// Checks a map from the host. Returns what is wrong with it, or nothing.
+function take(raw){
+ const own=raw&&typeof raw.id==='string'&&raw.id.length<=60&&raw.format===1&&Array.isArray(raw.objects)?strictMap(raw):null
+ if(!own){
+  chosen={id:String(raw?.id).slice(0,60),rev:Number.isInteger(raw?.rev)?raw.rev:0,name:'Custom map',size:'small',objects:[],got:true,by:''}
+  return 'The host’s map is damaged or uses pieces your game does not have. Refresh the page and join again.'
+ }
+ chosen=own
+ return analyse(own.objects,sizes[own.size]).errors.length?'The host’s map has a problem that stops it being played. Ask them to pick another map.':''
+}
+function begin(start=()=>startMission('custom')){
+ test={size:sizes[chosen.size],list:structuredClone(chosen.objects),name:chosen.name}
+ enter(false,start)
+ $('#abort p').textContent='Nothing on a custom map is kept, so you lose nothing by leaving.'
+}
+// Guests choose whether to keep the host's map. Nothing is added to their list by itself.
+function keepButton(){
+ const b=document.createElement('button');b.textContent='Save a copy of “'+chosen.name+'”'
+ const m=structuredClone(chosen)
+ b.onclick=async()=>{
+  b.disabled=true
+  try{
+   const have=(await stored('readonly',s=>s.getAll())).map(readMap).filter(Boolean).map(sameMap)
+   if(!have.includes(sameMap(m)))await stored('readwrite',s=>s.put({...m,id:newId(),rev:1,saved:Date.now()}))
+   b.textContent='Saved to your maps ✓'
+  }catch{b.disabled=false;b.textContent='Could not save · Try again'}
+ }
+ return b
+}
+// The ready-up screen for a custom map. Everything around it is the normal one.
+function lobby(cards){
+ const guest=!!room?.ready&&!room.host,s=sizes[chosen.size],a=document.createElement('article'),v=document.createElement('canvas'),d=document.createElement('div'),h=document.createElement('h3'),p=document.createElement('p')
+ cards.classList.remove('shop');cards.classList.add('maps','oneMap')
+ $('#heading').textContent=chosen.name
+ $('#intro').textContent='Custom map · '+(room?.ready?'Everyone gets ':'You get ')+cashText(testCash)+' of test cash. Nothing won, lost or spent is kept.'+(room?.ready?' The job starts when everyone is ready.':'')
+ h.textContent=chosen.name;p.textContent=s.name+' · '+s.w+' × '+s.h+' · '+chosen.objects.length+(chosen.objects.length===1?' object':' objects')+(chosen.by?' · Made by '+chosen.by:'')
+ d.append(h,p)
+ if(guest&&room.mapTrouble){const w=document.createElement('p');w.className='bad';w.textContent=room.mapTrouble;d.append(w)}
+ else{thumbnail(v,chosen.objects,s);a.append(v);if(guest)d.append(keepButton())}
+ a.append(d);cards.append(a)
 }
 // Puts the real profile back. Returns true when it has reopened the editor.
 function endTest(){
@@ -9432,7 +9518,7 @@ function endTest(){
  profile=s.real;sandbox=null;test=null;mission=s.mission;stake=0;loadout.clear();for(const id of s.loadout)loadout.add(id)
  readBuyers(s.buyers);$('#leave').textContent=s.leave;$('#abort p').textContent=s.warning
  inJob=false;crew=[];cops=[]
- if(!doc)return false
+ if(!s.editor||!doc)return false
  if(room){doc=null;return false}
  closeDialogs();hub(10);box.showModal();document.activeElement?.blur?.();refresh();return true
 }
@@ -9453,7 +9539,7 @@ function leave(){if(dirty()&&(objs.length||doc.rev)){ask.hidden=false;return}shu
 function shut(){doc=null;box.close()}
 // Something else closed the window, such as the host starting a job. Keep the work.
 box.addEventListener('close',async()=>{
- if(test||box.open)return
+ if(sandbox?.editor||test&&!sandbox||box.open)return
  if(doc&&dirty()&&(objs.length||doc.rev))await save()
  doc=null;drag=null
  if(hubTab===10&&!inJob)hub(10)
@@ -9481,7 +9567,7 @@ for(const b of box.querySelectorAll('[data-tab]'))b.onclick=()=>{tab=b.dataset.t
 async function page(cards){
  cards.classList.add('maps')
  $('#heading').textContent='Custom maps'
- $('#intro').textContent='Build your own map from the game’s pieces, then press Playtest to play a solo job on it. Playtests never change your cash, XP or crew.'
+ $('#intro').textContent='Build your own map from the game’s pieces, then press Play. If you host a party, your friends play it with you. Custom maps never change anyone’s cash, XP or crew.'
  const head=t=>{const h=document.createElement('h3');h.className='row';h.textContent=t;return h}
  const button=(text,work)=>{const b=document.createElement('button');b.textContent=text;b.onclick=work;return b}
  const card=(title,text,list,s)=>{
@@ -9504,6 +9590,7 @@ async function page(cards){
  const all=button('Back up all maps',()=>download('all maps '+new Date().toLocaleDateString('en-CA'),good.slice(0,mapLimit)));all.disabled=!good.length
  tools.append(button('Open a map file',()=>pickFile.click()),all,pickFile)
  if(news){const s=document.createElement('span');s.textContent=news.text;s.setAttribute('role','status');s.classList.toggle('bad',news.bad);tools.append(s);news=null;requestAnimationFrame(()=>tools.scrollIntoView({block:'center'}))}
+ if(room?.ready&&!room.host&&chosen&&room.mapKey===key()&&!room.mapTrouble)tools.append(keepButton())
  cards.append(tools)
  for(const m of good){
   const [a,d]=card(m.name,sizes[m.size].name+' · '+m.objects.length+(m.objects.length===1?' object':' objects')+' · Saved '+new Date(m.saved).toLocaleString([],{dateStyle:'medium',timeStyle:'short'})+(m.got?m.by?' · Made by '+m.by:' · From a file':''),m.objects,sizes[m.size])
@@ -9519,15 +9606,17 @@ async function page(cards){
    twin.disabled=true
    try{await stored('readwrite',s=>s.put({...m,id:newId(),rev:1,saved:Date.now(),name:cleanTitle([...m.name].slice(0,25).join('')+' copy')}))}catch{twin.disabled=false;twin.textContent='Could not copy';return}
    if(hubTab===10&&!inJob&&!box.open)hub(10)
-  }),pair=document.createElement('div')
-  share.title='Send this file to a friend';pair.className='pair';pair.append(share,twin)
-  d.append(button('Open',()=>open(m)),pair,bin);cards.append(a)
+  }),pair=document.createElement('div'),last=document.createElement('div')
+  share.title='Send this file to a friend';pair.className=last.className='pair'
+  pair.append(button('Edit',()=>open(m)),twin);last.append(share,bin)
+  if(!room||room.host)d.append(button(room?.ready?'Play with party ▶':'Play ▶',()=>pickMap(m)))
+  d.append(pair,last);cards.append(a)
  }
  const p=document.createElement('p');p.className='row'
  p.textContent=trouble||(good.length?'':'Nothing saved yet. ')+'Maps stay in this browser. Clearing its site data deletes them, so back them up. The website and the PC copy each keep their own list. Map files include your player name.'
  cards.append(p)
 }
-return {page,open,create,save,frame,packMaps,unpackMaps,receive,analyse,playtest,endTest,
+return {page,open,create,save,frame,key,nameJob,pickMap,take,begin,lobby,testCash,packChosen:()=>packMap(chosen),packMaps,unpackMaps,receive,analyse,playtest,endTest,
  mapSize:()=>[test.size.w,test.size.h,test.size.d],floor:()=>{laid=test.size;lay(test.list,test.size,test.name)},thirdWall:()=>laid.third,vanTime:()=>test.size.van,judge,boxOf,snapEnds,readMap,seen,free,kinds,sizes,stored,paint,drawOn,
  get state(){return {doc,size,objs,undo,redo,pick,tool,turn,cam,eye,at,drag,notice,dirty:dirty(),hint:hintLine.textContent}}}
 })()
