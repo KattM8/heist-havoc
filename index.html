@@ -328,7 +328,7 @@ body:has(#hub:not([hidden])){background:radial-gradient(ellipse at 52% 28%,#2031
 <header><h1>HEIST <em>HAVOC</em></h1><input class="myName" aria-label="Your name" title="Your name in co-op" maxlength="12" placeholder="Your name" autocomplete="off" spellcheck="false"><button id="account" hidden>Log in</button><button id="friendsBtn" hidden>Friends</button><button id="online">Online co-op</button><button class="soundToggle">♫ Sound</button><div><small>STASH</small><b id="stash"></b></div></header>
 <div id="alerts" role="status"></div>
 <div id="update" role="status" hidden><span></span><button>Refresh</button></div>
-<nav><button>Missions</button><button>Crew</button><button>Classes</button><button>Specials</button><button>Hideout</button><button>Party</button><button>Career</button><button>Police Intel</button><button>Updates</button></nav>
+<nav><button>Missions</button><button>Crew</button><button>Classes</button><button>Specials</button><button>Hideout</button><button>Party</button><button>Career</button><button>Police Intel</button><button>Updates</button><button>Custom Maps</button></nav>
 <h2 id="heading"></h2><p id="intro"></p><section id="budget" hidden>
  <div><label for="stake">BRING FROM STASH</label><div class="cashField">$<input type="number" min="0" step="1" id="stake" value="0"></div></div>
  <div class="presets"><button data-funds="0">Clear</button><button data-funds="250">+$250</button><button data-funds="500">+$500</button><button data-funds="all">All</button></div>
@@ -606,6 +606,36 @@ body.partyWaits #hub{padding-bottom:84px}dialog:has(>#waiting:not([hidden])):aft
  <small style="margin-top:6px">Crew cannot shoot while spinning.<br>Moving or leaving settles the bet.<br>Average return ≈ 92.5% · Includes bet</small>
 </div><footer><nav aria-label="Deployment"><button id="crewTab" class="active" aria-controls="crewPanel">Crew</button><button id="gear" aria-controls="equipment" aria-expanded="false">Specials</button></nav><div id="equipment" hidden><button id="medkit"><canvas></canvas><div>Health kit <b>$75</b><small>+50 HP</small></div></button><button id="platekit"><canvas></canvas><div>Armour kit <b>$100</b><small>+50 armour</small></div></button><button id="mat"><canvas></canvas><div>Slow mat <b>$25</b><small>−60% speed · 5 uses</small></div></button><button id="jam"><canvas></canvas><div>Drone jammer <b>$100</b><small>Blocks marks · 45s</small></div></button><button id="ammo"><canvas></canvas><div>Ammo station <b>$125</b><small>+25% fire rate · No limit</small></div></button><button id="aid"><canvas></canvas><div>Medical station <b>$150</b><small>+20 HP · 10 uses</small></div></button><button id="light"><canvas></canvas><div>Floodlight <b>$75</b><small>Lights a 135px radius</small></div></button><button id="sensor"><canvas></canvas><div>Motion sensor <b>$25</b><small>Alerts only · 110px</small></div></button><button id="dummy"><canvas></canvas><div>Fake robber <b>$100</b><small>Draws fire · 60 HP</small></div></button><button id="smoke"><canvas></canvas><div>Smoke generator <b>$75</b><small>Auto trigger · 6s</small></div></button><button id="fort"><canvas></canvas><div>Reinforced barricade <b>$125</b><small>180 HP · Up to 80% cover</small></div></button><button id="powerbox"><canvas></canvas><div>Portable generator <b>$125</b><small>Local power · 145px</small></div></button><button id="mirror"><canvas></canvas><div>Deployable mirror <b>$25</b><small>60° view · 150px</small></div></button></div>
 <div id="crewPanel"><button id="tech"><canvas></canvas><div>Safecracker<small id="status"></small></div></button><button id="gun"><canvas></canvas><div>Robber <b>$200</b><small>3% crew cut</small><span class="next"></span></div></button><button id="rifle"><canvas></canvas><div>Sniper <b>$450</b><small>6% crew cut</small><span class="next"></span></div></button><button id="smg" hidden><canvas></canvas><div>SMG <b>$350</b><small>5% crew cut</small><span class="next"></span></div></button><button id="heavy" hidden><canvas></canvas><div>Heavy <b>$600</b><small>8% crew cut</small><span class="next"></span></div></button><button id="cam"><canvas></canvas><div>Camera <b>$50</b><small>40° · 45s</small></div></button><button id="door"><span class="toolIcon" aria-hidden="true">▥</span><div>Door barrier <b>$100</b><small>Shuts 1 wave</small></div></button><button id="bar"><span class="toolIcon" aria-hidden="true">▰</span><div>Barricade <b>$75</b><small>90 HP · Aim to place</small></div></button><button id="up"><span class="toolIcon" aria-hidden="true">↑</span><div>Upgrade<small id="cost">Select crew</small></div></button><div id="dossier"><div id="squadBox" hidden><div><b id="squadCount"></b><button id="followBtn" title="Then click who to follow">Follow · F</button><button id="unlinkBtn">Unlink</button></div><div id="forms"><button data-form="follow" title="Walk behind the leader">Behind</button><button data-form="guard" title="Surround the leader">Defensive</button><button data-form="escort" title="Walk ahead of and behind the leader">Escort</button><button data-form="line" title="Spread out beside the leader">Line</button></div></div><div id="bagBox" hidden><button id="takeBtn" title="Two bags each"></button><button id="dropBtn" title="Shift drops both"></button></div><div id="file"></div></div></div><div id="actions"><button id="out">Escape</button><button id="go"></button></div></footer></main>
+<style>
+#maker{position:fixed;inset:0;width:100vw;height:100dvh;max-width:none;max-height:none;margin:0;padding:0;border:0;border-radius:0;background:#0b131f;color:#eef5fa;text-align:left;overflow:hidden}
+#maker[open]{display:flex;flex-direction:column}html:has(#maker[open]),html:has(#maker[open]) body{overflow:hidden}
+#maker button{flex:none;width:auto;min-height:0;margin:0;padding:8px 12px;border:1px solid #3c566f;border-radius:8px;background:#162739;color:#e4eefb;font:700 13px system-ui;justify-content:center;cursor:pointer}
+#maker button:hover:not(:disabled){border-color:#ffce54;background:#21354a}
+#maker button:disabled{opacity:.45;cursor:default}
+#maker button[aria-pressed=true]{border-color:#79e6c5;color:#79e6c5;background:#17323a}
+#makerTop{display:flex;align-items:center;flex-wrap:wrap;gap:8px;padding:9px 12px;border-bottom:1px solid #2b3d54;background:#101b2a}
+#makerTop span{font:700 13px monospace;color:#a9bcd2;white-space:nowrap}#makerTop .full{color:#ffce54}#makerTop .gap{flex:1}
+#maker #makerSave:not(:disabled){background:#ffcf58;border-color:#b48429;color:#121b23}
+#makerName{width:180px;padding:8px 10px;font:700 14px system-ui;color:#eef5ff;background:#091320;border:1px solid #40516c;border-radius:8px}
+#makerAsk{display:flex;align-items:center;gap:10px;padding:9px 14px;background:#3a2a0b;color:#ffe7a8;font:700 14px system-ui}
+#makerMain{flex:1;min-height:0;display:flex}
+#makerSide{flex:none;width:248px;display:flex;flex-direction:column;border-right:1px solid #2b3d54;background:#101b2a}
+#makerTabs{display:grid;grid-template-columns:1fr 1fr;gap:6px;padding:10px}
+#makerList{flex:1;min-height:0;overflow:auto;display:flex;flex-direction:column;gap:6px;padding:0 10px 10px}
+#maker #makerList button{display:flex;align-items:center;justify-content:flex-start;gap:10px;padding:7px;text-align:left;white-space:normal}
+#makerList canvas{flex:none;width:56px;height:36px;border-radius:5px;background:#3d5063}
+#makerList small{display:block;margin-top:2px;font:12px/1.3 system-ui;letter-spacing:0;color:#a8bed6}
+#makerView{flex:1;min-width:0;width:0;height:100%;display:block;cursor:crosshair;touch-action:none;border:0;border-radius:0}
+#makerHint{padding:8px 14px;min-height:34px;border-top:1px solid #2b3d54;background:#101b2a;color:#b9cbe2;font:700 13px system-ui}
+#cards.maps .row{grid-column:1/-1;margin:6px 0 0}#cards.maps h3{font-size:20px}#cards.maps canvas{display:block;width:100%;height:auto;aspect-ratio:2;background:#0c1626}
+#cards.maps article button{padding:10px;font-size:14px;margin-top:auto}#cards.maps article .bin{margin-top:7px;background:none;color:#a9bcd2;border-color:#34475a}
+</style>
+<dialog id="maker" aria-label="Map editor">
+<div id="makerTop"><button id="makerBack">‹ Custom maps</button><input id="makerName" aria-label="Map name" maxlength="30" autocomplete="off" spellcheck="false"><span id="makerSize"></span><span class="gap"></span><span id="makerSolids"></span><span>·</span><span id="makerDecor"></span><span class="gap"></span><button id="makerUndo" title="Ctrl+Z">Undo</button><button id="makerRedo" title="Ctrl+Y">Redo</button><button id="makerDelete" title="Delete key">Delete</button><button id="makerGrid" title="G">Grid</button><button id="makerOut" aria-label="Zoom out">−</button><button id="makerFit">Fit</button><button id="makerIn" aria-label="Zoom in">+</button><button id="makerSave" title="Ctrl+S">Save draft</button></div>
+<div id="makerAsk" role="alert" hidden><span>Save this draft before leaving?</span><button id="makerDone">Save and leave</button><button id="makerDrop">Leave without saving</button><button id="makerKeep">Keep building</button></div>
+<div id="makerMain"><div id="makerSide"><div id="makerTabs"><button data-tab="build">Build</button><button data-tab="furnish">Furnish</button><button data-tab="decorate">Decorate</button><button data-tab="test">Test</button></div><div id="makerList"></div></div><canvas id="makerView"></canvas></div>
+<div id="makerHint" role="status"></div>
+</dialog>
 <dialog id="results"><h2></h2><p></p><div id="crewReport"></div><button id="again">Back to missions</button><section class="intel" id="waveReview"></section></dialog>
 <dialog id="skillTree"><header><h2 id="treeName"></h2><div><small>STASH</small><b id="treeCash"></b></div></header><div class="body"><div id="treeField"></div><div id="skillPanel"><div id="skillInfo" aria-live="polite"></div><button id="buySkill"></button><p class="rule">One branch can go all the way to tier 5 and a second to tier 2. Skills work for everyone in the class. A reset returns the cash you spent, less 25%.</p><button id="respec"></button><button id="closeTree">Done</button></div></div></dialog>
 <dialog id="decision"><h2 id="decisionTitle"></h2><p id="decisionText"></p><button id="acceptDecision">Confirm</button><button id="cancelDecision">Back</button></dialog>
@@ -729,9 +759,10 @@ body.partyWaits #hub{padding-bottom:84px}dialog:has(>#waiting:not([hidden])):aft
 
 </style><script>
 // release.ps1 counts this up with every release. Do not change it by hand.
-const buildNumber=92
+const buildNumber=93
 // The Updates tab, newest first. Every release adds a line here for its own build number, in plain words for players.
 const updates=[
+ [93,'Map editor: first trial',['A new Custom Maps tab. Pick a size, place walls, containers, furniture and floor decoration, and save the layout as a draft.','Walls and tall objects block sight. Desks, tables and sofas stop people walking but can be seen and shot over. The Check sight tool shows the difference.','You cannot play your maps yet. That comes in a later update.']],
  [92,'Police Intel',['Compare police numbers, health, damage and arrival times across missions and party sizes.','Check the results graph for arrests, takedowns and cash by wave. Police Intel keeps your latest job and trends for up to 30 jobs.']],
  [91,'Fewer, stronger police',['There is now a limit on how many police can be on the map at once: 14 solo, 17 for two players, 20 for three and 22 for four. The rest wait outside.','Later waves and bigger parties face fewer police, but each one has more health and hits harder. The forecast shows how much tougher they are.','Later waves bring more shield teams, medics, snipers and drones, and more gas and flashbangs.','K9 units mark crew close to them from wave 6. From wave 11, EMP officers can fire again and medics carry an extra kit.','Wave 5 is a little smaller.']],
  [90,'Stormport is tougher',['The crane now moves every 30 seconds.','The cash container takes 40 seconds to cut open, up from 24. Drill upgrades and skills still speed it up.']],
@@ -2980,9 +3011,10 @@ const officeThings=[
 [41,420,26,120,'kitchen'],[130,440,50,50,'round'],[315,440,90,28,'post'],[315,510,90,28,'post']
 ]
 // Drawing shared by the bigger maps.
+// style.plain leaves out shadows, for the map editor, which turns pieces and adds its own.
 function buildingArt(style){
 const glow=(x,y,r,f,a=.3)=>{c.save();c.globalCompositeOperation='lighter';c.globalAlpha=a;const g=c.createRadialGradient(x,y,0,x,y,r);g.addColorStop(0,f);g.addColorStop(1,'#0000');c.fillStyle=g;c.fillRect(x-r,y-r,2*r,2*r);c.restore()}
-const shadow=(x,y,w,h)=>rect(x+3,y+h,w,6,'#04081466')
+const shadow=(x,y,w,h)=>{if(!style?.plain)rect(x+3,y+h,w,6,'#04081466')}
 const st={top:'#41607c',cap:'#a4cbe0',face:'#263c55',trim:'#6edde9',...style}
 function wall({x,y,w,h}){
  shadow(x,y,w,h);rect(x,y,w,h,ink);rect(x+2,y+2,w-4,h-4,st.top);rect(x+2,y+2,w-4,2,st.cap)
@@ -7065,10 +7097,11 @@ function hub(tab=0,msg='',editing=false){
  $('#intro').textContent=[(party?'Vaults, bags and police all grow with your party.':'Bags hold $250 and each person carries two. Elite SWAT come every fifth wave.')+(profile.home.briefing?' Intel: blackouts from wave 3, K9 on wave 4.':''),'Choose your own crew and gear budget. Wave 1 charges your stash. If caught, you lose everything you brought.','Buy classes and train their skills here. Pick who comes along in Crew. A step is about one character wide. Hold Shift on a job to see ranges.','Pick up to four classes and four specials. Keep at least one class.','Unlock each special once with stash cash. Equip it in Crew and pay job cash each time you place it.','Newest first.','Spend stash cash once. Upgrades stay unlocked even after an arrest. Shared upgrades apply once per party.','Money stolen is your share of loaded bags. Profit includes job costs and refunds. Favourite class counts deployments. Only class records include earlier jobs.'][tab]
  if(tab===1&&party)$('#intro').textContent='Anyone can add upgrades and everyone gets them. You pay for the ones you add. The job starts when everyone is ready. Wave 1 charges your stash. If caught, you lose the cash you brought.'
  $('#message').textContent=(msg||'')+(persistent?'':' Progress is only available for this session.')
- document.querySelectorAll('#hub nav button').forEach((b,i)=>{const target=[0,3,2,4,6,8,7,9,5][i]
+ document.querySelectorAll('#hub nav button').forEach((b,i)=>{const target=[0,3,2,4,6,8,7,9,5,10][i]
   b.classList.toggle('active',target===tab||tab===1&&i===0)
   b.onclick=()=>target===0&&hubTab!==1&&room?.host&&room.ready&&planOpen(room)?hub(1):hub(target,'',target===3&&(tab===1||editing))})
- const cards=$('#cards');cards.replaceChildren()
+ const cards=$('#cards');cards.replaceChildren();cards.classList.remove('maps')
+ if(tab===10)return maker.page(cards)
  if(tab===6)return hideoutPage(cards)
  if(tab===7)return careerPage(cards)
  if(tab===9)return intelPage(cards)
@@ -8759,4 +8792,505 @@ function takeResult(r,d){
 hub(0,freshStart?'New class system · Everyone starts fresh. Your old save is kept as a backup.':'')
 startAccounts()
 let prev=performance.now();function frame(now){let dt=Math.min(.05,(now-prev)/1000);prev=now;if(isGuest()){if(inJob&&!done)guestFrame(dt)}else if(inJob&&!done&&!halted()){simulate(dt);draw(dt)}requestAnimationFrame(frame)}requestAnimationFrame(frame)
+</script><script>
+// ---- Map editor (Custom Maps tab) ----
+// It draws and checks with the game's own code, but keeps its own maps, canvas and storage. It never touches the profile.
+const maker=(()=>{
+const G=10
+// d is the height of the side doors, and weak the breach points, as on the built-in maps of the same size.
+const sizes={
+ small:{name:'Small',w:960,h:480,d:245,weak:[210,750],solids:40,decor:100},
+ medium:{name:'Medium',w:1280,h:640,d:325,weak:[330,950],solids:60,decor:150},
+ large:{name:'Large',w:1600,h:800,d:390,weak:[250,1350],solids:80,decor:200}
+}
+const kit=buildingArt({plain:true})
+const thing=k=>(w,h)=>kit.thing({x:0,y:0,w,h,k})
+const bankPiece=k=>(w,h)=>bankThing({x:0,y:0,w,h,k},kit.glow)
+// Every object a map may use. Maps only store the id, so art, size and sight rules always come from here.
+// solid stops walking. over means people can see and shoot across it. clip cuts off shadows baked into the art.
+const kinds={
+ wall:{name:'Wall',group:'build',solid:true,wall:true,w:100,h:14},
+ pillar:{name:'Pillar',group:'build',solid:true,clip:true,w:28,h:28,art:bankPiece('pillar')},
+ crateTeal:{name:'Teal container',group:'build',solid:true,clip:true,w:100,h:40,art:(w,h)=>crateBox(0,0,w,h,'teal')},
+ crateYellow:{name:'Yellow container',group:'build',solid:true,clip:true,w:100,h:40,art:(w,h)=>crateBox(0,0,w,h,'yellow')},
+ desk:{name:'Office desk',group:'furnish',solid:true,over:true,w:100,h:30,art:thing('desk')},
+ round:{name:'Round table',group:'furnish',solid:true,over:true,w:50,h:50,art:thing('round')},
+ sofa:{name:'Sofa',group:'furnish',solid:true,over:true,w:24,h:90,art:thing('sofa')},
+ shelf:{name:'Tall bookshelf',group:'furnish',solid:true,w:110,h:20,art:thing('shelf')},
+ rack:{name:'Server rack',group:'furnish',solid:true,w:24,h:120,art:thing('rack')},
+ carpetRed:{name:'Red carpet',group:'decorate',w:120,h:80,art:(w,h)=>bankArt.carpet(0,0,w,h,'#7c2a3a')},
+ carpetBlue:{name:'Blue carpet',group:'decorate',w:120,h:80,art:(w,h)=>bankArt.carpet(0,0,w,h,'#2b4a72')},
+ stripes:{name:'Hazard stripes',group:'decorate',w:80,h:20,art:(w,h)=>hazardStripes(0,0,w,h)},
+ papers:{name:'Loose papers',group:'decorate',w:30,h:30,art:()=>bankArt.papers(12,13)},
+ arrows:{name:'Floor arrows',group:'decorate',w:20,h:40,art:()=>bankArt.arrows(10,4,1)}
+}
+const groupNames={build:'Build',furnish:'Furnish',decorate:'Decorate',test:'Test'}
+const rule=k=>!k.solid?'Floor only · Walk and shoot across':k.over?'Blocks walking · See and shoot over':'Blocks walking and sight'
+const colours=['#5dff8c','#ffce54','#ff5f6d']
+
+// ---- Shapes and rules ----
+function boxOf(o){
+ const k=kinds[o.i],long=k.wall?o.n*G:k.w,turned=o.r%2
+ return {x:o.x*G,y:o.y*G,w:turned?k.h:long,h:turned?long:k.h}
+}
+const meet=(a,b)=>a.x<b.x+b.w&&b.x<a.x+a.w&&a.y<b.y+b.h&&b.y<a.y+a.h
+// Where the vault, doors and breaches will go once maps can be played.
+function zonesOf(s){
+ const m=s.w/2
+ return [{t:'VAULT',why:'the vault',x:m-80,y:41,w:160,h:89},{t:'DOOR',why:'the left door',x:41,y:s.d-30,w:60,h:60},{t:'DOOR',why:'the right door',x:s.w-101,y:s.d-30,w:60,h:60},
+  {t:'DOOR',why:'the front door',x:m-40,y:s.h-94,w:80,h:60},...s.weak.map(x=>({t:'BREACH',why:'a breach point',x:x-34,y:s.h-94,w:68,h:60}))]
+}
+// Level 0 is fine, 1 a warning and 2 not allowed. `list` is checked against `others` and itself.
+function judge(list,others,s){
+ let level=0,why=''
+ const say=(n,text)=>{if(n>level){level=n;why=text}}
+ const all=[...others,...list]
+ for(const [solid,max,word] of [[true,s.solids,'solid objects'],[false,s.decor,'decorations']])
+  if(list.some(o=>!!kinds[o.i].solid===solid)&&all.filter(o=>!!kinds[o.i].solid===solid).length>max)say(2,s.name+' maps hold '+max+' '+word+'. Delete one first')
+ const zones=zonesOf(s)
+ list.forEach((o,n)=>{
+  const k=kinds[o.i],a=boxOf(o)
+  if(a.x<40||a.y<40||a.x+a.w>s.w-40||a.y+a.h>s.h-(k.wall?30:34))say(2,'Outside the building')
+  const near=[...others,...list.slice(n+1)]
+  for(const p of near){
+   const q=kinds[p.i],b=boxOf(p)
+   if(!k.solid||!q.solid){
+    if(k.solid!==q.solid&&meet(a,b)){const under=k.solid?b:a,top=k.solid?a:b;if(under.x>=top.x&&under.y>=top.y&&under.x+under.w<=top.x+top.w&&under.y+under.h<=top.y+top.h)say(1,'The decoration is hidden under the '+(k.solid?k:q).name.toLowerCase())}
+    continue
+   }
+   // Walls may cross or meet at corners, but not lie along each other.
+   if(meet(a,b)){if(!(k.wall&&q.wall&&o.r%2!==p.r%2))say(2,k.wall&&q.wall?'There is already a wall here':'Overlaps the '+q.name.toLowerCase());continue}
+   const gx=Math.max(b.x-a.x-a.w,a.x-b.x-b.w),gy=Math.max(b.y-a.y-a.h,a.y-b.y-b.h)
+   const gap=gx<0?gy:gy<0?gx:0
+   // People need ten pixels each side. Smaller gaps look shut, so they need no warning.
+   if(gap>9&&gap<=20)say(1,'The gap to the '+q.name.toLowerCase()+' is too tight to walk through')
+  }
+  if(!k.solid)return
+  for(const gap of [a.x-41,a.y-41,s.w-41-a.x-a.w,s.h-34-a.y-a.h])if(gap>9&&gap<=20)say(1,'The gap to the outer wall is too tight to walk through')
+  for(const z of zones)if(meet(a,z))say(1,'Better left clear for '+z.why)
+ })
+ return {level,why}
+}
+// Walls are 14 thick on a 10 grid, so ends can stop just short of each other. Stretch them to touch.
+function snapEnds(o,others,s){
+ const along=o.r%2?'y':'x',size=o.r%2?'h':'w',side=o.r%2?'x':'y',wide=o.r%2?'w':'h'
+ const stops=[...others.filter(p=>kinds[p.i].wall).map(boxOf),{x:0,y:0,w:41,h:s.h},{x:s.w-41,y:0,w:41,h:s.h},{x:0,y:0,w:s.w,h:41},{x:0,y:s.h-34,w:s.w,h:34}]
+ const a=boxOf(o)
+ for(const b of stops){
+  if(a[side]>=b[side]+b[wide]||b[side]>=a[side]+a[wide])continue
+  const before=a[along]-b[along]-b[size],after=b[along]-a[along]-a[size]
+  if(before>0&&before<=G){o[along]--;o.n++;return snapEnds(o,others,s)}
+  if(after>0&&after<=G){o.n++;return snapEnds(o,others,s)}
+ }
+ return o
+}
+// The same shapes a mission would use. Doors stay shut here, so sight stops at the outer wall.
+function solidsFor(list,s){
+ const make=(x,y,w,h,k={})=>({low:!!k.over,prop:!k.wall&&!!k.name,flat:!!k.over,l:x-10,r:x+w+10,u:y-10,d:y+h+10})
+ return [make(24,4,s.w-48,37),make(22,6,19,s.h-20),make(s.w-41,6,19,s.h-20),make(26,s.h-34,s.w-52,22),
+  ...list.filter(o=>kinds[o.i].solid).map(o=>{const b=boxOf(o);return make(b.x,b.y,b.w,b.h,kinds[o.i])})]
+}
+// Runs the game's own sight code on this map, then puts the real map back.
+function onMap(list,s,work){
+ const keep=solids.slice(),secs=area.secs,smoke=clouds
+ solids.length=0;solids.push(...solidsFor(list,s));area.secs=1;clouds=[];sightVersion++
+ try{return work()}finally{solids.length=0;solids.push(...keep);area.secs=secs;clouds=smoke;sightVersion++}
+}
+const seen=(a,b,list,s)=>onMap(list,s,()=>lineClear(a,b))
+const free=(p,list,s)=>onMap(list,s,()=>clear(p))
+function sightShape(a,list,s){
+ return onMap(list,s,()=>{
+  const angles=[]
+  for(const o of solids)if(!o.flat)for(const {x,y} of vertices(o,10)){const v=Math.atan2(y-a.y,x-a.x);angles.push(v-.000001,v,v+.000001)}
+  angles.sort((p,q)=>p-q)
+  const reach=sightLines(a,angles,Math.hypot(s.w,s.h),false,0,false),path=new Path2D()
+  angles.forEach((v,i)=>path.lineTo(a.x+Math.cos(v)*reach[i],a.y+Math.sin(v)*reach[i]))
+  path.closePath();return path
+ })
+}
+
+// ---- Drawing ----
+// Everything draws on the game's `c`, so point it at another canvas and always put it back.
+function drawOn(pen,work){const old=c;c=pen;c.save();try{work()}finally{c.restore();c=old}}
+function paint(o){
+ const k=kinds[o.i],b=boxOf(o)
+ if(k.solid)rect(b.x+3,b.y+b.h,b.w,6,'#04081466')
+ if(k.wall)return kit.wall(b)
+ c.save()
+ c.transform(...[[1,0,0,1,b.x,b.y],[0,1,-1,0,b.x+b.w,b.y],[-1,0,0,-1,b.x+b.w,b.y+b.h],[0,-1,1,0,b.x,b.y+b.h]][o.r])
+ if(k.clip){c.beginPath();c.rect(0,0,k.w,k.h);c.clip()}
+ c.lineWidth=1;k.art(k.w,k.h);c.restore()
+}
+const inOrder=list=>[...list.filter(o=>!kinds[o.i].solid),...list.filter(o=>kinds[o.i].solid).sort((a,b)=>{const p=boxOf(a),q=boxOf(b);return p.y+p.h-q.y-q.h})]
+function paintMap(list,s,guides){
+ rect(0,0,s.w,s.h,ink);kit.tiles(0,0,s.w,s.h,50,'#4d6278','#50667c','#475b70')
+ if(guides)for(const z of zonesOf(s)){
+  rect(z.x,z.y,z.w,z.h,'#ffce5414');c.save();c.strokeStyle='#ffce5477';c.setLineDash([5,4]);c.strokeRect(z.x+.5,z.y+.5,z.w-1,z.h-1);c.restore()
+  label(z.t,z.x+z.w/2,z.y+z.h/2+4,'#ffce54cc',13)
+ }
+ inOrder(list).forEach(paint)
+ for(const [x,y,w,h] of [[24,4,s.w-48,37],[22,6,19,s.h-20],[s.w-41,6,19,s.h-20],[26,s.h-34,s.w-52,22]]){rect(x,y,w,h,ink);rect(x+3,y+3,w-6,h-6,kit.st.top);rect(x+3,y+3,w-6,3,kit.st.cap)}
+}
+function thumbnail(v,list,s){
+ const full=document.createElement('canvas');full.width=s.w;full.height=s.h
+ drawOn(full.getContext('2d'),()=>paintMap(list,s))
+ v.width=480;v.height=240;v.getContext('2d').drawImage(full,0,0,480,240)
+}
+
+// ---- Storage: this browser only, apart from the save ----
+let opening=null
+const library=()=>opening??=new Promise((ok,no)=>{
+ const q=indexedDB.open('heist-havoc.maps',1)
+ q.onupgradeneeded=()=>q.result.createObjectStore('maps',{keyPath:'id'})
+ q.onsuccess=()=>ok(q.result);q.onerror=()=>{opening=null;no(q.error)}
+})
+async function stored(way,work){
+ const d=await library()
+ return new Promise((ok,no)=>{const x=d.transaction('maps',way),q=work(x.objectStore('maps'));x.oncomplete=()=>ok(q.result);x.onerror=x.onabort=()=>no(x.error)})
+}
+const cleanTitle=v=>String(v??'').replace(/[\u0000-\u001f\u007f]/g,'').trim().slice(0,30)||'My map'
+// Keeps only what this version understands, so a damaged draft cannot break the page.
+function readMap(m){
+ const s=Object.hasOwn(sizes,m?.size)?sizes[m.size]:null
+ if(!s||m.format!==1||typeof m.id!=='string'||!Array.isArray(m.objects))return null
+ const whole=v=>Number.isInteger(v)&&v>=0&&v<=200,list=[],left={true:s.solids,false:s.decor}
+ for(const o of m.objects.slice(0,400)){
+  if(!o||!Object.hasOwn(kinds,o.i)||!whole(o.x)||!whole(o.y)||![0,1,2,3].includes(o.r))continue
+  const k=kinds[o.i],v={i:o.i,x:o.x,y:o.y,r:k.wall?o.r%2:o.r}
+  if(k.wall){if(!whole(o.n)||o.n<2)continue;v.n=o.n}
+  const b=boxOf(v)
+  if(b.x<40||b.y<40||b.x+b.w>s.w-40||b.y+b.h>s.h-(k.wall?30:34)||left[!!k.solid]--<=0)continue
+  list.push(v)
+ }
+ return {format:1,id:m.id,rev:Number.isInteger(m.rev)?m.rev:0,name:cleanTitle(m.name),size:m.size,saved:Number(m.saved)||0,objects:list}
+}
+
+// ---- The editor window ----
+const box=$('#maker'),view=$('#makerView'),pen=view.getContext('2d'),nameBox=$('#makerName'),hintLine=$('#makerHint'),ask=$('#makerAsk')
+const art=document.createElement('canvas')
+let doc=null,size=null,objs=[],undo=[],redo=[],savedAs='',pick=new Set(),tool=null,turn=0,tab='build',grid=true
+let cam={x:0,y:0,z:1},at=null,drag=null,eye=null,shape=null,queued=false,notice='',saving=null
+const snapshot=()=>JSON.stringify([cleanTitle(nameBox.value),objs])
+const dirty=()=>!!doc&&snapshot()!==savedAs
+const rest=()=>objs.filter(o=>!pick.has(o))
+function request(){if(!queued){queued=true;requestAnimationFrame(frame)}}
+function refresh(hide){
+ art.width=size.w;art.height=size.h
+ drawOn(art.getContext('2d'),()=>paintMap(hide?objs.filter(o=>!hide.has(o)):objs,size,true))
+ shape=eye?sightShape(eye,objs,size):null
+ panel();request()
+}
+function change(work){
+ const before=JSON.stringify(objs);work()
+ if(JSON.stringify(objs)!==before){undo.push(before);if(undo.length>200)undo.shift();redo=[]}
+ refresh()
+}
+function step(from,to){
+ if(!from.length||drag)return
+ to.push(JSON.stringify(objs));objs=JSON.parse(from.pop());pick.clear();notice='';refresh()
+}
+function panel(){
+ const n=objs.filter(o=>kinds[o.i].solid).length,d=objs.length-n
+ for(const [id,count,max,word] of [['#makerSolids',n,size.solids,'Solids'],['#makerDecor',d,size.decor,'Decorations']]){$(id).textContent=word+' '+count+' / '+max;$(id).classList.toggle('full',count>=max)}
+ $('#makerUndo').disabled=!undo.length;$('#makerRedo').disabled=!redo.length;$('#makerDelete').disabled=!pick.size
+ $('#makerGrid').setAttribute('aria-pressed',grid)
+ $('#makerSave').textContent=dirty()?'Save draft':'Saved';$('#makerSave').disabled=!dirty()
+ for(const b of box.querySelectorAll('[data-tab]'))b.setAttribute('aria-pressed',b.dataset.tab===tab)
+ for(const b of box.querySelectorAll('[data-tool]'))b.setAttribute('aria-pressed',b.dataset.tool===(tool||'select'))
+}
+function palette(){
+ const list=$('#makerList');list.replaceChildren()
+ const add=(id,name,text,draw)=>{
+  const b=document.createElement('button');b.dataset.tool=id
+  if(draw){const v=document.createElement('canvas');v.width=112;v.height=72;drawOn(v.getContext('2d'),draw);b.append(v)}
+  const t=document.createElement('span'),s=document.createElement('small');t.append(name,s);s.textContent=text;b.append(t)
+  b.onclick=()=>setTool(tool===id||id==='select'?null:id);list.append(b)
+ }
+ add('select','Select and move','Drag a box to pick several')
+ if(tab==='test')add('sight','Check sight','Click a spot, then point at another',()=>{disk(56,36,24,'#1c3045');ring(56,36,20,mint);disk(56,36,7,mint)})
+ else for(const [id,k] of Object.entries(kinds))if(k.group===tab)add(id,k.name,rule(k),()=>{
+  const o={i:id,x:0,y:0,r:k.h>k.w*1.2?1:0,n:10},b=boxOf(o),z=Math.min(1.4,96/b.w,54/b.h)
+  c.translate(56-b.w*z/2,36-b.h*z/2);c.scale(z,z);paint(o)
+ })
+ panel()
+}
+function setTool(id){
+ if(id!==tool)turn=0
+ tool=id;drag=null;notice='';if(id)pick.clear()
+ if(id!=='sight'){eye=shape=null}
+ refresh()
+}
+const fitZoom=()=>Math.min((view.clientWidth-20)/size.w,(view.clientHeight-20)/size.h)
+function keepIn(){
+ const w=view.clientWidth/cam.z,h=view.clientHeight/cam.z
+ cam.x=w>=size.w?(size.w-w)/2:Math.max(-60,Math.min(size.w-w+60,cam.x))
+ cam.y=h>=size.h?(size.h-h)/2:Math.max(-60,Math.min(size.h-h+60,cam.y))
+}
+function fit(){cam.z=fitZoom();keepIn();request()}
+function zoom(by,x=view.clientWidth/2,y=view.clientHeight/2){
+ const z=Math.max(fitZoom(),Math.min(4,cam.z*by)),mx=cam.x+x/cam.z,my=cam.y+y/cam.z
+ cam={x:mx-x/z,y:my-y/z,z};keepIn();request()
+}
+const spot=e=>{const b=view.getBoundingClientRect();return {x:cam.x+(e.clientX-b.left)/cam.z,y:cam.y+(e.clientY-b.top)/cam.z}}
+const cell=v=>Math.round(v/G)
+// The object that a click would place, centred on the pointer.
+function ghost(){
+ if(!at||!tool||tool==='sight')return null
+ const k=kinds[tool]
+ if(k.wall&&drag?.kind==='wall'){
+  const dx=at.x-drag.from.x,dy=at.y-drag.from.y
+  if(Math.max(Math.abs(dx),Math.abs(dy))>=G){
+   const down=Math.abs(dy)>Math.abs(dx),x=cell(drag.from.x-(down?7:0)),y=cell(drag.from.y-(down?0:7))
+   const end=down?cell(at.y):cell(at.x),start=down?y:x,n=Math.max(2,Math.abs(end-start)),first=end<start?start-n:start
+   return snapEnds({i:tool,x:down?x:first,y:down?first:y,r:down?1:0,n},objs,size)
+  }
+ }
+ const o={i:tool,x:0,y:0,r:k.wall?turn%2:turn};if(k.wall)o.n=10
+ const b=boxOf(o),p=k.wall&&drag?.kind==='wall'?drag.from:at
+ o.x=Math.max(0,cell(p.x-b.w/2));o.y=Math.max(0,cell(p.y-b.h/2))
+ return o
+}
+function put(o){
+ const v=judge([o],objs,size)
+ if(v.level>1){notice=v.why;return request()}
+ notice='';change(()=>objs.push(o))
+}
+function hit(p){
+ return inOrder(objs).reverse().find(o=>{const b=boxOf(o);return p.x>=b.x-1&&p.x<=b.x+b.w+1&&p.y>=b.y-1&&p.y<=b.y+b.h+1})
+}
+const lone=()=>pick.size===1?[...pick][0]:null
+// The two ends of a selected wall can be dragged.
+function ends(){
+ const o=lone();if(!o||!kinds[o.i].wall)return []
+ const b=boxOf(o);return o.r%2?[{x:b.x+7,y:b.y},{x:b.x+7,y:b.y+b.h}]:[{x:b.x,y:b.y+7},{x:b.x+b.w,y:b.y+7}]
+}
+function resized(){
+ const o=drag.o,along=o.r%2?'y':'x',far=o[along]+o.n,p=Math.max(0,cell(at[along])),v={...o}
+ if(drag.end){v.n=Math.max(2,p-o[along])}else{v[along]=Math.min(p,far-2);v.n=far-v[along]}
+ return snapEnds(v,objs.filter(q=>q!==o),size)
+}
+const shifted=(dx,dy)=>[...pick].map(o=>({...o,x:o.x+dx,y:o.y+dy}))
+const dragged=()=>shifted(cell(at.x-drag.from.x),cell(at.y-drag.from.y))
+// Swaps the picked objects for changed copies, if the new places are allowed.
+function swap(list){
+ const old=[...pick],v=judge(list,rest(),size)
+ if(v.level>1){notice=v.why;refresh();return false}
+ notice=v.why;change(()=>{objs=objs.map(o=>{const n=old.indexOf(o);return n<0?o:list[n]});pick=new Set(list)})
+ return true
+}
+function rotate(by){
+ if(tool&&tool!=='sight'){turn=(turn+by+4)%4;return request()}
+ if(!pick.size||drag)return
+ swap([...pick].map(o=>{
+  const a=boxOf(o),v={...o,r:kinds[o.i].wall?1-o.r:(o.r+by+4)%4},b=boxOf(v)
+  v.x=cell(a.x+a.w/2-b.w/2);v.y=cell(a.y+a.h/2-b.h/2);return v
+ }))
+}
+function remove(){if(pick.size&&!drag){notice='';change(()=>{objs=rest();pick.clear()})}}
+function cancel(){
+ if(drag){drag=null;return refresh()}
+ if(tool)return setTool(null)
+ pick.clear();notice='';eye=shape=null;refresh()
+}
+function mark(b,colour,fill){c.fillStyle=colour+(fill||'30');c.fillRect(b.x,b.y,b.w,b.h);c.strokeStyle=colour;c.lineWidth=1.5/cam.z;c.strokeRect(b.x,b.y,b.w,b.h)}
+function frame(){
+ queued=false
+ if(!box.open||!doc)return
+ const dpr=devicePixelRatio||1,w=Math.round(view.clientWidth*dpr),h=Math.round(view.clientHeight*dpr)
+ if(view.width!==w||view.height!==h){view.width=w;view.height=h;cam.z=Math.max(cam.z,fitZoom());keepIn()}
+ let text=notice,tone=notice?2:0
+ drawOn(pen,()=>{
+  const z=cam.z*dpr
+  c.setTransform(1,0,0,1,0,0);rect(0,0,w,h,'#070d15')
+  c.setTransform(z,0,0,z,-cam.x*z,-cam.y*z);c.imageSmoothingEnabled=z<1;c.drawImage(art,0,0)
+  if(grid){
+   for(const [every,colour] of [[G,'#ffffff12'],[50,'#ffffff24']]){
+    if(every*cam.z<5)continue
+    c.beginPath();for(let x=50;x<size.w-40;x+=every){c.moveTo(x,41);c.lineTo(x,size.h-34)}
+    for(let y=50;y<size.h-34;y+=every){c.moveTo(41,y);c.lineTo(size.w-41,y)}
+    c.strokeStyle=colour;c.lineWidth=1/cam.z;c.stroke()
+   }
+  }
+  if(shape){c.fillStyle='#5effc733';c.strokeStyle='#86ffd6bb';c.lineWidth=1/cam.z;c.fill(shape);c.stroke(shape)}
+  if(eye){
+   disk(eye.x,eye.y,8,ink);disk(eye.x,eye.y,6,mint)
+   if(at){
+    const ok=seen(eye,at,objs,size);c.strokeStyle=colours[ok?0:2];c.lineWidth=2/cam.z;c.beginPath();c.moveTo(eye.x,eye.y);c.lineTo(at.x,at.y);c.stroke()
+    if(!text){text=ok?'Clear shot from here to the pointer':'Something tall is in the way';tone=ok?0:2}
+   }
+  }
+  let list=null,verdict=null
+  if(drag?.kind==='move'&&drag.moved){list=dragged();verdict=judge(list,rest(),size)}
+  else if(drag?.kind==='end'){list=[resized()];verdict=judge(list,rest(),size)}
+  else{
+   for(const o of pick)mark(boxOf(o),'#62d9ff','22')
+   for(const p of ends()){const r=5/cam.z;c.fillStyle='#fff';c.fillRect(p.x-r,p.y-r,2*r,2*r);c.strokeStyle='#0b1524';c.strokeRect(p.x-r,p.y-r,2*r,2*r)}
+   const o=ghost();if(o){list=[o];verdict=judge(list,objs,size)}
+  }
+  if(list){
+   c.save();c.globalAlpha=.8;inOrder(list).forEach(paint);c.restore()
+   for(const o of list)mark(boxOf(o),colours[verdict.level])
+   if(verdict.why){text=verdict.why;tone=verdict.level}
+  }
+  if(drag?.kind==='area'&&at)mark(areaBox(),'#62d9ff')
+ })
+ hintLine.textContent=text||(tool==='sight'?eye?'Point anywhere to test the shot · Click to stand somewhere else':'Click where someone would stand':tool?(kinds[tool].wall?'Drag to draw a wall, or click for a short one':'Click to place')+' · R or wheel turns it · Right-click to stop':pick.size?'Drag to move · R or wheel turns · Delete removes'+(ends().length?' · Drag an end to change its length':''):'Pick an object on the left, or click one on the map · Middle-drag moves the view · Ctrl and wheel zooms')
+ hintLine.style.color=text?colours[tone]:''
+}
+const areaBox=()=>({x:Math.min(at.x,drag.from.x),y:Math.min(at.y,drag.from.y),w:Math.abs(at.x-drag.from.x),h:Math.abs(at.y-drag.from.y)})
+view.onpointerdown=e=>{
+ if(!doc||drag)return
+ e.preventDefault();document.activeElement?.blur?.();at=spot(e)
+ if(e.button===2)return cancel()
+ try{view.setPointerCapture(e.pointerId)}catch{}
+ if(e.button===1){drag={kind:'pan',x:e.clientX,y:e.clientY,from:{...cam}};return}
+ if(e.button)return
+ notice=''
+ if(tool==='sight'){
+  if(free(at,objs,size))eye={...at};else notice='Nobody can stand there'
+  return refresh()
+ }
+ if(tool&&kinds[tool].wall){drag={kind:'wall',from:{...at}};return request()}
+ if(tool)return put(ghost())
+ const n=ends().findIndex(p=>Math.hypot(p.x-at.x,p.y-at.y)<9/cam.z)
+ if(n>=0){const o=lone();drag={kind:'end',o,end:n,from:{...at}};return refresh(pick)}
+ const o=hit(at)
+ if(!o){if(!e.shiftKey)pick.clear();drag={kind:'area',from:{...at}};panel();return request()}
+ if(e.shiftKey){pick.has(o)?pick.delete(o):pick.add(o);panel();return request()}
+ if(!pick.has(o))pick=new Set([o])
+ drag={kind:'move',from:{...at}};panel();request()
+}
+view.onpointermove=e=>{
+ if(!doc)return
+ at=spot(e)
+ if(drag?.kind==='pan'){cam.x=drag.from.x-(e.clientX-drag.x)/cam.z;cam.y=drag.from.y-(e.clientY-drag.y)/cam.z;keepIn()}
+ else if(drag?.kind==='move'&&!drag.moved&&(cell(at.x-drag.from.x)||cell(at.y-drag.from.y))){drag.moved=true;refresh(pick)}
+ request()
+}
+view.onpointerup=e=>{
+ if(!drag)return
+ at=spot(e);const d=drag
+ if(d.kind==='wall'){const o=ghost();drag=null;return put(o)}
+ if(d.kind==='move'){const list=d.moved&&dragged();drag=null;if(list)swap(list);return request()}
+ if(d.kind==='end'){const v=resized();drag=null;swap([v]);return}
+ if(d.kind==='area'){const b=areaBox();if(b.w>3||b.h>3)for(const o of objs)if(meet(boxOf(o),b))pick.add(o)}
+ drag=null;panel();request()
+}
+view.onpointercancel=()=>{if(drag){drag=null;refresh()}}
+view.onpointerleave=()=>{if(!drag){at=null;request()}}
+view.oncontextmenu=e=>e.preventDefault()
+let wheelAt=0
+view.addEventListener('wheel',e=>{
+ e.preventDefault();if(!doc)return
+ if(e.ctrlKey){const b=view.getBoundingClientRect();return zoom(e.deltaY<0?1.15:1/1.15,e.clientX-b.left,e.clientY-b.top)}
+ // One turn a notch, even on touchpads that send many small moves.
+ if(e.timeStamp-wheelAt<110||!e.deltaY)return
+ wheelAt=e.timeStamp;rotate(e.deltaY>0?1:-1)
+},{passive:false})
+document.addEventListener('keydown',e=>{
+ if(!box.open||!doc||[...document.querySelectorAll('dialog[open]')].at(-1)!==box)return
+ const key=e.key.toLowerCase(),done=()=>e.preventDefault()
+ if(key==='escape'){done();if(!ask.hidden)ask.hidden=true;else if(typing(e.target))e.target.blur();else cancel();return}
+ if(e.ctrlKey&&key==='s'){done();return void save()}
+ if(typing(e.target)||e.altKey||e.metaKey)return
+ if(e.ctrlKey){
+  if(key==='z'){done();e.shiftKey?step(redo,undo):step(undo,redo)}
+  if(key==='y'){done();step(redo,undo)}
+  return
+ }
+ if(key==='r'&&!e.repeat)rotate(e.shiftKey?-1:1)
+ if(key==='g'&&!e.repeat){grid=!grid;panel();request()}
+ if(key==='delete'||key==='backspace')remove()
+ const move={arrowleft:[-1,0],arrowright:[1,0],arrowup:[0,-1],arrowdown:[0,1]}[key]
+ if(move&&pick.size&&!drag){done();swap(shifted(...move))}
+})
+
+// ---- Opening, saving and leaving ----
+function open(m){
+ doc=m;size=sizes[m.size];objs=structuredClone(m.objects);undo=[];redo=[];pick=new Set();tool=null;turn=0;tab='build';drag=null;at=null;eye=shape=null;notice=''
+ nameBox.value=m.name;savedAs=m.rev?snapshot():'';ask.hidden=true
+ $('#makerSize').textContent=size.name+' · '+size.w+' × '+size.h
+ if(!box.open)box.showModal()
+ document.activeElement?.blur?.()
+ palette();refresh();fit()
+}
+const create=(which,name)=>open({format:1,id:Date.now().toString(36)+Math.random().toString(36).slice(2,8),rev:0,name,size:which,saved:0,objects:[]})
+// Saves run one after another, so an older copy can never land last.
+function save(){
+ if(!doc)return Promise.resolve(true)
+ const target=doc,mark=snapshot(),name=cleanTitle(nameBox.value),objects=structuredClone(objs)
+ return saving=(saving||Promise.resolve()).then(async()=>{
+  const m={format:1,id:target.id,rev:target.rev+1,name,size:target.size,saved:Date.now(),objects}
+  try{await stored('readwrite',s=>s.put(m))}catch{if(doc===target){notice='Could not save. This browser is blocking storage or is full';panel();request()}return false}
+  target.rev=m.rev
+  if(doc===target){savedAs=mark;panel();request()}
+  return true
+ })
+}
+function leave(){if(dirty()&&(objs.length||doc.rev)){ask.hidden=false;return}shut()}
+function shut(){doc=null;box.close()}
+// Something else closed the window, such as the host starting a job. Keep the work.
+box.addEventListener('close',async()=>{
+ if(doc&&dirty()&&(objs.length||doc.rev))await save()
+ doc=null;drag=null
+ if(hubTab===10&&!inJob)hub(10)
+})
+box.addEventListener('cancel',e=>e.preventDefault())
+addEventListener('beforeunload',e=>{if(doc&&dirty()&&objs.length)e.preventDefault()})
+addEventListener('resize',()=>{if(doc&&box.open)request()})
+$('#makerBack').onclick=leave
+$('#makerSave').onclick=save
+$('#makerUndo').onclick=()=>step(undo,redo)
+$('#makerRedo').onclick=()=>step(redo,undo)
+$('#makerDelete').onclick=remove
+$('#makerGrid').onclick=()=>{grid=!grid;panel();request()}
+$('#makerIn').onclick=()=>zoom(1.25)
+$('#makerOut').onclick=()=>zoom(.8)
+$('#makerFit').onclick=fit
+$('#makerKeep').onclick=()=>{ask.hidden=true}
+$('#makerDrop').onclick=shut
+$('#makerDone').onclick=async()=>{if(await save())shut();else ask.hidden=true}
+nameBox.oninput=()=>panel()
+for(const b of box.querySelectorAll('[data-tab]'))b.onclick=()=>{tab=b.dataset.tab;setTool(null);palette()}
+
+// ---- The Custom Maps page ----
+async function page(cards){
+ cards.classList.add('maps')
+ $('#heading').textContent='Custom maps'
+ $('#intro').textContent='Build your own map from the game’s pieces. This first version is for laying out rooms and checking sight. Playing them comes later.'
+ const head=t=>{const h=document.createElement('h3');h.className='row';h.textContent=t;return h}
+ const button=(text,work)=>{const b=document.createElement('button');b.textContent=text;b.onclick=work;return b}
+ const card=(title,text,list,s)=>{
+  const a=document.createElement('article'),v=document.createElement('canvas'),d=document.createElement('div'),h=document.createElement('h3'),p=document.createElement('p')
+  thumbnail(v,list,s);h.textContent=title;p.textContent=text;d.append(h,p);a.append(v,d);return [a,d]
+ }
+ let maps=[],trouble=''
+ try{maps=await stored('readonly',s=>s.getAll())}catch{trouble='This browser is not letting the game store maps, so drafts cannot be saved here.'}
+ if(hubTab!==10||!cards.isConnected||inJob)return
+ const good=maps.map(readMap).filter(Boolean).sort((a,b)=>b.saved-a.saved)
+ cards.replaceChildren(head('New map'))
+ for(const [id,s] of Object.entries(sizes)){
+  const [a,d]=card(s.name+(id==='medium'?' · Suggested':''),s.w+' × '+s.h+' · Up to '+s.solids+' solid objects and '+s.decor+' decorations',[],s)
+  d.append(button('New '+s.name.toLowerCase()+' map',()=>create(id,'My map '+(good.length+1))));cards.append(a)
+ }
+ cards.append(head('Your drafts'))
+ for(const m of good){
+  const [a,d]=card(m.name,sizes[m.size].name+' · '+m.objects.length+(m.objects.length===1?' object':' objects')+' · Saved '+new Date(m.saved).toLocaleString([],{dateStyle:'medium',timeStyle:'short'}),m.objects,sizes[m.size])
+  let sure=false
+  const bin=button('Delete',async()=>{
+   if(!sure){sure=true;bin.textContent='Delete for good?';return}
+   bin.disabled=true
+   try{await stored('readwrite',s=>s.delete(m.id))}catch{bin.disabled=false;bin.textContent='Could not delete';sure=false;return}
+   if(hubTab===10&&!inJob)hub(10)
+  })
+  bin.className='bin';bin.onblur=()=>{if(sure&&!bin.disabled){sure=false;bin.textContent='Delete'}}
+  d.append(button('Open',()=>open(m)),bin);cards.append(a)
+ }
+ const p=document.createElement('p');p.className='row'
+ p.textContent=trouble||(good.length?'':'Nothing saved yet. ')+'Drafts stay in this browser. Clearing its site data deletes them, and the website and the PC copy each keep their own list.'
+ cards.append(p)
+}
+return {page,open,create,save,frame,judge,boxOf,snapEnds,readMap,seen,free,kinds,sizes,stored,paint,drawOn,
+ get state(){return {doc,size,objs,undo,redo,pick,tool,turn,cam,eye,at,drag,notice,dirty:dirty(),hint:hintLine.textContent}}}
+})()
 </script></html>
