@@ -634,7 +634,7 @@ body.partyWaits #hub{padding-bottom:84px}dialog:has(>#waiting:not([hidden])):aft
 #cards.maps .row{grid-column:1/-1;margin:6px 0 0}#cards.maps h3{font-size:20px}#cards.maps canvas{display:block;width:100%;height:auto;aspect-ratio:2;background:#0c1626}
 #cards.maps .tools{display:flex;flex-wrap:wrap;align-items:center;gap:10px;margin:0}#cards.maps .tools button{width:auto;margin:0;padding:10px 16px;font-size:14px}
 #cards.maps .tools span{flex:1 1 260px;color:#8df5c0;font:700 14px/1.4 system-ui;overflow-wrap:anywhere}#cards.maps .tools .bad{color:#ffb09c}
-#cards.oneMap{grid-template-columns:minmax(0,440px)}#cards.oneMap .bad{color:#ffb09c;font-weight:700}
+#cards.oneMap{grid-template-columns:minmax(0,340px)}#cards.oneMap .bad{color:#ffb09c;font-weight:700}
 #cards.maps .pair{display:grid;grid-template-columns:1fr 1fr;gap:7px;margin-top:7px}#cards.maps article .pair button{margin:0;padding:9px 6px;font-size:13px;background:#162739;color:#e4eefb;border-color:#3c566f}
 #cards.maps article button{padding:10px;font-size:14px;margin-top:auto}#cards.maps article .bin{margin-top:7px;background:none;color:#a9bcd2;border-color:#34475a}
 </style>
@@ -673,7 +673,10 @@ body.partyWaits #hub{padding-bottom:84px}dialog:has(>#waiting:not([hidden])):aft
 #hub>nav>button:nth-child(6){margin-left:auto}
 #hub #heading{margin:18px 0 4px;font-size:26px}
 #hub #intro{font-size:14px;max-width:880px}
-#hub #cards.jobs{grid-template-columns:repeat(4,minmax(0,1fr));gap:14px;margin:14px 0 6px}
+#hub #cards.jobs{grid-template-columns:repeat(5,minmax(0,1fr));grid-auto-flow:dense;gap:14px;margin:14px 0 6px}
+#hub #cards.jobs .tier{display:grid;grid-template-columns:subgrid;grid-template-rows:auto 1fr;grid-column:span var(--n);gap:8px 14px;min-width:0;margin:0;padding:0;border:0;border-radius:0;background:none;box-shadow:none}
+#hub #cards.jobs .tier h2{grid-column:1/-1;margin:0;padding-bottom:5px;border-bottom:2px solid;font:700 15px system-ui;letter-spacing:.2px}
+@media(max-width:1199px){#hub #cards.jobs{grid-template-columns:repeat(4,minmax(0,1fr))}#hub #cards.jobs .tier{grid-column:1/-1}}
 #hub #cards.jobs article{cursor:pointer;position:relative;transition:border-color .12s,transform .12s}
 #hub #cards.jobs article:hover,#hub #cards.jobs article:focus-within{border-color:#ffce54;transform:translateY(-2px)}
 #hub #cards.jobs canvas{height:clamp(74px,12vh,122px);object-fit:cover;object-position:50% 48%;cursor:pointer}
@@ -767,9 +770,11 @@ body.partyWaits #hub{padding-bottom:84px}dialog:has(>#waiting:not([hidden])):aft
 
 </style><script>
 // release.ps1 counts this up with every release. Do not change it by hand.
-const buildNumber=96
+const buildNumber=98
 // The Updates tab, newest first. Every release adds a line here for its own build number, in plain words for players.
 const updates=[
+ [98,'Custom maps have their own cash',['Custom maps now use map cash, which is saved separately from your stash. It starts at $0 and grows with what you earn on custom maps.','Choose how much map cash to bring, like on a normal job. If you are caught you lose what you brought. You always start with your free crew.','Map cash can only be spent on custom maps, and your stash cannot be used there. Playtests from the editor still use $3,000 of test cash.']],
+ [97,'Missions by difficulty',['Missions are now grouped by difficulty: Easy, Challenging, Hard, Very hard and Endless.']],
  [96,'Custom maps with friends',['Custom Maps: press Play on a map to play it alone, or with your party if you are the host. Friends get the map automatically, so nobody needs a file.','Everyone gets $3,000 of test cash and brings their own crew. Nobody’s real cash, XP or records change.','Friends can press Save a copy to keep the host’s map. The Open button on your maps is now called Edit.']],
  [95,'Share your maps',['Custom Maps: press Save to file on a map and send that file to a friend. They press Open a map file to add it to their own list.','Back up all maps puts every map you have in one file. Use it to move your maps between browsers.','Opening a file always adds a new copy, so it never replaces a map you already have. Make a copy lets you try changes safely.']],
  [94,'Play your own maps',['Custom Maps: press Playtest to play a full solo job on your map. You get $3,000 of test cash and your own crew. Nothing you win, lose or spend is kept.','The Test tab now shows police routes, how long each takes, and anything that would break the map. Problems that stop a job are red and must be fixed first.','The editor now shows the real vault, doors and weak walls. Sharing maps and co-op on them come later.']],
@@ -1505,6 +1510,7 @@ const jobs=[
  ['Data Centre','Endless','No vault and no bags. Guard the hacker: wave 1 pays $250 and every wave after pays $50 more. 75% is safe at once, and escaping keeps the rest.',0,'#61f0c8'],
  ['Stormport Freight','Challenging','A crane keeps moving a container. It shuts lanes and crushes anyone below. Watch the timer and stay off the pads.',4000,'#ff9a4d']
 ]
+const jobTiers=[['Easy','#65f2bc'],['Challenging','#ffcc62'],['Hard','#ff8e97'],['Very hard','#d9a2ff'],['Endless','#61f0c8']]
 const heat=()=>[0,1,2,1,2,2,1,1,1,1][mission]??1
 const perks=[
  ['bags','Bigger bags','Every bag holds twice as much cash. Everyone gets the upgrade.',250,'Double capacity'],
@@ -1780,7 +1786,8 @@ function drawIncoming(){
 let acct=null
 const saveKey='heist-havoc.stash.v1',cashText=n=>'$'+n.toLocaleString('en-US')
 // Version 2 saves hold classes. An older save is set aside under another name, then everyone starts fresh.
-// While a custom map is being tested, `profile` is a throwaway copy and the real one waits in here.
+// On a custom map, `profile` is a throwaway copy and the real one waits in here. Its cash is the player's
+// map cash (`mapCash`), a separate balance that only custom maps earn and spend. Editor playtests keep nothing.
 let sandbox=null
 const realProfile=()=>sandbox?sandbox.real:profile
 let profile={v:2,cash:0,owned:['gun','rifle'],bring:['gun','rifle'],classes:{},best:[]},persistent=true,mission=0,inJob=false,freshStart=false
@@ -1791,8 +1798,15 @@ try{
 }catch{persistent=false}
 // Saves from before a map was added have no record for it yet.
 while(profile.best.length<jobs.length)profile.best.push(0)
+if(!Number.isSafeInteger(profile.mapCash)||profile.mapCash<0)profile.mapCash=0
 const owns=id=>profile.owned.includes(id)
-function save(){if(sandbox)return;try{localStorage.setItem(saveKey,JSON.stringify(profile))}catch{persistent=false};if(acct)saveOnline()}
+function save(){
+ if(sandbox){if(sandbox.editor)return;sandbox.real.mapCash=profile.cash}
+ try{localStorage.setItem(saveKey,JSON.stringify(realProfile()))}catch{persistent=false}
+ if(acct)saveOnline()
+}
+// The balance the next job is paid from.
+const purse=()=>mission==='custom'&&!sandbox?profile.mapCash:profile.cash
 // Usernames come from other computers too, so every name goes through cleanName.
 const cleanName=s=>typeof s==='string'?[...s.replace(/[\p{C}<>&]/gu,'').replace(/\s+/g,' ').trim()].slice(0,12).join('').trim():''
 const playerName=seat=>room?.names?.[seat]||'Player '+seat
@@ -6882,7 +6896,7 @@ function itemArt(v,key){
 }
 let paidIn=false,votes={}
 const stakeField=$('#stake'),budget=$('#budget')
-const availableCash=()=>Math.max(0,profile.cash-upgradeCost())
+const availableCash=()=>Math.max(0,purse()-upgradeCost())
 function budgetView(){
  stakeField.max=availableCash()
  stake=Math.min(stake,availableCash())
@@ -7090,13 +7104,16 @@ function hub(tab=0,msg='',editing=false){
   readBuyers(room.plan.buyers);parkVotes=readPark(room.plan.park)
  }
  inJob=false;$('#play').hidden=true;$('#hub').hidden=false
- $('#stash').textContent=cashText(profile.cash)
+ const maps=tab===10||tab===1&&mission==='custom'
+ $('#stash').textContent=cashText(maps?profile.mapCash:profile.cash)
+ $('#stash').previousElementSibling.textContent=maps?'MAP CASH':'STASH'
+ $('#budget label').textContent=maps?'BRING FROM MAP CASH':'BRING FROM STASH'
  if(tab!==1&&!editing&&!keep){loadout.clear();parkVotes={};if(!seesPlan())stake=0}
  // Moving the box would interrupt typing, so only do it when it is elsewhere.
  if($('#bringRow').previousElementSibling!==budget)$('#bringRow').before(budget)
- // Custom maps use test cash, so there is nothing to buy or bring.
+ // Custom maps have no match upgrades. Players only bring map cash.
  const own=tab===1&&mission==='custom'
- budget.hidden=tab!==1||own
+ budget.hidden=tab!==1
  $('#backJobs').hidden=viewer
  $('#checkout').hidden=tab!==1
  $('#groups').hidden=$('#picked').hidden=tab!==1||own
@@ -7123,7 +7140,7 @@ function hub(tab=0,msg='',editing=false){
  if(tab===1){
   budgetView()
   $('#bill').textContent=(party?'Your upgrades ':'Upgrades ')+cashText(upgradeCost())+' · Your budget '+cashText(stake)
-  if(own)$('#bill').textContent='Test cash '+cashText(maker.testCash)+(party?' each':'')
+  if(own)$('#bill').textContent='Your budget '+cashText(stake)
   updateDeploy()
  }
  $('#heading').textContent=['Choose a mission',jobs[mission][0]+' · Match upgrades','Unlock and train classes','Choose your crew','Unlock specials','What’s changed','Criminal hideout','Career record'][tab]
@@ -7144,11 +7161,20 @@ function hub(tab=0,msg='',editing=false){
  if(tab===4)return specialsShop(cards)
  if(tab===5)return updateList(cards)
  if(tab===8)return partyPage(cards)
+ // Missions sit under a heading for their difficulty. Each keeps its own number, which saves and co-op use.
+ const tiers={}
+ if(tab===0)for(const [name,color] of jobTiers){
+  const n=jobs.filter(j=>j[1]===name).length
+  if(!n)continue
+  const box=tiers[name]=document.createElement('section'),title=document.createElement('h2')
+  box.className='tier';box.style.setProperty('--n',n);title.textContent=name;title.style.color=color
+  box.append(title);cards.append(box)
+ }
  ;[jobs,perkTab(group)][tab].forEach(([key,name,desc,cost,tag],i)=>{
  const card=document.createElement('article')
  const unlocked=tab===1?loadout.has(key):owns(key)
  if(tab===1&&unlocked)card.classList.add('selected')
- if(tab===0)card.innerHTML='<canvas></canvas><div><small class="level" style="color:'+tag+'">'+name+'</small><h3>'+key+'</h3><p>'+desc+'</p>'+sideBrief(i)+'<aside><span><strong data-vault="'+i+'"></strong><em>'+(profile.best[i]?'Best '+cashText(profile.best[i]):'No payout yet')+'</em></span><button></button></aside></div>'
+ if(tab===0)card.innerHTML='<canvas></canvas><div><h3>'+key+'</h3><p>'+desc+'</p>'+sideBrief(i)+'<aside><span><strong data-vault="'+i+'"></strong><em>'+(profile.best[i]?'Best '+cashText(profile.best[i]):'No payout yet')+'</em></span><button></button></aside></div>'
  else card.innerHTML='<canvas></canvas><div><small style="color:'+(tab?unlocked?mint:gold:tag)+'">'+(tab?unlocked?(tab===1?'SELECTED':'OWNED'):tab===1?'ONE MATCH':'SPECIALIST':'0'+(i+1)+' / '+name.toUpperCase())+'</small><h3>'+(tab?name:key)+'</h3><p>'+desc+'</p>'+(tab?'':sideBrief(i))+'<aside>'+(tab?(tab===1?'':'Deploy')+'<b>'+tag+'</b>':'<span><strong data-vault="'+i+'"></strong><br><small>Before crew cut</small></span><b>Best job '+cashText(profile.best[i])+'</b>')+'</aside><button></button></div>'
  const b=card.querySelector('button')
  if(tab===0){
@@ -7161,7 +7187,7 @@ function hub(tab=0,msg='',editing=false){
   if(theirs)b.textContent='Added by '+playerName(buyerOf(key))
   b.onclick=()=>togglePick(key,cost)
  }
- cards.append(card);if(tab===1)itemArt(card.querySelector('canvas'),key);else coverArt(card.querySelector('canvas'),i,tab,key)
+ (tiers[name]||cards).append(card);if(tab===1)itemArt(card.querySelector('canvas'),key);else coverArt(card.querySelector('canvas'),i,tab,key)
  })
  refreshVaultCards()
 }
@@ -7184,7 +7210,7 @@ function updateDeploy(){
   el.textContent=playerName(seat)+(on?' ✓':away?' · Still on results':' · Not ready')
   return el
  }),tally)
- $('#deploy').textContent=r.prep?'Ready ✓ · Undo':own?'Ready up ▶':'Ready up with '+cashText(stake)+' ▶'
+ $('#deploy').textContent=r.prep?'Ready ✓ · Undo':'Ready up with '+cashText(stake)+' ▶'
  $('#deployNow').hidden=!r.host||!r.prep||r.settled||ready.length===r.party.length
 }
 $('#deployNow').onclick=()=>startParty(true)
@@ -7285,9 +7311,9 @@ function startMission(i,boost=teamLoot(),party=partySize()){
  batteryLife=(loadout.has('cells')?75:45)+(partyHas('workshop')?15:0)
  $('#cam small').textContent=cameraText()
  siteTitle()
- reset();tip=side().task+' · Select crew and click the gold marker during a wave';until=9;if(i===7){tip='Two floors · Click the pictures under the map or press Q to look around · The keycard is in the basement';until=12}if(i===3){tip='Select crew · Click the count room safe for loot or the gold 777 to bet job cash from wave 1';until=9}if(i===4){tip='Bigger map · Some police come through the rooms instead of the main route';until=9}if(i===6){tip='Hold the gaps between carriages · Some police walk round the trains';until=9}if(i===5){tip='Biggest map · Three police routes from every door';until=9}if(i==='custom'){tip=(sandbox?.editor?'Playtest':'Custom map')+' · Nothing you win or lose here is kept · Start the wave when you are ready';until=9}if(i===9){tip='The crane drops a container on a random pad at wave 1, then every 30 seconds · Stay off the pads when it moves';until=12}inJob=true;$('#hub').hidden=true;$('#play').hidden=false;smoothMap();draw(0);startStream()
+ reset();tip=side().task+' · Select crew and click the gold marker during a wave';until=9;if(i===7){tip='Two floors · Click the pictures under the map or press Q to look around · The keycard is in the basement';until=12}if(i===3){tip='Select crew · Click the count room safe for loot or the gold 777 to bet job cash from wave 1';until=9}if(i===4){tip='Bigger map · Some police come through the rooms instead of the main route';until=9}if(i===6){tip='Hold the gaps between carriages · Some police walk round the trains';until=9}if(i===5){tip='Biggest map · Three police routes from every door';until=9}if(i==='custom'){tip=(sandbox?.editor?'Playtest · Nothing you win or lose here is kept':'Custom map · Escape to add your winnings to your map cash')+' · Start the wave when you are ready';until=9}if(i===9){tip='The crane drops a container on a random pad at wave 1, then every 30 seconds · Stay off the pads when it moves';until=12}inJob=true;$('#hub').hidden=true;$('#play').hidden=false;smoothMap();draw(0);startStream()
 }
-const lossText=n=>paidIn&&n&&!sandbox?'Job abandoned · Total loss '+cashText(n)+'.':''
+const lossText=n=>paidIn&&n&&!sandbox?.editor?'Job abandoned · Total loss '+cashText(n)+'.':''
 function leaveSetup(msg=''){if(isHost())send({type:'wait'});hub(1,msg)}
 $('#leave').onclick=()=>{if(w===0&&!isGuest())return leaveSetup();$('#abort').showModal()}
 $('#resume').onclick=()=>$('#abort').close()
@@ -7673,11 +7699,11 @@ function readSave(o){
  const specials=specialIds.filter(id=>starterTools.includes(id)||has(o.specials,id))
  const bring=fixedSlots(Array.isArray(o.bring)?o.bring:[],mine,maxBring)
  if(!bring.some(Boolean))bring[0]='gun'
- return {v:2,home:readHome(o.home),career:readCareer(o.career),cash:o.cash+monitorRefund(o.specials),owned:mine,bring,classes,specials,tools:fixedSlots(Array.isArray(o.tools)?o.tools:starterTools,specials,maxSpecials),
+ return {v:2,home:readHome(o.home),career:readCareer(o.career),cash:o.cash+monitorRefund(o.specials),mapCash:amount(o.mapCash)?o.mapCash:0,owned:mine,bring,classes,specials,tools:fixedSlots(Array.isArray(o.tools)?o.tools:starterTools,specials,maxSpecials),
   starter:mine.includes(o.starter)?o.starter:undefined,card:readCard(o.card),name:cleanName(o.name),best:jobs.map((_,i)=>amount(o.best?.[i])?o.best[i]:0)}
 }
 const savesBox=$('#saves'),oldSaveKey=saveKey+'.before-move'
-const aboutSave=p=>cashText(p.cash)+', '+p.owned.length+' classes, best level '+Math.max(...p.owned.map(k=>p.classes[k].level))
+const aboutSave=p=>cashText(p.cash)+', '+(p.mapCash?cashText(p.mapCash)+' map cash, ':'')+p.owned.length+' classes, best level '+Math.max(...p.owned.map(k=>p.classes[k].level))
 let offered=null
 function savesNote(s=''){$('#saveNote').textContent=s}
 function offerSave(p){offered=p;$('#loadSave').textContent=p?'Replace my save with it':'Load this save'}
@@ -7798,7 +7824,7 @@ function takeOnline(online){
  try{localStorage.setItem(saveKey,JSON.stringify(profile))}catch{persistent=false}
 }
 const freshSave=()=>readSave({v:2,cash:0,owned:['gun','rifle'],bring:['gun','rifle']})
-const hasProgress=p=>p.cash>0||p.best.some(Boolean)||p.owned.length>2||p.specials.length>starterTools.length||classIds.some(k=>p.classes[k].xp>0||p.classes[k].level>1)
+const hasProgress=p=>p.cash>0||p.mapCash>0||p.best.some(Boolean)||p.owned.length>2||p.specials.length>starterTools.length||classIds.some(k=>p.classes[k].xp>0||p.classes[k].level>1)
 const loginNote=(s='')=>{$('#loginNote').textContent=s}
 function loginPart(part){
  $('#loginForm').hidden=$('#playGuest').hidden=part!=='form'
@@ -8398,12 +8424,12 @@ function receive(r,d,p){
   const late=!r.prep
   r.prep=false;if(late)stake=0
   // Readying up agreed to the cost. Someone left behind agreed to nothing, so they can only join for free.
-  r.agreed=own||!late||!totalCost()
+  r.agreed=!late||!totalCost()
  ;r.mates.clear();base.hx=null
   r.told=0;r.sentAt=-Infinity;r.full=null
   const play=()=>startMission(d.site,!!d.boost,[2,3,4].includes(d.party)?d.party:partySize())
   own?maker.begin(play):play();parking=[0,1,2].includes(d.park)?d.park:null;room.greet=true;bringCash()
-  if(late&&!own){tip=playerName(1)+' started without you · You have your free starter but no cash';until=9}
+  if(late){tip=playerName(1)+' started without you · You have your free starter but no cash';until=9}
  }else if(d.type==='committed'&&r.site!=null&&!paidIn&&r.agreed){
   profile.cash=Math.max(0,profile.cash-totalCost());paidIn=true;save()
  }else if(d.type==='wait'){
@@ -8798,7 +8824,7 @@ function showResults(o,pay){
   ...(o.taken>0&&Number.isFinite(o.takenCash)?['Police took '+o.taken+(o.taken>1?' bags':' bag')+' · −'+cashText(o.takenCash)]:[]),
   isData()?o.title===1?'Kept 75% · '+cashText(o.gross):'Escaped with all of it · '+cashText(o.gross):o.count?'Loaded '+o.loaded+' / '+o.count+' bags · Secured '+cashText(o.gross):'No bags loaded · $0',
   ...(o.stake||o.returned||o.upgrades?['You brought '+cashText(o.stake)+(o.upgrades?' + '+cashText(o.upgrades)+' upgrades':'')+' · Unused cash returned '+cashText(o.returned)+(o.refund?' · Crew refund '+cashText(o.refund):'')]:[]),
-  sandbox?'Custom maps use test cash · Your real cash, XP and crew have not changed':(room?.ready?'Your share ':'Payout ')+'<b>'+cashText(pay)+'</b> · Stash '+cashText(profile.cash)
+  sandbox?.editor?'Playtests use test cash · Your real cash, XP and crew have not changed':(room?.ready?'Your share ':'Payout ')+'<b>'+cashText(pay)+'</b> · '+(sandbox?'Map cash ':'Stash ')+cashText(profile.cash)
  ].join('<br>')+'<span class="total'+(profit<0?' loss':'')+'"><span>'+(profit<0?'TOTAL LOSS':'TOTAL PROFIT')+'</span><span>'+(profit<0?'−':profit?'+':'')+cashText(Math.abs(profit))+'</span></span>'
  dlg.showModal();dlg.scrollTop=0
 }
@@ -8828,7 +8854,7 @@ function takeResult(r,d){
  recordJob(end,d.pay,r.site)
  settleEffects();save()
  if(end)showResults(end,d.pay)
- else returnToParty('The host ended this job. '+(paidIn&&totalCost()&&!sandbox?'Total loss '+cashText(totalCost())+'. ':'')+'Choose your crew for the next one.')
+ else returnToParty('The host ended this job. '+(paidIn&&totalCost()?'Total loss '+cashText(totalCost())+'. ':'')+'Choose your crew for the next one.')
 }
 
 hub(0,freshStart?'New class system · Everyone starts fresh. Your old save is kept as a backup.':'')
@@ -9452,11 +9478,14 @@ async function playtest(){
  }catch(e){console.error(e);endTest();notice='The playtest could not start';request()}
 }
 const nameTitle=name=>{jobs.custom=[name,'Custom','',4000,'#79e6c5']}
-// Swaps in a throwaway profile with test cash, then starts the job. `editor` says where to go afterwards.
+// Swaps in a throwaway profile, then starts the job. A playtest from the editor gets test cash.
+// Otherwise the cash is the player's map cash, and save() keeps that one number.
 function enter(editor,start){
  nameTitle(test.name)
  sandbox={editor,real:profile,mission,loadout:[...loadout],buyers:packBuyers(),leave:$('#leave').textContent,warning:$('#abort p').textContent}
- profile=structuredClone(profile);profile.cash=stake=testCash;loadout.clear();buyers.clear();parkVotes={}
+ profile=structuredClone(profile);loadout.clear()
+ if(editor)profile.cash=stake=testCash
+ else{profile.cash=profile.mapCash;stake=Math.min(stake,profile.cash)};buyers.clear();parkVotes={}
  start()
 }
 
@@ -9484,7 +9513,7 @@ function take(raw){
 function begin(start=()=>startMission('custom')){
  test={size:sizes[chosen.size],list:structuredClone(chosen.objects),name:chosen.name}
  enter(false,start)
- $('#abort p').textContent='Nothing on a custom map is kept, so you lose nothing by leaving.'
+ $('#abort p').textContent='You’ll lose the map cash you brought and all loot. Your main stash, XP and crew never change on custom maps.'
 }
 // Guests choose whether to keep the host's map. Nothing is added to their list by itself.
 function keepButton(){
@@ -9505,7 +9534,7 @@ function lobby(cards){
  const guest=!!room?.ready&&!room.host,s=sizes[chosen.size],a=document.createElement('article'),v=document.createElement('canvas'),d=document.createElement('div'),h=document.createElement('h3'),p=document.createElement('p')
  cards.classList.remove('shop');cards.classList.add('maps','oneMap')
  $('#heading').textContent=chosen.name
- $('#intro').textContent='Custom map · '+(room?.ready?'Everyone gets ':'You get ')+cashText(testCash)+' of test cash. Nothing won, lost or spent is kept.'+(room?.ready?' The job starts when everyone is ready.':'')
+ $('#intro').textContent='Custom map · Winnings go to your map cash, which is separate from your stash. XP and crew never change here.'+(room?.ready?' The job starts when everyone is ready.':'')
  h.textContent=chosen.name;p.textContent=s.name+' · '+s.w+' × '+s.h+' · '+chosen.objects.length+(chosen.objects.length===1?' object':' objects')+(chosen.by?' · Made by '+chosen.by:'')
  d.append(h,p)
  if(guest&&room.mapTrouble){const w=document.createElement('p');w.className='bad';w.textContent=room.mapTrouble;d.append(w)}
@@ -9515,7 +9544,7 @@ function lobby(cards){
 // Puts the real profile back. Returns true when it has reopened the editor.
 function endTest(){
  const s=sandbox
- profile=s.real;sandbox=null;test=null;mission=s.mission;stake=0;loadout.clear();for(const id of s.loadout)loadout.add(id)
+ profile=s.real;sandbox=null;test=null;mission=s.mission;if(s.editor)stake=0;loadout.clear();for(const id of s.loadout)loadout.add(id)
  readBuyers(s.buyers);$('#leave').textContent=s.leave;$('#abort p').textContent=s.warning
  inJob=false;crew=[];cops=[]
  if(!s.editor||!doc)return false
@@ -9567,7 +9596,7 @@ for(const b of box.querySelectorAll('[data-tab]'))b.onclick=()=>{tab=b.dataset.t
 async function page(cards){
  cards.classList.add('maps')
  $('#heading').textContent='Custom maps'
- $('#intro').textContent='Build your own map from the game’s pieces, then press Play. If you host a party, your friends play it with you. Custom maps never change anyone’s cash, XP or crew.'
+ $('#intro').textContent='Build your own map from the game’s pieces, then press Play. If you host a party, your friends play it with you. Custom maps earn their own map cash. Your main stash, XP and crew never change here.'
  const head=t=>{const h=document.createElement('h3');h.className='row';h.textContent=t;return h}
  const button=(text,work)=>{const b=document.createElement('button');b.textContent=text;b.onclick=work;return b}
  const card=(title,text,list,s)=>{
