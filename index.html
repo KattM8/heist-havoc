@@ -185,7 +185,7 @@ body:has(#hub:not([hidden])){background:radial-gradient(ellipse at 52% 28%,#2031
 <label for="loginPass">Password</label><input id="loginPass" name="password" type="password" maxlength="100" autocomplete="current-password">
 <div id="repeatRow" hidden><label for="loginRepeat">Password again</label><input id="loginRepeat" type="password" maxlength="100" autocomplete="new-password">
 <p>Make up a password just for this game. A forgotten password cannot be reset, so write it down.</p>
-<p>New players start with Robber and Hunter. Unlock Sniper for $2,000 in Classes.</p>
+<p>New players start with Robber and Hunter. Unlock Sniper for $5,000 in Classes.</p>
 <div id="guestTransfer" hidden><label><input type="checkbox" id="importGuest">Continue my existing guest save</label><p id="guestSummary"></p></div></div>
 <button id="enter" type="submit">Log in ▶</button>
 </form>
@@ -299,7 +299,6 @@ body:has(#hub:not([hidden])){background:radial-gradient(ellipse at 52% 28%,#2031
 #cards.store .researchTabs{grid-column:1/-1;display:flex;gap:6px;flex-wrap:wrap}
 #cards.store .researchTabs button{width:auto;flex:1 1 145px;padding:10px 12px}
 #cards.store .researchTabs [aria-pressed=false]{background:#192537;color:#b8cbe0;border-color:#35465a}
-.nvgNode:before{display:none}
 #cards .role{font-size:13px;line-height:1.5;margin:6px 0 10px}.role b{color:#73f1b7}.role i{color:#ffab8f;font-style:normal;font-weight:700}
 .techTree{grid-column:1/-1;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px}
 .techLane{display:grid;grid-template-rows:auto repeat(4,1fr);gap:19px}
@@ -616,8 +615,8 @@ body.partyWaits #hub{padding-bottom:84px}dialog:has(>#waiting:not([hidden])):aft
  <div id="slotLog" aria-live="polite"></div>
  <div class="row"><button id="roll">SPIN</button><button id="repeatSlot" aria-pressed="false">Auto off</button></div>
  <small style="margin-top:6px">Crew cannot shoot while spinning.<br>Moving or leaving settles the bet.<br>Average return ≈ 92.5% · Includes bet</small>
-</div><footer><nav aria-label="Deployment"><button id="crewTab" class="active" aria-controls="crewPanel">Crew</button><button id="gear" aria-controls="equipment" aria-expanded="false">Specials</button></nav><div id="equipment" hidden><button id="medkit"><canvas></canvas><div>Health kit <b>$75</b><small>+50 HP</small></div></button><button id="platekit"><canvas></canvas><div>Armour kit <b>$100</b><small>+50 armour</small></div></button><button id="mat"><canvas></canvas><div>Slow mat <b>$25</b><small>−60% speed · 5 uses</small></div></button><button id="jam"><canvas></canvas><div>Drone jammer <b>$100</b><small>Blocks drone and helicopter marks · 45s</small></div></button><button id="ammo"><canvas></canvas><div>Ammo station <b>$125</b><small>+25% fire rate · No limit</small></div></button><button id="aid"><canvas></canvas><div>Medical station <b>$150</b><small>+20 HP · 10 uses</small></div></button><button id="light"><canvas></canvas><div>Floodlight <b>$75</b><small>Lights a 135px radius</small></div></button><button id="sensor"><canvas></canvas><div>Motion sensor <b>$25</b><small>Alerts only · 110px</small></div></button><button id="dummy"><canvas></canvas><div>Fake robber <b>$100</b><small>Draws fire · 60 HP</small></div></button><button id="smoke"><canvas></canvas><div>Smoke generator <b>$75</b><small>Auto trigger · 6s</small></div></button><button id="fort"><canvas></canvas><div>Reinforced barricade <b>$125</b><small>180 HP · Up to 80% cover</small></div></button><button id="powerbox"><canvas></canvas><div>Portable generator <b>$125</b><small>Local power · 145px</small></div></button><button id="mirror"><canvas></canvas><div>Deployable mirror <b>$25</b><small>60° view · 150px</small></div></button></div>
-<div id="crewPanel"><button id="tech"><canvas></canvas><div>Safecracker<small id="status"></small></div></button><button id="gun"><canvas></canvas><div>Robber <b>$200</b><small>3% crew cut</small><span class="next"></span></div></button><button id="rifle"><canvas></canvas><div>Sniper <b>$450</b><small>6% crew cut</small><span class="next"></span></div></button><button id="smg" hidden><canvas></canvas><div>SMG <b>$350</b><small>5% crew cut</small><span class="next"></span></div></button><button id="heavy" hidden><canvas></canvas><div>Heavy <b>$600</b><small>8% crew cut</small><span class="next"></span></div></button><button id="cam"><canvas></canvas><div>Camera <b>$50</b><small>40° · 45s</small></div></button><button id="door"><span class="toolIcon" aria-hidden="true">▥</span><div>Door barrier <b>$100</b><small>Shuts 1 wave</small></div></button><button id="bar"><span class="toolIcon" aria-hidden="true">▰</span><div>Barricade <b>$75</b><small>90 HP · Aim to place</small></div></button><button id="up"><span class="toolIcon" aria-hidden="true">↑</span><div>Upgrade<small id="cost">Select crew</small></div></button><div id="dossier"><div id="squadBox" hidden><div><b id="squadCount"></b><button id="followBtn" title="Then click who to follow">Follow · F</button><button id="unlinkBtn">Unlink</button></div><div id="forms"><button data-form="follow" title="Walk behind the leader">Behind</button><button data-form="guard" title="Surround the leader">Defensive</button><button data-form="escort" title="Walk ahead of and behind the leader">Escort</button><button data-form="line" title="Spread out beside the leader">Line</button></div></div><div id="crackBox" hidden></div><div id="bagBox" hidden><button id="takeBtn" title="Two bags each"></button><button id="dropBtn" title="Shift drops both"></button></div><div id="file"></div></div></div><div id="actions"><button id="out">Escape</button><button id="autoReady" aria-pressed="false" title="Ready up five seconds after each wave. Click again to switch off.">Auto Ready</button><button id="go"></button></div></footer></main>
+</div><footer><nav aria-label="Deployment"><button id="crewTab" class="active" aria-controls="crewPanel">Crew</button><button id="gear" aria-controls="equipment" aria-expanded="false">Specials</button></nav><div id="equipment" hidden><button id="medkit"><canvas></canvas><div>Health kit <b></b><small>+50 HP</small></div></button><button id="platekit"><canvas></canvas><div>Armour kit <b></b><small>+50 armour</small></div></button><button id="mat"><canvas></canvas><div>Slow mat <b></b><small>−60% speed · 5 uses</small></div></button><button id="jam"><canvas></canvas><div>Drone jammer <b></b><small>Blocks drone and helicopter marks · 45s</small></div></button><button id="ammo"><canvas></canvas><div>Ammo station <b></b><small>+25% fire rate · No limit</small></div></button><button id="aid"><canvas></canvas><div>Medical station <b></b><small>+20 HP · 10 uses</small></div></button><button id="light"><canvas></canvas><div>Floodlight <b></b><small>Lights a 135px radius</small></div></button><button id="sensor"><canvas></canvas><div>Motion sensor <b></b><small>Alerts only · 110px</small></div></button><button id="dummy"><canvas></canvas><div>Fake robber <b></b><small>Draws fire · 60 HP</small></div></button><button id="smoke"><canvas></canvas><div>Smoke generator <b></b><small>Auto trigger · 6s</small></div></button><button id="fort"><canvas></canvas><div>Reinforced barricade <b></b><small>180 HP · Up to 80% cover</small></div></button><button id="powerbox"><canvas></canvas><div>Portable generator <b></b><small>Local power · 145px</small></div></button><button id="mirror"><canvas></canvas><div>Deployable mirror <b></b><small>60° view · 150px</small></div></button></div>
+<div id="crewPanel"><button id="tech"><canvas></canvas><div>Safecracker<small id="status"></small></div></button><button id="gun"><canvas></canvas><div>Robber <b>$200</b><small>3% crew cut</small><span class="next"></span></div></button><button id="rifle"><canvas></canvas><div>Sniper <b>$450</b><small>6% crew cut</small><span class="next"></span></div></button><button id="smg" hidden><canvas></canvas><div>SMG <b>$350</b><small>5% crew cut</small><span class="next"></span></div></button><button id="heavy" hidden><canvas></canvas><div>Heavy <b>$600</b><small>8% crew cut</small><span class="next"></span></div></button><button id="cam"><canvas></canvas><div>Camera <b></b><small>40° · 45s</small></div></button><button id="door"><span class="toolIcon" aria-hidden="true">▥</span><div>Door barrier <b></b><small>Shuts 1 wave</small></div></button><button id="bar"><span class="toolIcon" aria-hidden="true">▰</span><div>Barricade <b></b><small>90 HP · Aim to place</small></div></button><button id="up"><span class="toolIcon" aria-hidden="true">↑</span><div>Upgrade<small id="cost">Select crew</small></div></button><div id="dossier"><div id="squadBox" hidden><div><b id="squadCount"></b><button id="followBtn" title="Then click who to follow">Follow · F</button><button id="unlinkBtn">Unlink</button></div><div id="forms"><button data-form="follow" title="Walk behind the leader">Behind</button><button data-form="guard" title="Surround the leader">Defensive</button><button data-form="escort" title="Walk ahead of and behind the leader">Escort</button><button data-form="line" title="Spread out beside the leader">Line</button></div></div><div id="crackBox" hidden></div><div id="bagBox" hidden><button id="takeBtn" title="Two bags each"></button><button id="dropBtn" title="Shift drops both"></button></div><div id="file"></div></div></div><div id="actions"><button id="out">Escape</button><button id="autoReady" aria-pressed="false" title="Ready up five seconds after each wave. Click again to switch off.">Auto Ready</button><button id="go"></button></div></footer></main>
 <style>
 #maker{position:fixed;inset:0;width:100vw;height:100dvh;max-width:none;max-height:none;margin:0;padding:0;border:0;border-radius:0;background:#0b131f;color:#eef5fa;text-align:left;overflow:hidden}
 #maker[open]{display:flex;flex-direction:column}html:has(#maker[open]),html:has(#maker[open]) body{overflow:hidden}
@@ -785,9 +784,11 @@ body.partyWaits #hub{padding-bottom:84px}dialog:has(>#waiting:not([hidden])):aft
 
 </style><script>
 // release.ps1 counts this up with every release. Do not change it by hand.
-const buildNumber=126
+const buildNumber=128
 // The Updates tab, newest first. Every release adds a line here for its own build number, in plain words for players.
 const updates=[
+ [128,'Equipment research order',['Deep treads is now Fortification tier 1 and Deadbolts is tier 2. Camera NVG is Surveillance tier 4 and costs $100,000 after Control room. You keep all previous purchases.']],
+ [127,'Progression and shop prices',['Classes and specials are listed by unlock price. Robber and Hunter stay free. Crew hire costs and cuts are unchanged.','New prices for equipment, research and class skills. You keep your unlocks. Skill resets use the prices you paid.','Hideout levels use the new prices and thresholds. Untouchable now takes $500,000 of permanent upgrades.']],
  [126,'Black Unit descriptions',['Shortened the Black Unit descriptions in the Police Deck, scanner and wave preview.']],
  [125,'Black Unit armour',['Black Unit Operators still start with 120 armour. Damage to their armour is now permanent.']],
  [124,'Hideout levels and escape intel',['Your permanent purchases count towards seven hideout levels. See your progress in Hideout and your rank in Party.','Fit a second attachment, salvage old equipment for 20%, hire crew for 25% less or insure 10% of unused starting cash. Signal interference cuts helicopter marks from 30 to 10 seconds.','Buy Escape intelligence under Intel for $800 per job to see blockades two waves ahead.']],
@@ -892,18 +893,18 @@ const maxParty=4,seatColor={1:'#ffa24a',2:'#5deaff',3:'#ff8be0',4:'#c3ff5a'},sea
 let devices=[]
 let clouds=[],sightVersion=0
 const equipment={
- light:{cost:75,r:135,color:'#ffdf82',cap:Infinity,hint:'Lights nearby floor and reveals police in clear sight'},
+ light:{cost:50,r:135,color:'#ffdf82',cap:Infinity,hint:'Lights nearby floor and reveals police in clear sight'},
  sensor:{cost:25,r:110,color:'#6fffdc',cap:Infinity,hint:'Pulses when police move nearby · No enemy reveal'},
- dummy:{cost:100,r:155,color:'#ff9464',cap:60,hint:'Draws nearby police fire until destroyed'},
+ dummy:{cost:75,r:155,color:'#ff9464',cap:60,hint:'Draws nearby police fire until destroyed'},
  smoke:{cost:75,r:65,color:'#c2d2ef',cap:Infinity,hint:'Triggers when police approach · Blocks sight for both sides for 6s'},
  fort:{cost:125,r:0,color:'#7fcfff',cap:Infinity,hint:'180 HP · Up to 80% cover · Scroll to turn'},
  
- powerbox:{cost:125,r:145,color:'#ffc95a',cap:Infinity,hint:'Powers cameras and jammers without battery drain · Keeps cameras on during outages'},
+ powerbox:{cost:150,r:145,color:'#ffc95a',cap:Infinity,hint:'Powers cameras and jammers without battery drain · Keeps cameras on during outages'},
  mirror:{cost:25,r:150,color:'#aabfff',cap:Infinity,hint:'See round corners while crew can see the mirror. In a blackout, put it in a floodlight and it throws the light where it faces.'},
  mat:{cost:25,r:36,cap:5,color:'#ffae57',hint:'Slows ground police for 3s · 5 uses'},
- jam:{cost:100,r:120,cap:45,color:'#b697ff',hint:'Blocks drone and helicopter marks for 45 combat seconds. K9s can still track you. Click it to fit a new battery for $50.'},
- ammo:{cost:125,r:94,cap:Infinity,color:'#ffdc64',hint:'Crew in range fires 25% faster · Never runs out'},
- aid:{cost:150,r:85,cap:10,color:'#60f4b4',hint:'Restores 20 HP every 3s to one injured teammate · 10 uses'}
+ jam:{cost:125,r:120,cap:45,color:'#b697ff',hint:'Blocks drone and helicopter marks for 45 combat seconds. K9s can still track you. Click it to fit a new battery for $50.'},
+ ammo:{cost:250,r:94,cap:Infinity,color:'#ffdc64',hint:'Crew in range fires 25% faster · Never runs out'},
+ aid:{cost:200,r:85,cap:10,color:'#60f4b4',hint:'Restores 20 HP every 3s to one injured teammate · 10 uses'}
 }
 let batteryLife=45,camHealth=45
 // Each officer needs uninterrupted close sight before identifying a camera.
@@ -935,7 +936,7 @@ const relativeAngle=(angle,heading)=>Math.atan2(Math.sin(angle-heading),Math.cos
 function pointPlacement(p){
  if(dist(aim,p)>3)aim.heading=Math.atan2(p.y-aim.y,p.x-aim.x)
 }
-const price={medkit:75,platekit:100,door:100,smg:350,heavy:600,bar:75,cam:50,gun:200,rifle:450},dist=(a,b)=>Math.hypot(a.x-b.x,a.y-b.y),base={x:507,y:70,k:'tech'},entries=[[8,245],[952,245],[480,473]]
+const price={medkit:75,platekit:100,door:150,smg:350,heavy:600,bar:50,cam:50,gun:200,rifle:450},dist=(a,b)=>Math.hypot(a.x-b.x,a.y-b.y),base={x:507,y:70,k:'tech'},entries=[[8,245],[952,245],[480,473]]
 // Map size. m is the centre line of the vault and front door, d the height of the side doors.
 // Meridian Trust has two floors side by side in one world, pitch apart. Everywhere else secs is 1.
 const area={w:960,h:480,m:480,d:245,secs:1,pitch:0,span:960}
@@ -2059,7 +2060,7 @@ for(const box of document.querySelectorAll('.myName')){
 // Each class has one level, one skill tree and one set of effects, shared by everyone in it.
 const classNames={gun:'Robber',hunting:'Hunter',rifle:'Sniper',smg:'SMG Specialist',heavy:'Heavy Gunner'}
 const classCut={gun:3,rifle:6,smg:5,heavy:8}
-const classPrice={gun:0,rifle:2000,smg:1600,heavy:3200}
+const classPrice={gun:0,rifle:5000,smg:3000,heavy:12500}
 const classColor={gun:'#ff9a4d',rifle:'#9a7bff',smg:'#7dff9a',heavy:'#ff5d73'}
 const classInfo={
  gun:'A steady all-rounder and the cheapest to hire.',
@@ -2072,21 +2073,21 @@ const tune={heal:16,grenade:85}
 const specialists={
  hunting:{name:'Hunter',cost:0,deploy:250,cut:4,color:'#acd572',damage:42,delay:.85,range:390,
   info:'A hunting rifle for medium lanes. Fires faster than a Sniper and stays accurate up close.'},
- medic:{name:'Medic',cost:2500,deploy:350,cut:5,color:'#4de4ac',damage:20,delay:.68,range:220,
+ medic:{name:'Medic',cost:8000,deploy:350,cut:5,color:'#4de4ac',damage:20,delay:.68,range:220,
   info:'Heals the crew or safecracker within 8 steps for '+tune.heal+' HP every 3s. Revives one teammate in reach per wave. Other Medics can get 100 HP a wave in total.'},
- shotgun:{name:'Shotgunner',cost:2000,deploy:400,cut:6,color:'#ffaf5d',damage:54,delay:.91,range:148,
+ shotgun:{name:'Shotgunner',cost:4000,deploy:400,cut:6,color:'#ffaf5d',damage:54,delay:.91,range:148,
   info:'Fires a close spread that can hit three officers within 11 steps.'},
- engineer:{name:'Engineer',cost:3000,deploy:350,cut:5,color:'#ffd256',damage:18,delay:.64,range:240,
+ engineer:{name:'Engineer',cost:6000,deploy:350,cut:5,color:'#ffd256',damage:18,delay:.64,range:240,
   info:'Repairs one item within 8 steps every 5s. Restores 15 HP to barricades, 25 HP to reinforced ones. Also services cameras and gear. Adds 15 points of barricade cover.'},
- hacker:{name:'Hacker',cost:3500,deploy:400,cut:6,color:'#62e5ff',damage:17,delay:.61,range:275,
+ hacker:{name:'Hacker',cost:7500,deploy:400,cut:6,color:'#62e5ff',damage:17,delay:.61,range:275,
   info:'Destroys all visible drones within 14 steps. Recharges in 8 seconds.'},
- shieldman:{name:'Shield Specialist',cost:4000,deploy:450,cut:8,color:'#739fff',damage:19,delay:.72,range:190,armor:70,
+ shieldman:{name:'Shield Specialist',cost:10000,deploy:450,cut:8,color:'#739fff',damage:19,delay:.72,range:190,armor:70,
   info:'Faces incoming fire. Blocks 40% of frontal hits and shields teammates up to 5 steps behind.'},
- demo:{name:'Demolition Expert',cost:4500,deploy:500,cut:9,color:'#ff7958',damage:17,delay:.65,range:220,
+ demo:{name:'Demolition Expert',cost:15000,deploy:500,cut:9,color:'#ff7958',damage:17,delay:.65,range:220,
   info:'Throws a grenade up to 18 steps every 6s. Deals 85 damage within 4 steps of the blast.'},
- assassin:{name:'Assassin',cost:5000,deploy:550,cut:8,color:'#bd94ff',damage:36,delay:.67,range:325,
+ assassin:{name:'Assassin',cost:20000,deploy:550,cut:8,color:'#bd94ff',damage:36,delay:.67,range:325,
   info:'Uses a suppressed pistol. Unmarked, only spotted within 10 steps. First shot each wave deals double damage.'},
- jugger:{name:'Juggernaut',cost:8000,deploy:1000,cut:12,color:'#ec677f',damage:18,delay:.135,range:235,armor:160,
+ jugger:{name:'Juggernaut',cost:35000,deploy:1000,cut:12,color:'#ec677f',damage:18,delay:.135,range:235,armor:160,
   info:'Minigun, 160 armour and 60 extra HP. Moves at half speed.'}
 }
 for(const [k,s] of Object.entries(specialists)){
@@ -2107,17 +2108,18 @@ const facilities=[
 ]
 const roomKeys=facilities.flatMap(f=>f[3].map(item=>item[0]))
 // Branch order determines prerequisites. Save only the highest tier bought per branch.
-const techCost=[400,850,1500]
+const techCost=[2500,7500,15000,100000]
 const equipmentTree={
  defence:['Fortification','#ffbf69',[
-  ['Deadbolts',['door'],'Door barriers hold for one extra wave, even with reinforced doors.'],
   ['Deep treads',['mat'],'Slow mats last for 8 uses instead of 5.'],
+  ['Deadbolts',['door'],'Door barriers hold for one extra wave, even with reinforced doors.'],
   ['Steel plates',['bar','fort'],'Crew cover rises by 10 percentage points behind either barricade, up to 90%.']
  ]],
  optics:['Surveillance','#76deff',[
   ['Armoured casing',['cam'],'Cameras withstand 75 damage instead of 45.'],
   ['Wide coverage',['sensor','light','mirror'],'Sensors, floodlights and mirrors reach 25% farther.'],
-  ['Control room',['powerbox'],'Cameras you place see a 120° view instead of 40°. Generators reach 25% farther.']
+  ['Control room',['powerbox'],'Cameras you place see a 120° view instead of 40°. Generators reach 25% farther.'],
+  ['Camera NVG',['cam'],'Powered cameras keep full vision during blackouts. Requires a backup or portable generator.']
  ]],
  supply:['Supplies','#74edbd',[
   ['Extra pockets',['medkit','platekit'],'Use 4 health kits and 4 armour kits per job. Each kit still costs job cash.'],
@@ -2133,16 +2135,31 @@ const equipmentTree={
 const toolResearch={}
 for(const [branch,[,,nodes]] of Object.entries(equipmentTree)){
  nodes.forEach(([title,tools,desc],i)=>{
-  for(const k of tools)toolResearch[k]={branch,rank:i+1,title,desc}
+  for(const k of tools)toolResearch[k]??={branch,rank:i+1,title,desc}
  })
 }
 function readResearch(o){
- return Object.fromEntries(Object.keys(equipmentTree).map(k=>[k,Number.isInteger(o?.[k])?Math.max(0,Math.min(techCost.length,o[k])):0]))
+ return Object.fromEntries(Object.keys(equipmentTree).map(k=>[k,Number.isInteger(o?.[k])?Math.max(0,Math.min(equipmentTree[k][2].length,o[k])):0]))
 }
+// Older saves may own a later tier before buying its new prerequisites.
+function hasTier(h,id,n){
+ return (h?.research?.[id]||0)>=n||!!(id==='defence'&&n===2&&h?.legacyDoor||id==='optics'&&n===4&&h?.nvg)
+}
+function syncResearch(h){
+ const ranks=h.research
+ if(ranks.defence===1&&h.legacyDoor){ranks.defence=2;h.legacyDoor=false}
+ if(ranks.optics===3&&h.nvg)ranks.optics=4
+ h.nvg=ranks.optics===4||h.nvg
+}
+const ownedTiers=(h,id)=>equipmentTree[id][2].filter((_,i)=>hasTier(h,id,i+1)).length
 function readHome(o){
  const home=Object.fromEntries(roomKeys.map(k=>[k,o?.[k]===true]))
  home.research=readResearch(o?.research)
+ home.researchVersion=2
+ home.legacyDoor=o?.researchVersion===2?o.legacyDoor===true&&home.research.defence===0:home.research.defence===1
+ if(home.legacyDoor)home.research.defence=0
  home.nvg=home.research.optics>=1&&o?.nvg===true
+ syncResearch(home)
  home.fit=['scope','mag','torch'].includes(o?.fit)&&home[o.fit]?o.fit:''
  home.fit2=home.dual&&home.fit&&o.fit2!==home.fit&&['scope','mag','torch'].includes(o.fit2)&&home[o.fit2]?o.fit2:''
  return home
@@ -2351,12 +2368,12 @@ function careerPage(cards){
  const stats=[['Money stolen',cashText(r.stolen)],['Net profit',profitText(r.profit)],['Escapes',r.wins],['Failed heists',r.losses],['Highest wave cleared',r.wave],['Crew arrests',sum('arrests')],['Favourite class',r.uses[top]?classNames[top]:'—'],['Police takedowns',sum('takedowns')],['Co-op wins',r.coop]]
  cards.innerHTML='<section class="ledger"><div class="metrics">'+stats.map(([k,v])=>'<div><small>'+k+'</small><strong>'+v+'</strong></div>').join('')+'</div></section><section class="ledger"><h3>Best profit per mission</h3>'+jobs.map(([name],i)=>line(name,r.records[i]==null?'—':profitText(r.records[i]))).join('')+'</section>'
 }
-const hqRanks=[[0,'Abandoned apartment'],[5000,'Safehouse'],[15000,'Criminal headquarters'],[35000,'Fortified compound'],[75000,'Underground syndicate'],[150000,'Criminal empire'],[300000,'Untouchable']]
+const hqRanks=[[0,'Abandoned apartment'],[10000,'Safehouse'],[35000,'Criminal headquarters'],[75000,'Fortified compound'],[150000,'Underground syndicate'],[300000,'Criminal empire'],[500000,'Untouchable']]
 function hqProgress(){
  const h=profile.home
- let total=h.nvg?nvgCost:0
+ let total=0
  for(const [,,,items] of facilities)for(const [key,,cost] of items)if(h[key])total+=cost
- for(const rank of Object.values(h.research))for(let i=0;i<rank;i++)total+=techCost[i]
+ for(const [id,[,,nodes]] of Object.entries(equipmentTree))for(let i=0;i<nodes.length;i++)if(hasTier(h,id,i+1))total+=techCost[i]
  for(const k of classIds)if(owns(k))total+=classPrice[k]
  for(const k of profile.specials)total+=unlockCost(k)
  return {total,level:hqRanks.filter(([min])=>min<=total).length}
@@ -2658,7 +2675,11 @@ const specialNames={medkit:'Health kit',platekit:'Armour kit',bar:'Barricade',ca
 const specialIds=Object.keys(specialNames),maxSpecials=4
 const hireCost=k=>placingHome()?.negotiate?Math.round(price[k]*.75):price[k]
 const placementCost=k=>classIds.includes(k)?hireCost(k):equipment[k]?.cost??price[k]
-const unlockCost=k=>placementCost(k)*4
+const specialPrice={
+ medkit:500,bar:500,sensor:500,mat:750,mirror:1000,light:1000,dummy:1250,cam:1500,
+ platekit:1500,smoke:2000,fort:3000,powerbox:4000,jam:4000,door:5000,aid:7500,ammo:10000
+}
+const unlockCost=k=>specialPrice[k]
 // Kits are used on someone straight away. Each player gets a few per job.
 const kits={medkit:{amount:50,what:'HP'},platekit:{amount:50,what:'armour'}},maxKits=3,packHeal=40
 let kitUses={},packs=[]
@@ -2669,7 +2690,7 @@ const wideCameras=()=>(placingHome()?.research?.optics||0)>=3
 const cameraText=()=>(wideCameras()?120:40)+'° · '+batteryLife+'s'+(researched('cam')?' · 75 HP':'')+(placingHome()?.nvg?' · NVG':'')
 function researched(k){
  const info=toolResearch[k],home=placingHome()
- return !!info&&(home?.research?.[info.branch]||0)>=info.rank
+ return !!info&&hasTier(home,info.branch,info.rank)
 }
 const kitLimit=k=>maxKits+Number(researched(k))
 const extraCharge={dummy:45,mat:3,jam:15,aid:2}
@@ -2908,7 +2929,7 @@ function moreStats(m){
 }
 const roleText=k=>'<p class="role"><b>Good at</b> '+classRoles[k][0]+'<br><i>Weak at</i> '+classRoles[k][1]+'</p>'
 function classCards(cards){
- for(const k of classIds){
+ for(const k of [...classIds].sort((a,b)=>classPrice[a]-classPrice[b])){
   const m=profile.classes[k],mineNow=owns(k),card=document.createElement('article'),gun=gunStats(m)
   card.innerHTML='<div><div class="top"><canvas></canvas><div><small>'+(mineNow?'UNLOCKED':'LOCKED')+'</small><h3>'+classNames[k]+'</h3></div></div>'
    +'<div class="lvl"><b>Level '+m.level+'</b><span>'+(m.level>=maxLevel?'Max level':m.xp+' / '+xpFor(m.level)+' XP')+'</span></div>'+xpBar(m)
@@ -2954,7 +2975,7 @@ function kitIcon(v,k){
  c=ctx
 }
 let showResearch=false
-const researchProgress=()=>Object.values(profile.home.research).reduce((a,b)=>a+b,Number(profile.home.nvg))+' / '+(Object.keys(equipmentTree).length*techCost.length+1)
+const researchProgress=()=>Object.keys(equipmentTree).reduce((sum,id)=>sum+ownedTiers(profile.home,id),0)+' / '+Object.values(equipmentTree).reduce((sum,[,,nodes])=>sum+nodes.length,0)
 function researchTabs(cards){
  const row=document.createElement('div')
  row.className='researchTabs'
@@ -2968,27 +2989,11 @@ function researchTabs(cards){
 }
 function buyResearch(branch,i){
  const level=profile.home.research,cost=techCost[i]
- if(inJob||hubTab!==4||!showResearch||!Object.hasOwn(equipmentTree,branch)||level[branch]!==i||!cost||profile.cash<cost)return
- profile.cash-=cost;level[branch]++;save()
+ if(inJob||hubTab!==4||!showResearch||!Object.hasOwn(equipmentTree,branch)||level[branch]!==i||!equipmentTree[branch][2][i]||hasTier(profile.home,branch,i+1)||!cost||profile.cash<cost)return
+ profile.cash-=cost;level[branch]++;syncResearch(profile.home);save()
  hub(4,equipmentTree[branch][2][i][0]+' researched')
  const button=$('#research-'+branch+'-'+i)
  if(button){button.parentElement.tabIndex=-1;button.parentElement.focus({preventScroll:true})}
-}
-const nvgCost=850
-// An optional extra at the foot of the Surveillance lane. It needs only tier 1, so it is not a fourth tier.
-function cameraResearch(){
- const card=document.createElement('div'),home=profile.home,open=home.research.optics>0
- card.className='techNode nvgNode '+(home.nvg?'complete':open?'ready':'locked')
- card.innerHTML='<div class="techName"><canvas></canvas><div><small>OPTIONAL</small><strong>Night vision (NVG)</strong></div></div><p>Cameras keep full sight in blackouts. Needs a Backup generator or a portable generator nearby.</p><button class="techBuy"></button>'
- kitIcon(card.querySelector('canvas'),'cam')
- const b=card.querySelector('button')
- b.textContent=home.nvg?'✓ Researched':!open?'Requires tier 1 · '+cashText(nvgCost):profile.cash<nvgCost?'Need '+cashText(nvgCost-profile.cash)+' more · '+cashText(nvgCost):'Research · '+cashText(nvgCost)
- b.disabled=home.nvg||!open||profile.cash<nvgCost
- b.onclick=()=>{
-  if(inJob||hubTab!==4||!showResearch||home!==profile.home||home.nvg||!home.research.optics||profile.cash<nvgCost)return
-  profile.cash-=nvgCost;home.nvg=true;save();hub(4,'Camera night vision researched')
- }
- return card
 }
 function researchPage(cards){
  $('#heading').textContent='Equipment tech tree'
@@ -2999,9 +3004,9 @@ function researchPage(cards){
  for(const [id,[name,color,nodes]] of Object.entries(equipmentTree)){
   const level=profile.home.research[id],lane=document.createElement('div')
   lane.className='techLane';lane.style.setProperty('--tone',color)
-  lane.innerHTML='<header><strong>'+name+'</strong><span>'+(level+(id==='optics'&&profile.home.nvg?1:0))+' / '+(nodes.length+(id==='optics'?1:0))+'</span></header>'
+  lane.innerHTML='<header><strong>'+name+'</strong><span>'+ownedTiers(profile.home,id)+' / '+nodes.length+'</span></header>'
   nodes.forEach(([title,tools,desc],i)=>{
-   const cost=techCost[i],owned=i<level,ready=i===level
+   const cost=techCost[i],owned=hasTier(profile.home,id,i+1),ready=!owned&&i===level
    const el=document.createElement('div')
    el.className='techNode '+(owned?'complete':ready?'ready':'locked')
    el.innerHTML='<div class="techName"><canvas></canvas><div><small>TIER '+(i+1)+'</small><strong>'+title+'</strong></div></div><p>'+desc+'</p>'
@@ -3020,24 +3025,23 @@ function researchPage(cards){
    b.onclick=()=>buyResearch(id,i)
    el.append(b);lane.append(el)
   })
-  if(id==='optics')lane.append(cameraResearch())
   tree.append(lane)
  }
 }
 function specialsShop(cards){
  researchTabs(cards)
  if(showResearch)return researchPage(cards)
- for(const k of specialIds){
+ for(const k of [...specialIds].sort((a,b)=>unlockCost(a)-unlockCost(b))){
   const owned=profile.specials.includes(k),cost=unlockCost(k),card=document.createElement('article')
   card.id='shop-'+k
   card.classList.toggle('owned',owned)
   card.innerHTML='<div><div class="top"><canvas></canvas><div><small>'+cashText(placementCost(k))+' TO PLACE</small><h3>'+specialNames[k]+'</h3></div></div><p>'+specialHint(k)+'</p><button></button></div>'
   const info=toolResearch[k],jump=document.createElement('button')
   jump.className='viewResearch'
-  jump.textContent=k==='cam'&&profile.home.research.optics?(profile.home.nvg?'✓ Night vision':'Research NVG')+' ↗':(researched(k)?'✓ ':'')+info.title+' · Tier '+info.rank+' ↗'
+  jump.textContent=k==='cam'&&profile.home.research.optics?(profile.home.nvg?'✓ Camera NVG':'Camera NVG')+' · Tier 4'+' ↗':(researched(k)?'✓ ':'')+info.title+' · Tier '+info.rank+' ↗'
   jump.onclick=()=>{
    showResearch=true;hub(4)
-   const node=k==='cam'&&profile.home.research.optics?$('.nvgNode'):$('#research-'+info.branch+'-'+(info.rank-1)).parentElement
+   const node=k==='cam'&&profile.home.research.optics?$('#research-optics-3').parentElement:$('#research-'+info.branch+'-'+(info.rank-1)).parentElement
    node.scrollIntoView({block:'center'});node.tabIndex=-1;node.focus({preventScroll:true})
   }
   card.querySelector('p').after(jump)
@@ -5366,7 +5370,8 @@ function drawEscape(){
 }
 // Skill trees: three branches of five tiers, bought per class and kept for good.
 // One branch can reach tier 5, a second can reach tier 2 and the third stays closed.
-const tierPrice=[300,700,1400,2500,4000],tierLevel=[1,2,3,5,7]
+const oldTierPrice=[300,700,1400,2500,4000]
+const tierPrice=[1000,3000,7000,14000,25000],tierLevel=[1,2,3,5,7]
 const branches={power:'#ff9a5c',move:'#6edde9',guard:'#8df0a8'}
 // Each class names its own three branches. Saves always use the slots power, move and guard.
 const branchNames={}
@@ -5969,6 +5974,7 @@ function skillLock(m,branch,n){
 }
 function buySkill(m,branch,n){
  if(profile.classes[m.k]!==m||!owns(m.k)||skillLock(m,branch,n))return false
+ m.skillPaid=spentOn(m)+tierPrice[n-1]
  profile.cash-=tierPrice[n-1];m.skills={power:0,move:0,guard:0,...m.skills};m.skills[branch]=n;save();return true
 }
 const trained=m=>tier(m,'power')+tier(m,'move')+tier(m,'guard')
@@ -5984,12 +5990,17 @@ function skillIcon(v,art,color,dim){
 }
 // Resetting a tree hands back what its skills cost, less a quarter.
 const respecFee=.25
-const spentOn=m=>Object.keys(branches).reduce((sum,b)=>sum+tierPrice.slice(0,tier(m,b)).reduce((n,p)=>n+p,0),0)
+// Before Build 127 no cost was saved. Value those tiers at their original prices.
+const skillValue=(m,prices)=>Object.keys(branches).reduce((sum,b)=>sum+prices.slice(0,tier(m,b)).reduce((n,p)=>n+p,0),0)
+function spentOn(m){
+ const old=skillValue(m,oldTierPrice)
+ return Number.isSafeInteger(m.skillPaid)&&m.skillPaid>=old&&m.skillPaid<=skillValue(m,tierPrice)?m.skillPaid:old
+}
 const freeRespec=m=>!!profile.freeReset?.includes(m.k)
 const respecCost=m=>freeRespec(m)?0:Math.round(spentOn(m)*respecFee)
 function respec(m){
  if(profile.classes[m.k]!==m||!trained(m))return false
- profile.cash+=spentOn(m)-respecCost(m);m.skills={power:0,move:0,guard:0};profile.freeReset=(profile.freeReset||[]).filter(k=>k!==m.k);save();return true
+ profile.cash+=spentOn(m)-respecCost(m);m.skillPaid=0;m.skills={power:0,move:0,guard:0};profile.freeReset=(profile.freeReset||[]).filter(k=>k!==m.k);save();return true
 }
 let treeFor=null,treePick=null,respecAsked=false
 const treeBox=$('#skillTree')
@@ -8407,6 +8418,7 @@ for(const k in kits)$('#'+k).onclick=()=>{const next=mode===k?null:k;deselect();
 for(const k of specialIds){
  const button=$('#'+k),v=document.createElement('canvas')
  button.firstElementChild.replaceWith(v)
+ button.querySelector('b').textContent=cashText(placementCost(k))
  kitIcon(v,k)
  button.title=specialHint(k)
 }
@@ -8877,7 +8889,7 @@ function readSave(o){
  const mine=classIds.filter(id=>!classPrice[id]||has(o.owned,id)),classes={}
  for(const k of classIds){
   const m=o.classes?.[k]
-  classes[k]=m?{...newClass(k),...readProgress(m),skills:readMember({...m,k},0).skills}:newClass(k)
+  classes[k]=m?{...newClass(k),...readProgress(m),skills:readMember({...m,k},0).skills,skillPaid:spentOn(m)}:newClass(k)
  }
  const specials=specialIds.filter(id=>has(o.specials,id))
  const bring=fixedSlots(Array.isArray(o.bring)?o.bring:[],mine,maxBring)
@@ -9433,7 +9445,7 @@ updateBar.lastElementChild.onclick=()=>location.replace(location.pathname+'?buil
 checkUpdate();setInterval(checkUpdate,120000)
 addEventListener('focus',checkUpdate)
 // Raise this when old and new builds cannot play together. Rooms compare it before anything else.
-const netVersion=67
+const netVersion=69
 // The room code is a short alias for the normalized name. Neither is a password.
 const roomBytes=s=>new TextEncoder().encode(s)
 async function roomAlias(name){
