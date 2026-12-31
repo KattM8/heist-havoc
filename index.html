@@ -175,6 +175,13 @@ body:has(#hub:not([hidden])){background:radial-gradient(ellipse at 52% 28%,#2031
 <div id="friendList"></div>
 <button id="closeFriends">Close</button>
 </dialog>
+<dialog id="saveSlots" aria-labelledby="slotHeading">
+<form method="dialog"><button>Close</button></form>
+<h2 id="slotHeading">Save slots</h2>
+<p>Each slot has its own stash, crew, equipment and career. Either slot works for solo and co-op.</p>
+<div id="slotChoices"></div>
+<p id="slotMessage" role="status"></p>
+</dialog>
 <dialog id="login" aria-label="Log in to Heist Havoc">
 <canvas id="loginArt" width="320" height="180" aria-hidden="true"></canvas>
 <div class="loginBox">
@@ -190,7 +197,7 @@ body:has(#hub:not([hidden])){background:radial-gradient(ellipse at 52% 28%,#2031
 <button id="enter" type="submit">Log in ▶</button>
 </form>
 <div id="saveChoice" hidden><h2>Which progress do you want?</h2><p id="choiceText"></p>
-<button id="keepAccount"></button><button id="keepBrowser"></button><p>The other one is replaced. You can bring it back in this browser with Move save.</p></div>
+<button id="keepAccount"></button><button id="keepBrowser"></button><p>Your choice applies to both slots. Move save can restore the previous pair in this browser.</p></div>
 <div id="signedIn" hidden><h2 id="whoText"></h2><p id="syncText"></p><button id="accountSaves">Move save</button><button id="logOut">Log out</button><button id="closeLogin">Back to the game</button></div>
 <p id="loginNote" role="status" aria-live="polite"></p>
 <button id="playGuest">Play without an account</button>
@@ -198,7 +205,7 @@ body:has(#hub:not([hidden])){background:radial-gradient(ellipse at 52% 28%,#2031
 </dialog>
 <dialog id="saves" aria-labelledby="savesTitle">
 <h2 id="savesTitle">Move your save</h2>
-<p>Take your cash, classes and skills to another browser or to the website.</p>
+<p>A two-slot code moves both slots together. A single save replaces only your active slot.</p>
 <h3>1. Copy it here</h3>
 <textarea id="saveOut" readonly aria-label="Your save code"></textarea><button id="copySave">Copy save code</button>
 <h3>2. Paste it in the other game</h3>
@@ -208,7 +215,7 @@ body:has(#hub:not([hidden])){background:radial-gradient(ellipse at 52% 28%,#2031
 <button id="closeSaves">Close</button>
 </dialog>
 <dialog id="lobby" aria-labelledby="partyTitle">
-<h2 id="partyTitle">Online co-op</h2>
+<h2 id="partyTitle">Online co-op</h2><p id="lobbySlot"></p>
 <label for="lobbyName">Your name</label><input id="lobbyName" class="myName" maxlength="12" placeholder="Shown to friends" autocomplete="off" spellcheck="false">
 <div id="roomForm">
 <div class="switch"><button id="createTab" aria-pressed="true">Create room</button><button id="joinTab" aria-pressed="false">Join room</button></div>
@@ -329,11 +336,11 @@ body:has(#hub:not([hidden])){background:radial-gradient(ellipse at 52% 28%,#2031
 </dialog>
 <div id="waiting" role="status" hidden><span class="who"></span><span class="say"></span><button type="button"></button></div>
 <div id="kitCard" popover="manual"></div><div id="hub">
-<header><h1>HEIST <em>HAVOC</em></h1><input class="myName" aria-label="Your name" title="Your name in co-op" maxlength="12" placeholder="Your name" autocomplete="off" spellcheck="false"><button id="account" hidden>Log in</button><button id="friendsBtn" hidden>Friends</button><button id="online">Online co-op</button><button class="soundToggle">♫ Sound</button><div><small>STASH</small><b id="stash"></b></div></header>
+<header><h1>HEIST <em>HAVOC</em></h1><input class="myName" aria-label="Your name" title="Your name in co-op" maxlength="12" placeholder="Your name" autocomplete="off" spellcheck="false"><button id="account" hidden>Log in</button><button id="friendsBtn" hidden>Friends</button><button id="online">Online co-op</button><button class="soundToggle">♫ Sound</button><button id="saveSlotBtn" aria-haspopup="dialog" title="Choose a save slot">Slot 1 ▾</button><div><small>STASH</small><b id="stash"></b></div></header>
 <div id="alerts" role="status"></div>
 <div id="update" role="status" hidden><span></span><button>Refresh</button></div>
 <nav><button>Missions</button><button>Crew</button><button>Classes</button><button>Specials</button><button>Hideout</button><button>Party</button><button>Career</button><button>Police Deck</button><button>Updates</button><button>Custom Maps</button></nav>
-<h2 id="heading"></h2><p id="intro"></p><section id="budget" hidden>
+<h2 id="heading"></h2><p id="intro"></p><section id="modePicker" aria-label="Mission difficulty" hidden></section><section id="budget" hidden>
  <div><label for="stake">BRING FROM STASH</label><div class="cashField">$<input type="number" min="0" step="1" id="stake" value="0"></div></div>
  <div class="presets"><button data-funds="0">Clear</button><button data-funds="250">+$250</button><button data-funds="500">+$500</button><button data-funds="all">All</button></div>
  <div class="balance"><b id="protected"></b><span id="riskText"></span></div>
@@ -674,6 +681,20 @@ body.partyWaits #hub{padding-bottom:84px}dialog:has(>#waiting:not([hidden])):aft
 #hub>header button{flex:none;height:38px;padding:0 13px;border:1px solid #33455c;border-radius:9px;background:#131f30;color:#cfdef0;font:700 14px system-ui}
 #hub>header button:hover{border-color:#ffce54;background:#1c2c42}
 #hub>header .soundToggle{margin:0}
+#hub>header{flex-wrap:wrap}
+#hub>header #saveSlotBtn{color:#ffda82;background:#292419;border-color:#826534;white-space:nowrap}
+#saveSlots{width:min(530px,94vw);padding:24px;background:#0e1929;border:1px solid #426082;border-radius:15px;color:#eaf3ff;text-align:left}
+#saveSlots form{float:right}
+#saveSlots h2{margin:4px 0 16px;font:800 25px system-ui}
+#saveSlots p{color:#b4c7dd;font:14px/1.5 system-ui;margin:12px 0}
+#saveSlots article{padding:16px;margin-top:12px;border:1px solid #38516c;border-radius:10px;background:#172438}
+#saveSlots article.active{border-color:#48b394;background:#112e30}
+#saveSlots strong{font:700 17px system-ui}
+#saveSlots small{float:right;color:#77f0be;font:bold 13px monospace}
+#saveSlots button{padding:8px 12px;font:700 14px system-ui}
+#saveSlots article button{margin:3px 8px 0 0}
+#saveSlots article button:first-of-type{background:#ffcf61;color:#121a26;border-color:#be8e32}
+#saveSlots #slotMessage{margin-bottom:0;color:#ffdb8a}
 #hub>header #online{background:#17403a;border-color:#3f9279;color:#8ff5cb}
 #hub>header #friendsBtn.news{color:#151d29;background:#ffce59}
 #hub>header .myName{height:38px;padding:0 10px}
@@ -701,6 +722,18 @@ body.partyWaits #hub{padding-bottom:84px}dialog:has(>#waiting:not([hidden])):aft
 #hub #heading{margin:18px 0 4px;font-size:26px}
 #hub #intro{font-size:14px;max-width:880px}
 #hub #intro:empty{display:none}
+#modePicker:not([hidden]){display:flex;gap:8px;flex-wrap:wrap;align-items:center;padding:12px 14px;background:#101d30;border:1px solid #304761;border-radius:12px;margin:12px 0;font:600 14px system-ui}
+#modePicker button{color:var(--tone);border:1px solid #354961;background:#0b1625;padding:8px 14px;border-radius:7px;font:bold 14px system-ui}
+#modePicker button[aria-pressed=true]{color:#091421;background:var(--tone);border-color:var(--tone)}
+#modePicker button:disabled{opacity:1;cursor:default}
+#modePicker span{color:#99f4cb;margin-left:auto}
+#modePicker small{flex-basis:100%;color:#c1cfe1;font:13px/1.45 system-ui}
+#modePicker.night~#cards.jobs article{background:#221421;border-color:#753044}
+#modePicker.night{border-color:#a63b51;background:linear-gradient(105deg,#351421,#141727)}
+.nightBadge{color:#ff8195;font:bold 14px system-ui}
+#play.night #site{color:#ff8494}
+#play.night header{border-bottom:2px solid #d74356}
+#hub #cards.jobs aside em{white-space:normal}
 #hub #cards.jobs{grid-template-columns:repeat(5,minmax(0,1fr));grid-auto-flow:dense;gap:14px;margin:14px 0 6px}
 #hub #cards.jobs .tier{display:grid;grid-template-columns:subgrid;grid-template-rows:auto 1fr;grid-column:span var(--n);gap:8px 14px;min-width:0;margin:0;padding:0;border:0;border-radius:0;background:none;box-shadow:none}
 #hub #cards.jobs .tier h2{grid-column:1/-1;margin:0;padding-bottom:5px;border-bottom:2px solid;font:700 15px system-ui;letter-spacing:.2px}
@@ -784,9 +817,13 @@ body.partyWaits #hub{padding-bottom:84px}dialog:has(>#waiting:not([hidden])):aft
 
 </style><script>
 // release.ps1 counts this up with every release. Do not change it by hand.
-const buildNumber=128
+const buildNumber=132
 // The Updates tab, newest first. Every release adds a line here for its own build number, in plain words for players.
 const updates=[
+ [132,'Stronger opening waves',['On Medium and above, Union Bank sends police in faster. Every map starts with tougher squads.','Bonus objectives unlock on wave 3 on Medium, 5 on Hard, 7 on Insane and 10 on Nightmare. Send someone early and they will wait.','Easy keeps its usual timing and police.']],
+ [131,'Escape without the safecracker',['If the safecracker goes down while the vault is still locked, the van comes for the surviving crew. Grab any available loot and get aboard.']],
+ [130,'Five difficulties',['Easy keeps the original balance. Choose Medium, Hard, Insane or Nightmare from the start for tougher police, more loot and extra crew XP. Police numbers stay the same.','Finish the main objective and escape with loot for a medal and first-clear bonus on each built-in mission and difficulty. Custom maps keep separate map cash.','The host chooses difficulty. Changing it clears ready votes.']],
+ [129,'Two save slots',['Click the slot beside your stash to switch saves. Your current game stays in Slot 1. Copy it once or start Slot 2 with $0.','Each slot has its own money, crew, gear, skills and records. Both use the same account and friends. Choose your slot before joining a party.']],
  [128,'Equipment research order',['Deep treads is now Fortification tier 1 and Deadbolts is tier 2. Camera NVG is Surveillance tier 4 and costs $100,000 after Control room. You keep all previous purchases.']],
  [127,'Progression and shop prices',['Classes and specials are listed by unlock price. Robber and Hunter stay free. Crew hire costs and cuts are unchanged.','New prices for equipment, research and class skills. You keep your unlocks. Skill resets use the prices you paid.','Hideout levels use the new prices and thresholds. Untouchable now takes $500,000 of permanent upgrades.']],
  [126,'Black Unit descriptions',['Shortened the Black Unit descriptions in the Police Deck, scanner and wave preview.']],
@@ -1587,8 +1624,25 @@ function walk(a,speed){
   a.x=next.x;a.y=next.y;a.path.shift();speed-=gap
  }
 }
+// Difficulty scales the existing waves and loot, never the police count or crew cut.
+let difficulty=0
+const levels=[
+ // name, colour, HP, damage, speed, loot, XP, gas, armour, events, drops, packs, medal, reward
+ ['Easy','#78edb1',100,100,100,100,100,100,100,100,100,100,'Bronze',500],
+ ['Medium','#7bcaff',110,110,103,125,115,105,110,110,100,95,'Silver',1000],
+ ['Hard','#ffda68',125,120,105,150,130,110,125,115,100,90,'Gold',2500],
+ ['Insane','#ff9b55',160,140,110,225,175,125,150,135,90,80,'Platinum',5000],
+ ['Nightmare','#ff667c',200,165,115,350,250,150,175,150,80,70,'Diamond',10000]
+].map(([name,color,hp,damage,speed,pay,xp,gas,armor,events,drops,packs,medal,bonus])=>({name,color,hp,damage,speed,pay,xp,gas,armor,events,drops,packs,medal,bonus}))
+const levelRules=()=>levels[difficulty]
+const validMode=n=>Number.isInteger(n)&&n>=0&&n<levels.length
+const firstWaves={k9:[6,5,4,1,1],drone:[6,4,4,3,1],grenadier:[12,10,9,6,3],hazmat:[14,12,10,7,4],firearms:[14,12,10,7,4],black:[18,16,14,10,5],deny:[10,9,8,5,3],takeover:[15,14,12,8,5]}
+const firstAt=id=>firstWaves[id][difficulty]
+const rewardScale=party=>payScale(party)*(levelRules().pay/100)
+const plateHP=()=>Math.round(plateFull*levelRules().armor/100)
+const bossHP=()=>Math.round(480*levelRules().hp/100)
 const jobs=[
- ['Union Bank','Easy','Police arrive slowly at first. A good place to start with an empty stash.',4000,'#65f2bc'],
+ ['Union Bank','Easy','Try Easy for a slower start if your stash is empty.',4000,'#65f2bc'],
  ['Harbor Trust','Challenging','Police use all three doors from the start. Cover both sides of the aquarium.',7000,'#ffcc62'],
  ['Crown Reserve','Hard','Cover both lanes as police close in on the vault.',9000,'#ff8e97'],
  ['Lucky Sevens Casino','Challenging','Watch the gaps between the rows of slot machines.',7000,'#ff8fd0'],
@@ -1798,7 +1852,7 @@ const flankWall=n=>{const wall=weakWalls[n%2];return wall.remaining&&weakWalls[1
 function entryDelay(n){
  // Union Bank is the recovery job for an empty stash.
  const crowding=1+(policeScale(n)-1)*.35,p=pace(n)
- if(mission===0&&n<=6)return [2.4,2.4,2.2,1.9,1.6,1.3][n-1]/crowding
+ if(mission===0&&n<=6)return Math.min([2.4,2.4,2.2,1.9,1.6,1.3][n-1],[2.4,2.1,1.8,1.5,1.2][difficulty])/crowding
  const initial=1.65-Math.min(p,5)*.16-heat()*.09-(mission===5?.28:mission>=6&&!isDock()?.18:0)
  return Math.max(.4,initial-Math.max(0,p-5)*.025)/crowding*policeStrength(n)
 }
@@ -1811,17 +1865,17 @@ const specialPolice={
 }
 // These three turn up by chance and take the place of officers already in the wave, so there are never more police.
 // rest is how many waves must pass before they can come again.
-const troopRules={grenadier:{from:12,chance:.35,rest:1,max:2},hazmat:{from:14,chance:.4,rest:0,max:3},firearms:{from:14,chance:.4,rest:0,max:3},black:{from:18,chance:.3,rest:2,max:2}}
+const troopRules={grenadier:{get from(){return firstAt('grenadier')},chance:.35,rest:1,max:2},hazmat:{get from(){return firstAt('hazmat')},chance:.4,rest:0,max:3},firearms:{get from(){return firstAt('firearms')},chance:.4,rest:0,max:3},black:{get from(){return firstAt('black')},chance:.3,rest:2,max:2}}
 // Black Unit: always in the wave 25 squad, never beside the commander, and the two waves before 25 stay clear.
 const blackSize=(party=policeFor)=>party>2?2:1
 const blackFinal=n=>n>=25&&n%25===0
 const blackRolls=n=>n>=troopRules.black.from&&!bossWave(n)&&![0,23,24].includes(n%25)
-// Its armour takes damage first and comes back in full after this many seconds without a hit.
+// Base armour before difficulty scaling.
 const plateFull=120
 let troops=new Map(),lastTroop={}
 // Decided once per wave, so the scanner and the live wave agree. Gives officer number to role.
 function troopPlan(n){
- if(n<12)return null
+ if(n<troopRules.grenadier.from)return null
  const known=troops.get(n)
  if(known)return known
  const plan=new Map(),size=waveSize(n),tiers=[[],[],[],[]]
@@ -1873,13 +1927,13 @@ function openEntrance(door,turn,sidesOnly){
 // Slot order is deterministic for the scanner, the live job and Police Deck.
 const upgradePatrol=(n,index)=>n>=22||n>=18&&(index+n)%5!==0||n>=14&&n<18&&(index+n)%2===0
 // The deck and the live wave use the same starting stats.
-const officerLife=(k,role,strength)=>Math.round((role==='elite'?230:specialPolice[role]?.[2]??(k==='swat'?155:k==='drone'?55:65))*(role==='boss'||k==='drone'?1:strength))
+const officerLife=(k,role,strength)=>Math.round((role==='elite'?230:specialPolice[role]?.[2]??(k==='swat'?155:k==='drone'?55:65))*(role==='boss'||k==='drone'?1:strength)*(levelRules().hp/100))
 const shotgunReach=120
 const officerDelay=(role,close)=>role==='firearms'?close?1.4:1.25:role==='grenadier'?.9:role==='piercer'?2.1:role==='sniper'?2:role==='boss'?.62:role==='black'?.7:role==='elite'?.75:1.25
-const officerDamage=(role,hits,heavy=false,close=false)=>heavy?65:(role==='sniper'||role==='firearms'&&close?28:role==='black'?18:15)*hits
+const officerDamage=(role,hits,heavy=false,close=false)=>heavy?65*(levelRules().damage/100):(role==='sniper'||role==='firearms'&&close?28:role==='black'?18:15)*hits
 function officerFor(n,i,statsOnly=false){
  const harbor=mission===1
- const rank=waveSize(n)-i
+ const size=waveSize(n),rank=size-i
  if(i<=eliteCount(n)){
   const role=blackFinal(n)&&i<=blackSize()?'black':'elite',life=officerLife('swat',role,policeStrength(n))
   if(statsOnly)return {k:'swat',role,life}
@@ -1888,9 +1942,15 @@ function officerFor(n,i,statsOnly=false){
  }
  const s=stage(n),flank=s>=4&&(rank===4||rank===5)
  const troop=statsOnly?null:troopPlan(n)?.get(i)
- const escort=!troop&&(s>=3&&rank===2||s>=5&&rank===8||s>=11&&(rank===18||rank===24))
- const role=troop||policeRole(n,rank)||(s>=2&&rank===0?'breacher':s>=3&&(rank===1||s>=5&&rank===7)?'shield':s>=4&&rank===3?'medic':'')
- const k=role==='black'||role==='grenadier'||role==='firearms'||role==='boss'||role==='riot'||role==='shield'||escort||flank&&rank===5?'swat':role?'cop':s>=(harbor?3:4)&&(rank===6||rank===11||s>=11&&rank===19)?'drone':s>=(harbor?2:3)&&(i%3===0||upgradePatrol(n,rank))?'swat':'cop'
+ // Small opening squads may not have ranks 9 and 6. Use ordinary slots, never extra spawns.
+ const earlyDog=difficulty>0&&s<4&&n>=firstAt('k9')&&rank===Math.min(9,size-1)
+ const earlyDrone=difficulty>0&&s<4&&n>=firstAt('drone')&&rank===(size>7?6:3)
+ const shieldTeam=s>=3||difficulty>=2
+ const heavyLead=difficulty===4&&s===1&&rank===0
+ const escort=!troop&&(shieldTeam&&rank===2||s>=5&&rank===8||s>=11&&(rank===18||rank===24))
+ const role=troop||(heavyLead?'elite':'')||(earlyDog?'k9':'')||policeRole(n,rank)||(s>=2&&rank===0?'breacher':shieldTeam&&(rank===1||s>=5&&rank===7)?'shield':s>=4&&rank===3?'medic':'')
+ const regularSwat=difficulty>=2&&s<3||(difficulty>0||s>=(harbor?2:3))&&(i%3===0||upgradePatrol(n,rank))
+ const k=role==='elite'||role==='black'||role==='grenadier'||role==='firearms'||role==='boss'||role==='riot'||role==='shield'||escort||flank&&rank===5?'swat':role?'cop':earlyDrone||s>=(harbor?3:4)&&(rank===6||rank===11||s>=11&&rank===19)?'drone':regularSwat?'swat':'cop'
  const life=officerLife(k,role,policeStrength(n))
  if(statsOnly)return {k,role,life,escort,flank}
  let door=flank?3:(i+n+(escort?1:0))%(n===1&&!harbor?2:3)
@@ -1907,21 +1967,22 @@ function officerFor(n,i,statsOnly=false){
 const gate=door=>door>3?door-1:door
 function previewWave(n){
  const rows=[]
- if(bossWave(n))rows.push('Armoured commander · 480 HP')
- if(newStage(n,4))rows.push('K9 tracks hidden crew')
- const extra=Math.round((policeStrength(n)-1)*100)
+ if(bossWave(n))rows.push('Armoured commander · '+bossHP()+' HP')
+ if(n===firstAt('k9'))rows.push('K9 tracks hidden crew')
+ const extra=Math.round((policeStrength(n)*levelRules().hp/100-1)*100)
  if(extra>=5)rows.push('Police health +'+extra+'%')
  if(newStage(n,5))rows.push('Sniper · Break the red laser')
  if(newStage(n,6))rows.push('Riot commander speeds up nearby police')
  if(newStage(n,7))rows.push('EMP disables electronics for 5s')
  if(newStage(n,12))rows.push('Armour Piercers · Use Snipers or keep moving')
- if(n===12)rows.push('Riot Grenadiers can turn up from now on · They knock crew down')
- if(n===14)rows.push('Hazmat Officers and Firearms Specialists can turn up from now on')
- if(n===18)rows.push('Black Unit Operators can appear from this wave')
+ if(n===firstAt('grenadier'))rows.push('Riot Grenadiers can turn up from now on · They knock crew down')
+ if(n===firstAt('hazmat'))rows.push('Hazmat Officers and Firearms Specialists can turn up from now on')
+ if(n===firstAt('black'))rows.push('Black Unit Operators can appear from this wave')
  if(blackFinal(n))rows.push('Black Unit leads the elite squad · Focus fire')
  if(lastingWave(n))rows.push('Purple gas lasts two waves, including the break')
  if(eliteWave(n))rows.push('Elite squad · '+eliteCount(n)+' heavy SWAT')
  if(newStage(n,2))rows.push('Breacher · Smashes barricades · Leave orange gas zones')
+ if(n===1&&difficulty>=2)rows.push(difficulty===4?'Heavy SWAT leads · Flank the shield team':'Flank the shield team')
  if(newStage(n,3))rows.push('Flank shield teams · Dodge blue flashbang rings')
  if(newStage(n,4))rows.push('Weak wall breach · Medics revive officers')
  if(newStage(n,5))rows.push('Second wall breach · Drones direct pursuit · Use jammers')
@@ -1951,7 +2012,7 @@ function incoming(){
  return scanned=[...at].map(([spot,units])=>[spot,[...units.values()]])
 }
 const policeFacts={
- black:['Black Unit Operator',plateFull+' armour'],
+ get black(){return ['Black Unit Operator',plateHP()+' armour']},
  grenadier:['Riot Grenadier','Knocks crew down for 2 seconds · Rush it while it reloads'],
  hazmat:['Hazmat Officer','Immune to gas · Moves faster inside it'],
  firearms:['Firearms Specialist','Shotgun up close · Rifle from further away'],
@@ -1959,7 +2020,7 @@ const policeFacts={
  cop:['Patrol','Standard officer'],swat:['SWAT','Tougher than a patrol officer'],drone:['Drone','Marks crew it can see · Use a jammer'],
  breacher:['Breacher','Smashes barricades up close'],shield:['Shield','Blocks most damage from the front'],medic:['Medic','Heals and revives police'],
  elite:['Elite SWAT','Much tougher than SWAT'],sniper:['Sniper','Long range · Break its red laser'],k9:['K9','Finds hidden Assassins · Marks crew up close from wave 10'],riot:['Riot commander','Speeds up nearby police'],
- emp:['EMP','Turns off electronics for 5 seconds'],tactical:['Tactical breacher','Comes through a broken wall'],boss:['Armoured commander','480 HP · Speeds up nearby police']
+ emp:['EMP','Turns off electronics for 5 seconds'],tactical:['Tactical breacher','Comes through a broken wall'],get boss(){return ['Armoured commander',bossHP()+' HP · Speeds up nearby police']}
 }
 const plainPolice=['cop','swat','drone']
 function drawIncoming(){
@@ -2180,7 +2241,7 @@ function readIntel(data){
  }
  return {recent,rows}
 }
-const hitScale=strength=>1+(strength-1)*.35
+const hitScale=strength=>(1+(strength-1)*.35)*(levelRules().damage/100)
 // Synchronous preview uses the same wave rules. Never resolve doors on an unloaded map.
 function intelSeries(site,size,start,count){
  const original=mission,party=policeFor
@@ -2195,7 +2256,7 @@ function intelSeries(site,size,start,count){
     life+=a.life
     if(a.role)special++
    }
-   return {n,total,cap:policeCap(),mix,life,special,strength,shields:(mix.shield||0)*Math.round(70*strength),gap:entryDelay(n),damage:hitScale(strength)*100,health:strength*100}
+   return {n,total,cap:policeCap(),mix,life,special,strength,shields:(mix.shield||0)*Math.round(70*strength*(levelRules().armor/100)),gap:entryDelay(n),damage:hitScale(strength)*100,health:strength*100}
   })
  }finally{mission=original;policeFor=party}
 }
@@ -2233,23 +2294,23 @@ const deckNotes={
  medic:['Revives downed police at 40% health. Can spend spare kits healing wounded allies.','Take out the Medic before shooting the group around it.'],
  tactical:['Enters through a breach and hits barricades for 60 damage every 1.25 seconds.','Watch the weak wall and cover its exit from a distance.'],
  k9:['Tracks hidden Assassins within '+steps(180)+'. From wave 10 it also marks visible crew within '+steps(100)+'. Marks last '+markSeconds.k9+' seconds after tracking stops.','Keep your distance. Jammers cannot block or clear a K9 mark.'],
- elite:['Heavy SWAT arrive together at the end of every fifth wave, starting on wave 10. They can move through gas unharmed.','Keep a second firing position covering the squad’s entrance.'],
+ elite:['One leads waves 1 and 2 on Nightmare. Squads arrive every fifth wave from wave 10 on all difficulties. Immune to gas.','Keep a second firing position covering the squad’s entrance.'],
  sniper:['Aims a red laser for 1.5 seconds before firing. The cooldown starts after the shot.','Move behind a wall to break the lock.'],
  riot:['Speeds up nearby police and shortens their firing cooldown within '+steps(135)+' of clear sight.','Split the group with walls or take the commander out first.'],
  emp:['Disables electronics for five seconds when near powered gear. From wave 18 it can pulse again after 15 seconds.','Cover the approach with crew who can fight without electronics.'],
- boss:['Arrives every tenth wave from wave 20 with a fixed 480 HP. Boosts nearby police movement and fire rate.','Keep a clear long-range shot and concentrate fire on the commander.'],
+ boss:['Arrives every tenth wave from wave 20 and boosts nearby police movement and fire rate.','Keep a clear long-range shot and concentrate fire on the commander.'],
  piercer:['Prioritises visible Juggernauts. Hits them for 65 damage before reductions and bypasses 60% of armour.','Snipers deal 75% extra damage. Moving crew are harder for it to hit.'],
  grenadier:['Fires two shots, then reloads for 4 seconds. A hit knocks crew down for 2 seconds. They cannot be knocked down again for 5 seconds after getting up.','Spread your crew out and push during the reload.'],
  hazmat:['Immune to gas and moves 35% faster inside it. Walks straight through gas other police go around.','Do not rely on gas to slow it. Hold a second line behind the cloud.'],
  firearms:['Uses a shotgun for 28 damage within '+steps(shotgunReach)+', and a rifle beyond that.','Fight it from a distance or from behind a barricade.'],
- black:['Has '+plateFull+' armour on top of its health. Always in the wave 25 squad and never beside the commander.','Focus fire with two or three crew. Armour-piercing shots go straight to its health.']
+ get black(){return ['Has '+plateHP()+' armour on top of its health. Always in the wave 25 squad and never beside the commander.','Focus fire with two or three crew. Armour-piercing shots go straight to its health.']}
 }
 // Everything else police and bad luck can throw at a job. on(n) says whether it can happen that wave.
 const throwCount=(n,...kinds)=>throwsFor(n).filter(k=>kinds.includes(k)).length
 const randomNote='Random · Once every 5 waves at most'
 const otherEvents=[
- {name:'Tear Gas',from:3,color:'#ffae56',on:n=>throwCount(n,'gas')>0,tag:n=>'UP TO '+throwCount(n,'gas')+' THIS WAVE',kind:'Thrown by police',stats:n=>[['Lasts','4.5s'],['Damage',(stage(n)<5?6:12)+'%/s'],['Warning','1.8s']],text:'Hurts crew standing in it by a share of their full health. They stop shooting for a moment as it hits them. Police without a gas mask are hurt too.',counter:'Move out of the orange ring before it lands.'},
- {name:'Purple Gas',from:16,color:'#cc8bff',on:n=>lastingWave(n),tag:n=>'1 THIS WAVE',kind:'Thrown by police · Even waves',stats:n=>[['Lasts','2 waves'],['Damage','12%/s'],['Warning','1.8s']],text:'Stays for the rest of the wave, the break and the whole next wave. It never lands on the vault, the safecracker or the van stops.',counter:'Move that position for two waves. Hazmat Officers will use the cloud to reach you.'},
+ {name:'Tear Gas',from:3,color:'#ffae56',on:n=>throwCount(n,'gas')>0,tag:n=>'UP TO '+throwCount(n,'gas')+' THIS WAVE',kind:'Thrown by police',stats:n=>[['Lasts','4.5s'],['Damage',(stage(n)<5?6:12)*levelRules().gas/100+'%/s'],['Warning','1.8s']],text:'Hurts crew standing in it by a share of their full health. They stop shooting for a moment as it hits them. Police without a gas mask are hurt too.',counter:'Move out of the orange ring before it lands.'},
+ {name:'Purple Gas',from:16,color:'#cc8bff',on:n=>lastingWave(n),tag:n=>'1 THIS WAVE',kind:'Thrown by police · Even waves',stats:n=>[['Lasts','2 waves'],['Damage',12*levelRules().gas/100+'%/s'],['Warning','1.8s']],text:'Stays for the rest of the wave, the break and the whole next wave. It never lands on the vault, the safecracker or the van stops.',counter:'Move that position for two waves. Hazmat Officers will use the cloud to reach you.'},
  {name:'Flashbang',from:5,color:'#83daff',on:n=>throwCount(n,'flash')>0,tag:n=>'UP TO '+throwCount(n,'flash')+' THIS WAVE',kind:'Thrown by police',stats:n=>[['Blinds for','2.4s'],['Damage','None'],['Warning','1.8s']],text:'Blinds everyone in the blue ring. Blinded crew cannot move or shoot.',counter:'Get behind a wall or leave the ring.'},
  {name:'Wall Breach',from:6,color:'#ff9c75',on:n=>stage(n)>=4,tag:n=>'EVERY WAVE',kind:'Police entry',stats:n=>[['Warning','3s'],['Open for','The job'],['Walls','Up to 3']],text:'Police blow open a wall marked WEAK and come in through it. The third wall can go from wave 10.',counter:'Watch the wall that flashes orange. A door barrier can hold a breach.'},
  {name:'Police Helicopter',from:3,color:'#ffe08a',kind:randomNote,stats:n=>[['Lasts','15s'],['Mark',(profile.home.signal?10:markSeconds.chopper)+'s'],['Spots','Instantly']],text:'A searchlight sweeps the map. Anyone it touches is marked, and police shoot marked crew more accurately.',counter:'Keep out of the light. Jammers protect crew near them. Signal interference reduces marks to 10s.'},
@@ -2275,7 +2336,7 @@ function deckPortrait(canvas,a){
  }finally{c=old}
 }
 function policeDeck(cards){
- $('#heading').textContent='Police Deck'
+ $('#heading').textContent='Police Deck · '+levelRules().name
  $('#intro').textContent='Choose a wave to see who is coming. All cards show stats at that wave, even for units that sit it out.'
  const site=[room?.plan?.site,mission].find(Number.isInteger)??0
  const group={1:'Solo',2:'2 players',3:'3 players',4:'4 players'}
@@ -2300,8 +2361,9 @@ function policeDeck(cards){
    const life=officerLife(k,role,strength),hit=Math.round(100*hitChance(a,150))
    const dmg=+officerDamage(role,hitScale(strength)).toFixed(1)
    const stats=[['HP',life],['Damage',dmg],['Cooldown',officerDelay(role)+'s'],['Hit',hit+'%']]
-   const [ability,counter]=deckNotes[id]
-   const extra=id==='shield'?' Shield capacity is '+Math.round(70*strength)+' HP.':id==='medic'?' Carries '+(stage(n)>=11?3:2)+' kits.':''
+   const [description,counter]=deckNotes[id]
+   const ability=id==='piercer'?description.replace('65 damage',+officerDamage(role,1,true).toFixed(1)+' damage'):id==='firearms'?description.replace('28 damage',+officerDamage(role,hitScale(strength),false,true).toFixed(1)+' damage'):description
+   const extra=id==='shield'?' Shield capacity is '+Math.round(70*strength*(levelRules().armor/100))+' HP.':id==='medic'?' Carries '+(stage(n)>=11?3:2)+' kits.':''
    const rare=troopRules[id],sure=id==='black'&&(count||n>=rare.from&&!blackRolls(n)),most=id==='black'?blackSize(size):rare?.max,mask=k==='drone'||id==='hazmat'?'Gas immune':gasMask(a)?'Gas mask':'Gas vulnerable'
    const accent=specialPolice[id]?.[1]||({medic:'#72ebbc',breacher:'#ffb15e',elite:'#ff9270',drone:'#d5ddec'}[id]||'#89baff')
    const card=document.createElement('section')
@@ -2319,7 +2381,7 @@ function policeDeck(cards){
     if(filter.value!=='all'&&n<e.from)continue
     const card=document.createElement('section')
     card.className='officerCard';card.style.setProperty('--unit','#ff7a5c')
-    card.innerHTML='<div class="officerHead"><div><b>'+(n<e.from?'NOT IN WAVE '+n:e.chance*100+'% CHANCE')+'</b><strong>'+e.name+'</strong><small>Police event · First wave '+e.from+'</small></div></div>'+
+    card.innerHTML='<div class="officerHead"><div><b>'+(n<e.from?'NOT IN WAVE '+n:+(eventChance(e)*100).toFixed(2)+'% CHANCE')+'</b><strong>'+e.name+'</strong><small>Police event · First wave '+e.from+'</small></div></div>'+
      '<div class="officerStats"><div><small>Lasts</small>'+e.lasts+'</div><div><small>Cooldown</small>'+e.rest+(e.rest>1?' waves':' wave')+'</div><div><small>Per wave</small>'+(most?'Up to '+most:'None')+'</div></div><p>'+e.text+'</p><p class="counter"><b>Counter</b> · '+e.counter+'</p>'
     list.append(card)
    }
@@ -2348,10 +2410,32 @@ profile.home=readHome(profile.home);profile.career=readCareer(profile.career)
 const homeOf=m=>m?.seat?m.home:profile.home
 const partyHas=k=>profile.home[k]||friends().some(p=>Object.values(p.team).some(m=>m.home?.[k]))
 const profitText=n=>(n<0?'−':'')+cashText(Math.abs(n))
-const jobProfit=(o,pay)=>pay+o.returned+o.refund-o.stake-o.upgrades
+// Old best payouts were played at today's Easy settings. Medals require a verified clear.
+function readModeStats(p){
+ const count=n=>Number.isSafeInteger(n)&&n>0?n:0
+ return jobs.map((_,i)=>levels.map((_,j)=>{
+  const row=p.modeStats?.[i]?.[j]
+  return {best:count(row?.best??(j===0?p.best?.[i]:0)),wins:count(row?.wins),wave:count(row?.wave),medal:row?.medal===true}
+ }))
+}
+profile.modeStats=readModeStats(profile)
+const diamonds=()=>profile.modeStats.filter(rows=>rows[4].medal).length
+const jobProfit=(o,pay)=>pay+(o.award||0)+o.returned+o.refund-o.stake-o.upgrades
 function recordJob(o,pay,site){
  const r=profile.career
- if(!o){if(paidIn){r.losses++;r.profit-=totalCost();r.wave=Math.max(r.wave,w-((escape?escape.early:running)?1:0))}return}
+ if(!o){if(paidIn){if(!sandbox&&Number.isInteger(site)){const row=profile.modeStats[site][difficulty];row.wave=Math.max(row.wave,w-((escape?escape.early:running)?1:0))}r.losses++;r.profit-=totalCost();r.wave=Math.max(r.wave,w-((escape?escape.early:running)?1:0))}return}
+ o.award=0
+ if(!sandbox&&Number.isInteger(site)&&paidIn){
+  const row=profile.modeStats[site][difficulty]
+  row.best=Math.max(row.best,pay)
+  if(Number.isSafeInteger(o.cleared))row.wave=Math.max(row.wave,o.cleared)
+  if(o.title!==1){
+   row.wins++
+   if(!row.medal&&o.objective===true&&pay>0){
+    row.medal=true;o.award=levelRules().bonus;profile.cash+=o.award
+   }
+  }
+ }
  const profit=jobProfit(o,pay)
  r.stolen+=pay;r.profit+=profit
  r.records[site]=Math.max(profit,r.records[site]??profit)
@@ -2367,6 +2451,14 @@ function careerPage(cards){
  const sum=k=>classIds.reduce((v,id)=>v+(profile.classes[id]?.[k]||0),0)
  const stats=[['Money stolen',cashText(r.stolen)],['Net profit',profitText(r.profit)],['Escapes',r.wins],['Failed heists',r.losses],['Highest wave cleared',r.wave],['Crew arrests',sum('arrests')],['Favourite class',r.uses[top]?classNames[top]:'—'],['Police takedowns',sum('takedowns')],['Co-op wins',r.coop]]
  cards.innerHTML='<section class="ledger"><div class="metrics">'+stats.map(([k,v])=>'<div><small>'+k+'</small><strong>'+v+'</strong></div>').join('')+'</div></section><section class="ledger"><h3>Best profit per mission</h3>'+jobs.map(([name],i)=>line(name,r.records[i]==null?'—':profitText(r.records[i]))).join('')+'</section>'
+ for(const [j,d] of levels.entries()){
+  const block=make('section','ledger')
+  block.innerHTML='<h3 style="color:'+d.color+'">'+d.name+' · '+d.medal+'</h3>'+jobs.map(([name],i)=>{
+   const a=profile.modeStats[i][j]
+   return line((a.medal?'★ ':'')+name,'Wave '+a.wave+' · '+a.wins+' escapes · Best '+cashText(a.best))
+  }).join('')
+  cards.append(block)
+ }
 }
 const hqRanks=[[0,'Abandoned apartment'],[10000,'Safehouse'],[35000,'Criminal headquarters'],[75000,'Fortified compound'],[150000,'Underground syndicate'],[300000,'Criminal empire'],[500000,'Untouchable']]
 function hqProgress(){
@@ -2492,7 +2584,7 @@ function myCard(){
  const card=readCard(profile.card)
  if(!owns(card.pic))card.pic='gun'
  const jobsOf=k=>profile.classes[k].jobs||0
- return {...card,hq:hqProgress().level,kit:packKit(),fav:classIds.filter(owns).reduce((a,b)=>jobsOf(b)>jobsOf(a)?b:a),stats:Object.fromEntries(Object.entries(cardStats).map(([k,s])=>[k,s[1]()]))}
+ return {...card,diamonds:diamonds(),hq:hqProgress().level,kit:packKit(),fav:classIds.filter(owns).reduce((a,b)=>jobsOf(b)>jobsOf(a)?b:a),stats:Object.fromEntries(Object.entries(cardStats).map(([k,s])=>[k,s[1]()]))}
 }
 function takeCard(o){
  if(!o||typeof o!=='object')return null
@@ -2500,6 +2592,7 @@ function takeCard(o){
  card.stats=Object.fromEntries(Object.keys(cardStats).map(k=>{const n=o.stats?.[k];return [k,Number.isSafeInteger(n)&&n>=0?Math.min(n,1e9):0]}))
  card.fav=classIds.includes(o.fav)?o.fav:'gun'
  card.hq=Number.isInteger(o.hq)&&hqRanks[o.hq-1]?o.hq:1
+ card.diamonds=Number.isInteger(o.diamonds)&&o.diamonds>0?Math.min(jobs.length,o.diamonds):0
  card.kit=readKit(o.kit)
  if(!earned_(card.title,card.stats))card.title='rookie'
  return card
@@ -2623,6 +2716,7 @@ function playerCard(seat,name,card){
  const more=make('details'),rest=Object.keys(cardStats)
  more.open=statsOpen.has(seat);more.ontoggle=()=>statsOpen[more.open?'add':'delete'](seat)
  more.append(make('summary','','All stats'),statRows('all',card,rest))
+ if(card.diamonds)body.append(make('strong','nightBadge','◆ Nightmare · '+card.diamonds+' / '+jobs.length))
  body.append(make('p','','Hideout '+card.hq+' · '+hqRanks[card.hq-1][1]),lead);if(card.show.length)body.append(statRows('big',card,card.show));body.append(more)
  return el
 }
@@ -2779,6 +2873,7 @@ function learn(m,a){
 function gainXp(a,n){
  const m=a.who
  if(m.level>=maxLevel)return
+ n=Math.round(n*levelRules().xp/100)
  logFor(m).xp+=n
  m.xp+=n
  while(m.level<maxLevel&&m.xp>=xpFor(m.level)){
@@ -2796,8 +2891,8 @@ function power(a,b){
 const dropChance=.27,bigDrop=.4,packChance=.06
 function dropCash(a,b){
  if(b.k==='drone'||b.revived||ops.dry)return
- if(b.role==='medic'||Math.random()<packChance)packs=[...packs,dropSpot(b)].slice(-6)
- if(Math.random()>=dropChance)return
+ if(b.role==='medic'||Math.random()<packChance*(levelRules().packs/100))packs=[...packs,dropSpot(b)].slice(-6)
+ if(Math.random()>=dropChance*(levelRules().drops/100))return
  const n=Math.random()<bigDrop?50:25,friend=playerIn(a!==base?ownerOf(a.who):coop()?oneOf(room.party):1)
  // Unused cash is already set aside once the escape starts.
  if(escape){if(friend)friend.unspent+=n;else escape.unspent+=n}
@@ -4021,7 +4116,7 @@ const secondGross=()=>Math.min(second.limit,secondBags()*capacity())
 // Where police are heading: whichever vault the safecracker is at, or the safecracker on the move.
 const goalSpot=()=>inVault()?siteFront():{x:base.x,y:base.y}
 function resetSecond(){
- const limit=mission===7?Math.round(secondPay*(vaultBoost?1.15:1)*payScale(jobParty)):0
+ const limit=mission===7?Math.round(secondPay*(vaultBoost?1.15:1)*rewardScale(jobParty)):0
  second={at:'main',to:'main',from:'main',x:0,y:0,wait:null,key:0,work:0,limit,count:limit?Math.ceil(limit/capacity()):0,bags:[],retarget:0}
 }
 function orderSecond(){
@@ -4102,7 +4197,7 @@ function secondStep(dt){
  if(!incapacitated(base))walk(base,runnerSpeed()*dt)
  if(!base.path.length){
   s.at=s.to;retargetPolice()
-  if(s.at==='safe')return note(mission===6&&w<2?'Shipment arrives on wave 2 · '+crackerName()+' will wait here':side().task+' · '+safeTime+'s during waves · Keep police away')
+  if(s.at==='safe')return note(sideLocked()?'Bonus unlocks on wave '+sideWave()+' · '+crackerName()+' will wait here':side().task+' · '+safeTime+'s during waves · Keep police away')
   if(s.at==='hid')return note('Packs a bag each wave you clear · Keep them here')
   if(s.at==='out')return
   // The jam stays with the drill they left.
@@ -4316,7 +4411,7 @@ function lastingSpot(target){
 }
 // Gas costs health directly. Keep fractions between frames, even with full armour.
 function gasExposure(dt){
- const rate=dt*(stage(w)<5?.06:.12)
+ const rate=dt*(stage(w)<5?.06:.12)*(levelRules().gas/100)
  for(const p of [...crew,base]){
   const h=gasAt(p)
   if(!h){p.gasZone=null;continue}
@@ -4691,7 +4786,8 @@ function dockFloor(){
 // Rolled when a wave starts. rest is how many waves must pass before one can come again.
 // ops holds what is active this wave. raid.plan is what is still to come.
 let seizedUntil=0,ops={deny:false,dry:false},raid={plan:[],last:{}},cracks=[],fallen=0,fall=null
-const raidLimit=n=>n<7?0:n<15?1:n<25?2:3
+const raidLimit=n=>n<Math.min(7,firstAt('deny'))?0:n<15?1:n<25?2:difficulty===4?4:3
+const eventChance=e=>Math.min(1,e.chance*(levelRules().events/100))
 const mixed=list=>{const a=list.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
 const raidEvents={
  smoke:{from:7,chance:.3,rest:1,name:'Police Smoke Screen',lasts:'12s',text:'Police throw smoke to hide their approach. Nobody can see or shoot through it.',counter:'Hold your fire lanes behind the smoke and wait for them to step out.',at:()=>between(5,12),run(){
@@ -4707,7 +4803,7 @@ const raidEvents={
   for(const p of spots)clouds.push({x:p.x,y:p.y,l:p.x-75,r:p.x+75,u:p.y-75,d:p.y+75,life:12})
   sightVersion++;announce('POLICE SMOKE SCREEN','Police are moving behind smoke for 12 seconds')
  }},
- deny:{from:10,chance:.25,rest:2,name:'Extraction Denial',lasts:'1 wave',text:'Nobody can start the escape until the wave is cleared. It never interrupts an escape that has started.',counter:'Leave between waves if you are running low.',at:()=>0,run(){
+ deny:{get from(){return firstAt('deny')},chance:.25,rest:2,name:'Extraction Denial',lasts:'1 wave',text:'Nobody can start the escape until the wave is cleared. It never interrupts an escape that has started.',counter:'Leave between waves if you are running low.',at:()=>0,run(){
   ops.deny=true
   for(const seat in votes)if(votes[seat]==='escape')delete votes[seat]
   announce('EXTRACTION DENIED','No escape until this wave is cleared')
@@ -4715,7 +4811,7 @@ const raidEvents={
  supply:{from:10,chance:.25,rest:2,name:'Supply Disruption',lasts:'1 wave',text:'Police drop no cash or medical supplies. Never comes with Extraction Denial.',counter:'Keep a health kit or a Medic ready.',at:()=>0,run(){
   ops.dry=true;announce('SUPPLY DISRUPTION','Police drop no cash or medical supplies this wave')
  }},
- takeover:{from:15,chance:.25,rest:2,name:'Hostile Takeover',lasts:'3s',text:'Police take over your cameras for 3 seconds. Crew the cameras can see are marked for 8 seconds.',counter:'Keep crew out of camera view, or near a drone jammer. Only happens if you have cameras.',ready:()=>cameras.length>0,at:()=>between(8,18),run(){
+ takeover:{get from(){return firstAt('takeover')},chance:.25,rest:2,name:'Hostile Takeover',lasts:'3s',text:'Police take over your cameras for 3 seconds. Crew the cameras can see are marked for 8 seconds.',counter:'Keep crew out of camera view, or near a drone jammer. Only happens if you have cameras.',ready:()=>cameras.length>0,at:()=>between(8,18),run(){
   if(!cameras.length)return false
   const eyes=cameras.filter(cameraOn),caught=crew.filter(p=>!protectedByJammer(p)&&eyes.some(cam=>canSpot(cam,p)))
   for(const p of caught)markCrew(p,'takeover')
@@ -4738,13 +4834,13 @@ function planRaids(){
  const deny=raidEvents.deny,target=w+2
  raid.plan=[]
  if(blockadeWave===w)raid.plan.push({id:'deny',at:0})
- if(target>=deny.from&&(!blockadeWave||target-blockadeWave>deny.rest)&&Math.random()<deny.chance)blockadeWave=target
+ if(target>=deny.from&&(!blockadeWave||target-blockadeWave>deny.rest)&&Math.random()<eventChance(deny))blockadeWave=target
  blockadeWarning=loadout.has('escapeIntel')&&blockadeWave>w?blockadeWave:0
  for(const id of mixed(Object.keys(raidEvents))){
   const e=raidEvents[id]
   if(id==='deny')continue
   if(raid.plan.length>=raidLimit(w))break
-  if(w<e.from||w-(raid.last[id]??-99)<=e.rest||e.ready&&!e.ready()||Math.random()>=e.chance)continue
+  if(w<e.from||w-(raid.last[id]??-99)<=e.rest||e.ready&&!e.ready()||Math.random()>=eventChance(e))continue
   if(['deny','supply'].includes(id)&&raid.plan.some(p=>['deny','supply'].includes(p.id)))continue
   raid.plan.push({id,at:e.at()})
  }
@@ -5012,16 +5108,16 @@ let escape=null
 const lateChance=.25,lateBy=()=>15+Math.floor(Math.random()*11)
 const exits=[{x:63,y:245},{x:897,y:245},{x:480,y:424}]
 const boarded=()=>escape?escape.aboard.length+(base.aboard&&!base.lost?1:0):0
-// Once a vault is open the crew can finish the job without the safecracker. `lost` goes with `aboard`,
+// Surviving crew can escape even from a locked vault. `lost` goes with `aboard`,
 // so police, drawing and healing already leave them out.
 function loseCracker(){
- if(!isData()&&work<24&&second.work<24||!crew.length&&!escape?.aboard.length)return false
+ if(!crew.length&&!escape?.aboard.length)return false
  base.lost=true;hp=0;jailed++;votes={}
  if(!escape)startEscape()
  dropBags(base)
  Object.assign(base,{aboard:true,path:[],toVan:false,helping:false,recovering:false,defending:false,x:480,y:-2000});delete base.view
  if(sel===base)sel=null
- announce('SAFECRACKER DOWN',(escape.waiting?'Haul the bags to the ':'Get your crew to the ')+escape.door.name.toLowerCase()+' door before the van leaves',true)
+ announce(isData()?'HACKER DOWN':'SAFECRACKER DOWN',(escape.waiting?(isData()?'Take the drive to the ':'Haul the bags to the '):'Get your crew to the ')+escape.door.name.toLowerCase()+' door before the van leaves',true)
  return true
 }
 const canDrive=()=>base.aboard&&(!base.lost||escape.aboard.length>0)
@@ -5210,7 +5306,7 @@ function escapeSquad(){
  const sides=[0,1,2].filter(i=>i!==escape.side&&!doors[i].remaining)
  for(let i=0;i<size;i++){
   const n=escape.squads++,k=stage(w)>=3&&(n%3===2||upgradePatrol(w,n))?'swat':'cop',door=sides[n%sides.length],[x,y]=entries[door]
-  enterOfficer({i:-1-n,k,role:'',escort:false,life:Math.round((k==='swat'?155:65)*policeStrength(w)),x,y,harbor,door})
+  enterOfficer({i:-1-n,k,role:'',escort:false,life:officerLife(k,'',policeStrength(w)),x,y,harbor,door})
  }
 }
 function chase(a,b,dt){
@@ -6078,12 +6174,14 @@ let safePay,safeTime
 // Custom maps have no side job yet. Its spot sits on the vault front, so route checks still pass, and it counts as done.
 const noSide={none:true,tag:'',task:'',prize:'',get x(){return vaultFront.x},get y(){return vaultFront.y},pay:0,time:1}
 const side=()=>sideJobs[mission]??noSide
-const sideValue=()=>Math.round(safePay*payScale(jobParty)*bestOnJob('loot'))
+const sideWave=(i=mission)=>Math.max(i===6?2:1,[1,3,5,7,10][difficulty])
+const sideLocked=()=>sideWave()>1&&w<sideWave()
+const sideValue=()=>Math.round(safePay*rewardScale(jobParty)*bestOnJob('loot'))
 function sideBrief(i){
  const o=sideJobs[i]
- const detail=['3 boxes · Pack one at a time','Files reveal later squads','Slower haul','Expect a police raid','Hacker works twice as fast','2 paintings · Pack one at a time','Freight arrives on wave 2','Second vault holds up to '+cashText(secondPay*payScale(partySize()))+' more','3 servers · +15% pay for each one online','Beside the crane timer'][i]
+ const detail=['3 boxes · Pack one at a time','Files reveal later squads','Slower haul','Expect a police raid','Hacker works twice as fast','2 paintings · Pack one at a time','Freight arrives on wave '+sideWave(i),'Second vault holds up to '+cashText(secondPay*rewardScale(partySize()))+' more','3 servers · +15% pay for each one online','Beside the crane timer'][i]
  const report=profile.home.briefing?'<p class="intel">Intel · '+(6+[0,2,4,2,4,6,2,3,3,2][i])+' police on wave 1 · '+(i===1?'3 doors':'2 doors')+'</p>':''
- return '<p class="bonus" title="Takes '+o.time+'s · '+detail+'"><b>Bonus +'+(o.pay?cashText(o.pay*payScale(partySize())):'45% pay')+'</b> · '+o.task+'</p>'+report
+ return '<p class="bonus" title="Takes '+o.time+'s · '+detail+'"><b>Bonus +'+(o.pay?cashText(o.pay*rewardScale(partySize())):'45% pay')+'</b> · Wave '+sideWave(i)+' · '+o.task+'</p>'+report
 }
 function drawSideJob(){
  const {x,y,tag}=side(),s=countSafe
@@ -6110,7 +6208,7 @@ function drawSideJob(){
  }else{
   rect(-10,-8,20,16,'#c4874c');for(const i of [-8,5])rect(i,-8,3,16,'#754736');rect(-3,-5,6,5,'#fff4cc')
  }
- const text=escape||s.open?left+' BAGS':mission===6&&w<2?'FREIGHT W2':s.threat?'DANGER':s.work?tag+' '+Math.floor(s.work/safeTime*100)+'%':isData()?tag+' +45%':tag+' '+cashText(sideValue())
+ const text=escape||s.open?left+' BAGS':sideLocked()?'LOCKED W'+sideWave():s.threat?'DANGER':s.work?tag+' '+Math.floor(s.work/safeTime*100)+'%':isData()?tag+' +45%':tag+' '+cashText(sideValue())
  rect(-40,-39,80,16,ink);label(text.toUpperCase(),0,-28,fill,10)
  if(!s.open&&!escape)rect(-40,-24,80*s.work/safeTime,2,fill)
  c.restore()
@@ -6157,11 +6255,11 @@ function sendToSafe(a){
  const path=dist(a,safeSpot)<2?[]:route(a,safeSpot)
  if(!path.length&&dist(a,safeSpot)>=2)return note('No route to the objective')
  a.path=path;a.toSafe=true;a.want=null;sel=null
- note(mission===6&&w<2?'Shipment arrives on wave 2 · Crew will wait here':side().task+' · '+safeTime+'s during waves · Keep police away')
+ note(sideLocked()?'Bonus unlocks on wave '+sideWave()+' · Crew will wait here':side().task+' · '+safeTime+'s during waves · Keep police away')
 }
 function crackSafe(dt){
  countSafe.busy=null;countSafe.threat=false
- if(countSafe.open||escape||mission===6&&w<2)return
+ if(countSafe.open||escape||w<sideWave())return
  // Whoever was chased off by gas goes back to work.
   for(const a of crew)if(a.toSafe&&!a.path?.length&&!incapacitated(a)&&!hazards.some(h=>!h.lastWave||inZone(h,safeSpot))&&dist(a,safeSpot)>=16){
   a.path=route(a,safeSpot);if(!a.path.length)a.toSafe=false
@@ -6209,7 +6307,7 @@ function drawSafe(){
  if(busy)for(let i=0;i<4;i++)rect(x-3+Math.sin(t*19+i)*7,y+16-(t*40+i*5)%13,2,2,gold)
  if(escape&&!open)return
  const waiting=!running&&atSafe()&&!open
- const text=open?left?left+(escape?' TO PICK UP':' BAGS'):'EMPTY':threat?'UNDER ATTACK':busy?'CRACKING '+Math.floor(work/safeTime*100)+'%':waiting?'NEXT WAVE':work?'SAFE '+Math.floor(work/safeTime*100)+'%':'SAFE '+cashText(sideValue())
+ const text=open?left?left+(escape?' TO PICK UP':' BAGS'):'EMPTY':sideLocked()?'LOCKED W'+sideWave():threat?'UNDER ATTACK':busy?'CRACKING '+Math.floor(work/safeTime*100)+'%':waiting?'NEXT WAVE':work?'SAFE '+Math.floor(work/safeTime*100)+'%':'SAFE '+cashText(sideValue())
  rect(808,79,78,18,ink);label(text,847,89,open?left?mint:'#8ea3ba':threat?'#ff8a6c':busy?mint:gold,9)
  if(!open){rect(812,92,70,2,'#43546a');rect(812,92,Math.floor(70*work/safeTime),2,mint)}
 }
@@ -6750,7 +6848,7 @@ function robStep(a,dt){
  }
  const to=a.swag==null?a.grab:exits[a.out],x=a.x,y=a.y
  if(!a.path?.length||dist(a.path.at(-1),to)>2)a.path=route(a,to)
- walk(a,dt*(a.k==='swat'?32:40+w)*(a.slowUntil>t?.4:1)*(a.swag==null?1:.75))
+ walk(a,dt*(levelRules().speed/100)*(a.k==='swat'?32:40+w)*(a.slowUntil>t?.4:1)*(a.swag==null?1:.75))
  a.moving=a.x!==x||a.y!==y
  if(dist(a,to)<15){
   if(a.swag!=null){
@@ -6771,7 +6869,7 @@ function leaveBag(a){
 const hidSpot={x:815,y:72},hidPay=6000
 let hidden={open:false,work:0,limit:0,count:0,bags:[]}
 function resetHidden(){
- const limit=mission===0?Math.round(hidPay*(vaultBoost?1.15:1)*payScale(jobParty)):0
+ const limit=mission===0?Math.round(hidPay*(vaultBoost?1.15:1)*rewardScale(jobParty)):0
  hidden={open:false,work:0,limit,count:Math.ceil(limit/capacity()),bags:[]}
 }
 const hidPacked=()=>Math.min(hidden.count,Math.floor((hidden.work+1e-9)/packStep))
@@ -6813,7 +6911,7 @@ function hackFor(dt){
  while(left>1e-9){
   // One wave's worth at a time, so each one gets its own message.
   const n=Math.floor(hack.work/hackSeconds+1e-9)+1,part=Math.min(left,n*hackSeconds-hack.work)
-  const amount=part/hackSeconds*wavePay*payScale(jobParty)*(vaultBoost?1.15:1)*(1+serverBoost*hack.servers)
+  const amount=part/hackSeconds*wavePay*rewardScale(jobParty)*(vaultBoost?1.15:1)*(1+serverBoost*hack.servers)
   hack.work+=part;hack.gross+=amount;bankLoot(amount);left-=part
   if(hack.work>=n*hackSeconds-1e-6){hack.work=n*hackSeconds;effects.push({x:area.m+76,y:98,s:'Wave '+n+' hacked',time:1.6});note(driveFull()?'Hard drive full · '+cashText(netLoot())+' · Get it to the van':'Hack finished for wave '+n+' · '+cashText(netLoot())+' so far')}
  }
@@ -7010,7 +7108,7 @@ function crackerPanel(){
  if(sel===base&&!escape&&!done){
   jobs.push(['main',isData()?'Hack':mission===7?'Main vault':isDock()?'Container':'Vault'])
   if(mission===7&&s.key)jobs.push(['deep','Second vault'])
-  if(!countSafe.open)jobs.push(['safe',side().tag+(isData()?' +45%':' '+cashText(sideValue()))])
+  if(!countSafe.open)jobs.push(['safe',side().tag+(sideLocked()?' · Wave '+sideWave():isData()?' +45%':' '+cashText(sideValue()))])
   if(hidden.open&&hidPacked()<hidden.count)jobs.push(['hid','Hidden vault'])
   const n=loose.length+['vault','deep','safe','hid'].reduce((n,k)=>n+inPile(k),0)
   if(w&&n&&(base.bags||0)<carryMax)jobs.push(['bags','Grab bags · '+n])
@@ -7314,7 +7412,7 @@ if(escape){
 if(!escape&&!mode&&!countSafe.open){
  const near=dist(p,{x:safeSpot.x,y:safeSpot.y-30})<22||dist(p,safeSpot)<17
  if((sel?.who||sel===base)&&(near||dist(p,safeSpot)<20)&&!crew.some(a=>a!==sel&&dist(a,p)<14))return sel===base?sendBase('safe'):sendToSafe(sel)
- if(near&&!crew.some(a=>dist(a,p)<15)){if(!countSafe.open)note('Choose a crew member or the safecracker, then click the bonus');return}
+ if(near&&!crew.some(a=>dist(a,p)<15)){if(!countSafe.open)note(sideLocked()?'Bonus unlocks on wave '+sideWave():'Choose a crew member or the safecracker, then click the bonus');return}
 }
 if((mode||sel?.k==='cam')&&!floor(p))return note('Blocked · Choose clear floor inside the bank')
 if(mode){
@@ -7542,7 +7640,7 @@ function nextWave(){if(escape||running)return
  left=waveSize(++w)
  backupTime=blackoutWave(w)?6:0;prepareAssault()
  timer=0;aim=mode=null
- if(bossWave(w))return tell("Armoured commander · 480 HP · Focus your fire")
+ if(bossWave(w))return tell('Armoured commander · '+bossHP()+' HP · Focus your fire')
  const wall=breach?' · Watch the '+(breach.x<area.m?'left':'right')+' wall':''
  if(eliteWave(w))return tell('Elite squad · '+['Two','Three','Four'][eliteCount(w)-2]+' heavy SWAT at the '+doors[officerFor(w,1).door].name+' door'+wall)
  if(newStage(w,6))return tell('Tactical team · Watch the third wall')
@@ -7565,7 +7663,7 @@ function finish(bust){
  const pay=gross-friends().length*friendShare(gross)
  const returned=bust?insurancePay():escape?escape.unspent:0,refund=!bust&&escape?crewRefund(1):0
  profile.cash+=pay+returned+refund;profile.best[mission]=Math.max(pay,profile.best[mission])
- const end={taken:takenBags,takenCash,used:deployments[1],cleared:Math.max(0,w-((escape?escape.early:running)?1:0)),prize:isData()?countSafe.open&&!bust:countSafe.open&&!!countSafe.bags&&escape?.safeLoaded===countSafe.bags,title:bust?1:escape&&!jailed&&escape.loaded===escape.count&&!takenBags?2:clearedFive?3:4,wave:w,jailed,stake,returned,refund,upgrades:upgradeCost(),vaultGross:vaultGross(),bonusLoot,net:netLoot(),gross,bags:!!escape,loaded:escape?.loaded||0,count:escape?.count||0}
+ const end={objective:!bust&&gross>0&&(isData()?driveFull():siteDone('main')),taken:takenBags,takenCash,used:deployments[1],cleared:Math.max(0,w-((escape?escape.early:running)?1:0)),prize:isData()?countSafe.open&&!bust:countSafe.open&&!!countSafe.bags&&escape?.safeLoaded===countSafe.bags,title:bust?1:escape&&!jailed&&escape.loaded===escape.count&&!takenBags?2:clearedFive?3:4,wave:w,jailed,stake,returned,refund,upgrades:upgradeCost(),vaultGross:vaultGross(),bonusLoot,net:netLoot(),gross,bags:!!escape,loaded:escape?.loaded||0,count:escape?.count||0}
  recordJob(end,pay,mission);closeJob(bust?'bust':clearedFive?'clear':'cash')
  settleRoom(gross,end);showResults(end,pay)
 }
@@ -7593,7 +7691,7 @@ function enterOfficer({i,escort,k,role,life,x,y,harbor}){
   const trip={via:oneOf(backWays[mission][side]).map(([x,y])=>({x,y}))},way=wayTo(trip,{x,y})
   if(way.length){path=way;via=trip.via}
  }
- cops.push({i,leader,raid,via,x,y,path,k,role,shield:role==='shield'?Math.round(70*strength):0,plate:role==='black'?plateFull:0,hits:hitScale(strength),facing:Math.atan2(goal.y-y,goal.x-x),kits:stage(w)>=11?3:2,life,max:life,cd:.4})
+ cops.push({i,leader,raid,via,x,y,path,k,role,shield:role==='shield'?Math.round(70*strength*(levelRules().armor/100)):0,plate:role==='black'?plateHP():0,hits:hitScale(strength),facing:Math.atan2(goal.y-y,goal.x-x),kits:stage(w)>=11?3:2,life,max:life,cd:.4})
 }
 function sendOfficer(){
  const officer=officerFor(w,left--)
@@ -7616,18 +7714,18 @@ function teamLoot(){
  if(!room?.ready||room.settled)return false
  return room.host?room.players.some(p=>hasLoot(p.team)):!!room.partyLoot
 }
-const vaultMax=(i,boost=teamLoot(),party=partySize())=>Math.round(jobs[i][3]*(boost?1.15:1)*payScale(party))
+const vaultMax=(i,boost=teamLoot(),party=partySize())=>Math.round(jobs[i][3]*(boost?1.15:1)*rewardScale(party))
 function refreshVaultCards(){
  const boost=teamLoot(),party=partySize()
  for(const el of document.querySelectorAll('[data-vault]')){
-  if(Number(el.dataset.vault)===8){el.textContent=cashText(wavePay*payScale(party))+' per wave';el.title='Team earnings before bonuses and crew cut. Load the drive to get paid.';continue}
+  if(Number(el.dataset.vault)===8){el.textContent=cashText(wavePay*rewardScale(party))+' per wave';el.title='Team earnings before bonuses and crew cut. Load the drive to get paid.';continue}
   if(el.closest('.jobs')){el.textContent='Vault '+cashText(vaultMax(el.dataset.vault,boost));el.title='The most this vault can hold'+(boost?', with your 15% Robber boost':'')+(party>1?', for '+party+' players':'')+'. Before crew cut.';continue}
   el.textContent='Vault max '+cashText(vaultMax(el.dataset.vault,boost))+(boost?' (+15%)':'')+(party>1?' · '+party+' players':'')+(el.closest('#bringRow')?' · '+Math.ceil(vaultMax(mission,boost)/capacity(party))+' bags':'')
  }
 }
 let bagCount=0,lootBags=[],earned=0
 // Bags grow with the vault, so a party packs as many bags as one player and the escape takes as long.
-const capacity=(party=jobParty)=>(loadout.has('bags')?750:500)*payScale(party)
+const capacity=(party=jobParty)=>(loadout.has('bags')?750:500)*rewardScale(party)
 const packedBags=()=>Math.max(0,Math.min(bagCount,Math.floor((work-24+1e-9)/packStep)))
 
 const mainGross=()=>Math.min(vaultLimit,packedBags()*capacity())
@@ -7784,7 +7882,7 @@ if(a.cd<=0&&visible(a,b)){
  }
 }
 const xBefore=a.x,yBefore=a.y
-coordinatedAdvance(a,b,a.k==='drone'?null:wanted||mark,dt*(a.rally>t?1.18:1)*(a.role==='hazmat'&&gasAt(a)?1.35:1))
+coordinatedAdvance(a,b,a.k==='drone'?null:wanted||mark,dt*(levelRules().speed/100)*(a.rally>t?1.18:1)*(a.role==='hazmat'&&gasAt(a)?1.35:1))
 if(a.via&&dist(a,a.via[0])<30){a.via.shift();if(!a.via.length)a.via=null}
 a.moving=a.x!==xBefore||a.y!==yBefore
 }
@@ -7920,7 +8018,7 @@ for(let a of [...crew,...cops.filter(spotted)]){
  }
 }
 // Health goes on after everybody, so no ring or neighbour covers it.
-for(const a of [...cops.filter(spotted),...crew])healthBar(a.x,a.y,a.life/(a.max||a.top),!!a.max,a.role==='black'?(a.plate||0)/plateFull:(a.armor||0)/armorFull(a))
+for(const a of [...cops.filter(spotted),...crew])healthBar(a.x,a.y,a.life/(a.max||a.top),!!a.max,a.role==='black'?(a.plate||0)/plateHP():(a.armor||0)/armorFull(a))
 if(crane)drawHoist()
 for(let a of effects){a.time-=dt;if(a.k==='repair'){if(a.time>0)drawRepair(a);continue}if(a.subject&&!spotted(a.subject))continue;if(a.burst){ring(a.x,a.y,a.burst*(1-a.time/.55),a.color);continue}if(a.s)label(a.s,a.x,a.y-48+a.time*17,'#72ffbe',12);else if(a.k==='van'){if(a.time>0)drawVanShot(a);if(a.miss)label(a.guard?'COVER':'MISS',a.b.x,a.b.y-17,'#fff1bd',9)}else if(spotted(a.b.max?a.b:a)){
 if(a.miss){label(a.guard?'COVER':'MISS',a.b.x,a.b.y-17,'#fff1bd',9);continue}
@@ -7967,7 +8065,7 @@ put($('#up'),'disabled',!sel||sel===base||!upgradeFee(sel)||money<upgradeFee(sel
 }
 function coverArt(v,i,type,key){
  v.width=240;v.height=124;c=v.getContext('2d')
- const look=type?i%3:i,sky=['#22556b','#b45849','#513a86','#5a1f5e','#1d4668','#5b3f2c','#1f4a4c','#263d66','#123848','#2a3f63'][look],glow=['#6af5df','#ffca69','#e6acff','#ff8fd0','#7fd4ff','#f2cf86','#ffd257','#a9c8ff','#61f0c8','#ff9a4d'][look],dark='#101a30'
+ const nightmare=!type&&difficulty===4,look=type?i%3:i,sky=nightmare?'#5a1224':['#22556b','#b45849','#513a86','#5a1f5e','#1d4668','#5b3f2c','#1f4a4c','#263d66','#123848','#2a3f63'][look],glow=nightmare?'#ff6373':['#6af5df','#ffca69','#e6acff','#ff8fd0','#7fd4ff','#f2cf86','#ffd257','#a9c8ff','#61f0c8','#ff9a4d'][look],dark='#101a30'
  rect(0,0,240,124,sky)
  for(let j=0;j<10;j++)rect(0,10*j,240,10,glow+(10+j*6).toString(16).padStart(2,'0'))
  disk(i===1?46:193,29,17,glow)
@@ -8000,7 +8098,7 @@ function coverArt(v,i,type,key){
  for(let j=0;j<3;j++)rect(38-4*j,96+3*j,164+8*j,2,trim)
  for(let x of [24,214]){rect(x,66,2,40,dark);rect(x-4,64,10,4,glow)}
  for(let j=0;j<40;j++)rect((j*29)%238,107+(j*7)%17,2+j%9,1,glow+'66')
- for(let x of [13,184]){rect(x,98,44,10,dark);rect(x+9,91,26,9,dark);rect(x+11,93,21,5,'#466692');rect(x+15,89,6,3,'#ff4e67');rect(x+21,89,6,3,'#4eabff');rect(x+2,101,6,2,'#ffcf56');disk(x+9,108,4,'#070c16');disk(x+35,108,4,'#070c16')}
+ for(let x of [13,184]){rect(x,98,44,10,dark);rect(x+9,91,26,9,dark);rect(x+11,93,21,5,'#466692');rect(x+15,89,6,3,'#ff4e67');rect(x+21,89,6,3,nightmare?'#ff193f':'#4eabff');rect(x+2,101,6,2,'#ffcf56');disk(x+9,108,4,'#070c16');disk(x+35,108,4,'#070c16')}
  }else{
  rect(0,0,240,124,'#0813269e');disk(120,61,49,dark);ring(120,61,47,glow)
  if(type===2){c.save();c.translate(116,74);c.scale(3,3);unit({x:0,y:0,k:key});c.restore()}
@@ -8106,7 +8204,7 @@ stakeField.onchange=()=>{stakeField.value=stake}
 const seesPlan=()=>!!room?.ready&&!room.host&&!!room.plan
 let hubTab=0
 // A custom map counts as a new pick whenever the map or its saved version changes.
-const siteKey=()=>mission==='custom'?maker.key():mission
+const siteKey=()=>(mission==='custom'?maker.key():mission)+'/'+difficulty
 // Each guest gets a custom map once, just before the plan that uses it.
 function sendPlan(p,plan){
  if(plan?.site==='custom'&&p.mapKey!==plan.map){sendTo(p,{type:'map',map:maker.packChosen()});p.mapKey=plan.map}
@@ -8118,7 +8216,7 @@ function sharePlan(tab,editing){
  // Another mission, or none, means everyone readies up again.
  if(!open||room.prepSite!==siteKey())clearPrep(room)
  room.prepSite=open?siteKey():null
- const plan=open?{site:mission,loadout:[...loadout],buyers:packBuyers(),park:parkVotes,ready:prepSeats(),...(mission==='custom'?{map:maker.key()}:{})}:null,text=JSON.stringify(plan)
+ const plan=open?{site:mission,difficulty,loadout:[...loadout],buyers:packBuyers(),park:parkVotes,ready:prepSeats(),...(mission==='custom'?{map:maker.key()}:{})}:null,text=JSON.stringify(plan)
  if(text===room.planText)return
  room.planText=text;for(const p of room.players)sendPlan(p,plan)
 }
@@ -8135,7 +8233,7 @@ function togglePrep(){
  r.prep=!r.prep
  if(r.host)return prepChanged()
  r.plan.ready=r.plan.ready.filter(seat=>seat!==r.seat).concat(r.prep?[r.seat]:[])
- send({type:'prep',on:r.prep,site:r.plan.site,map:r.plan.map});updateDeploy()
+ send({type:'prep',on:r.prep,difficulty:r.plan.difficulty,site:r.plan.site,map:r.plan.map});updateDeploy()
 }
 // Going without someone leaves out the upgrades they picked, so they are never charged.
 function startParty(force=false){
@@ -8244,9 +8342,12 @@ function takePlan(r,plan){
  if(own&&(typeof plan.map!=='string'||plan.map!==r.mapKey))throw Error('Missing map')
  if(own)maker.nameJob()
  if(plan&&(!own&&!Number.isInteger(plan.site)||!jobs[plan.site]||!Array.isArray(plan.ready)||!Array.isArray(plan.loadout)||!plan.loadout.every(id=>perks.some(p=>p[0]===id))))throw Error('Invalid plan')
+ if(plan&&!validMode(plan.difficulty))throw Error('Invalid difficulty')
+ const changed=plan&&plan.difficulty!==r.plan?.difficulty
+ if(plan&&!inJob)difficulty=plan.difficulty
  const fresh=plan&&(plan.site!==r.plan?.site||plan.map!==r.plan?.map)
  r.plan=plan
- if(!plan||fresh)r.prep=false
+ if(!plan||fresh||changed)r.prep=false
  if((!plan||fresh)&&(r.site==null||r.settled))stake=0
  if(r.settled||r.site!=null||inJob)return
  if(!plan){if(hubTab===1)hub(3,playerName(1)+' is choosing a mission.');return}
@@ -8268,6 +8369,34 @@ function updateList(cards){
   card.append(small,h,list);return card
  }))
 }
+function modePicker(tab){
+ const box=$('#modePicker'),d=levelRules(),locked=!!room?.ready&&!room.host
+ box.hidden=tab!==0&&tab!==1
+ if(box.hidden)return
+ const custom=tab===1&&mission==='custom'
+ box.classList.toggle('night',difficulty===4)
+ box.replaceChildren(make('strong','',locked?'Host difficulty':'Difficulty'))
+ levels.forEach((entry,i)=>{
+  const b=make('button','',entry.name)
+  b.style.setProperty('--tone',entry.color);b.disabled=locked
+  b.setAttribute('aria-pressed',String(i===difficulty))
+  b.onclick=()=>{
+   if(inJob||room?.ready&&!room.host||difficulty===i)return
+   difficulty=i
+   if(room?.host&&room.ready)clearPrep(room)
+   hub(tab,room?.ready&&tab===1?'Difficulty changed. Everyone must ready up again.':'')
+  }
+  box.append(b)
+ })
+ box.append(make('span','',d.pay/100+'× loot'+(custom?' · Map cash only':' · '+d.xp/100+'× XP')))
+ const cleared=tab===1&&!custom&&profile.modeStats[mission][difficulty].medal
+ const award=custom?'':cleared?'   ★ '+d.medal+' earned':'   '+d.medal+' +'+cashText(d.bonus)+' once per mission. '+(tab===1&&mission===8?'Fill the drive, load it and escape.':'Pack the main vault or fill the drive, then escape with loot.')
+ box.append(make('small','','Police HP '+d.hp+'% · Damage '+d.damage+'% · Speed '+d.speed+'% · Armour '+d.armor+'% · Gas '+d.gas+'%.'+award))
+}
+function modeRecord(i){
+ const a=profile.modeStats[i][difficulty]
+ return (a.medal?'★ '+levelRules().medal+' · ':'')+(a.best?'Best '+cashText(a.best):'No payout yet')+'<br>Wave '+a.wave+' · '+a.wins+' escapes'
+}
 function hub(tab=0,msg='',editing=false){
  resetAutoReady()
  // Every way out of a playtest ends up here. Put the real profile back before anything else reads it.
@@ -8283,12 +8412,15 @@ function hub(tab=0,msg='',editing=false){
  const viewer=tab===1&&seesPlan(),party=!!room?.ready
  if(seesPlan())trimPicks()
  if(viewer){
-  mission=room.plan.site;loadout.clear()
+  difficulty=room.plan.difficulty;mission=room.plan.site;loadout.clear()
   for(const id of room.plan.loadout)loadout.add(id)
   readBuyers(room.plan.buyers);parkVotes=readPark(room.plan.park)
  }
  inJob=false;$('#play').hidden=true;$('#hub').hidden=false
+ modePicker(tab)
  const maps=tab===10||tab===1&&mission==='custom'
+ $('#saveSlotBtn').textContent=slotLabel(profile)+' ▾'
+ $('#lobbySlot').textContent=slotLabel(profile)+' · '+cashText(profile.cash)+' stash · '+profile.owned.length+' classes'
  $('#stash').textContent=cashText(maps?profile.mapCash:profile.cash)
  $('#stash').previousElementSibling.textContent=maps?'MAP CASH':'STASH'
  $('#budget label').textContent=maps?'BRING FROM MAP CASH':'BRING FROM STASH'
@@ -8329,7 +8461,7 @@ function hub(tab=0,msg='',editing=false){
  }
  $('#heading').textContent=['Choose a mission',jobs[mission][0]+' · Match upgrades','Unlock and train classes','Choose your crew','Unlock specials','What’s changed','Criminal hideout','Career record'][tab]
  $('#intro').textContent=[
-  profile.home.briefing?'Intel · Blackouts from wave 5 · K9 from wave 6':'',
+  profile.home.briefing?'Intel · Blackouts from wave 5 · K9 from wave '+firstAt('k9'):'',
   party?'Upgrades help everyone. You pay for your picks when wave 1 starts. Escape to keep unused cash.':'Set your budget for crew and gear. Pay on wave 1. Escape to keep unused cash.',
   'Unlock and train classes here. Choose who to bring in Crew.',
   'Choose 1–4 classes and up to 4 specials. Pick your free starter below.',
@@ -8359,14 +8491,14 @@ function hub(tab=0,msg='',editing=false){
   const n=jobs.filter(j=>j[1]===name).length
   if(!n)continue
   const box=tiers[name]=document.createElement('section'),title=document.createElement('h2')
-  box.className='tier';box.style.setProperty('--n',n);title.textContent=name;title.style.color=color
+  box.className='tier';box.style.setProperty('--n',n);title.textContent='Layout · '+name;title.style.color=color
   box.append(title);cards.append(box)
  }
  ;[jobs,perkTab(group)][tab].forEach(([key,name,desc,cost,tag],i)=>{
  const card=document.createElement('article')
  const unlocked=tab===1?loadout.has(key):owns(key)
  if(tab===1&&unlocked)card.classList.add('selected')
- if(tab===0)card.innerHTML='<canvas></canvas><div><h3>'+key+'</h3><p>'+desc+'</p>'+sideBrief(i)+'<aside><span><strong data-vault="'+i+'"></strong><em>'+(profile.best[i]?'Best payout '+cashText(profile.best[i]):'No payout yet')+'</em></span><button></button></aside></div>'
+ if(tab===0)card.innerHTML='<canvas></canvas><div><h3>'+key+'</h3><p>'+desc+'</p>'+sideBrief(i)+'<aside><span><strong data-vault="'+i+'"></strong><em>'+modeRecord(i)+'</em></span><button></button></aside></div>'
  else card.innerHTML='<canvas></canvas><div><small style="color:'+(unlocked?mint:gold)+'">'+(unlocked?'SELECTED':'THIS JOB ONLY')+'</small><h3>'+name+'</h3><p>'+perkText(key,desc)+'</p><aside><b>'+tag+'</b></aside><button></button></div>'
  const b=card.querySelector('button')
  if(tab===0){
@@ -8440,7 +8572,8 @@ function setupKit(){
  for(const k of brought())$('#crewPanel').insertBefore($('#'+k),$('#up'))
 }
 function siteTitle(){
- $('#site').textContent=jobs[mission][0].toUpperCase()
+ $('#play').classList.toggle('night',difficulty===4)
+ $('#site').textContent=jobs[mission][0].toUpperCase()+' · '+levelRules().name
  $('#tech div').firstChild.nodeValue=isData()?'Hacker':'Safecracker'
  const me=$('#whoami'),seat=seatOf()
  me.hidden=!coop();$('#play').classList.toggle('party',coop())
@@ -8505,7 +8638,7 @@ function startMission(i,boost=teamLoot(),party=partySize()){
  batteryLife=(loadout.has('cells')?75:45)+(partyHas('workshop')?15:0)
  $('#cam small').textContent=cameraText()
  siteTitle()
- reset();if(!isGuest())cracks=pickCracks();drillLeft=loadout.has('drill')?lockSkip():0;tip=side().task+' · Select crew and click the gold marker during a wave';until=9;if(i===7){tip='Two floors · Click the pictures under the map or press E to look around · The keycard is in the basement';until=12}if(i===3){tip='Select crew · Click the count room safe for loot or the gold 777 to bet job cash from wave 1';until=9}if(i===4){tip='Bigger map · Some police come through the rooms instead of the main route';until=9}if(i===6){tip='Hold the gaps between carriages · Some police walk round the trains';until=9}if(i===5){tip='Biggest map · Three police routes from every door';until=9}if(i==='custom'){tip=(sandbox?.editor?'Playtest · Nothing you win or lose here is kept':'Custom map · Escape to add your winnings to your map cash')+' · Start the wave when you are ready';until=9}if(i===9){tip='The crane drops a container on a random pad at wave 1, then every 30 seconds · Stay off the pads when it moves';until=12}inJob=true;$('#hub').hidden=true;$('#play').hidden=false;smoothMap();draw(0);startStream()
+ reset();if(!isGuest())cracks=pickCracks();drillLeft=loadout.has('drill')?lockSkip():0;tip=side().task+' · Wave '+sideWave()+' · Select crew and click the gold marker during a wave';until=9;if(i===7){tip='Two floors · Click the pictures under the map or press E to look around · The keycard is in the basement';until=12}if(i===3){tip='Count room safe from wave '+sideWave()+' · Click the gold 777 to bet job cash from wave 1';until=9}if(i===4){tip='Bigger map · Some police come through the rooms instead of the main route';until=9}if(i===6){tip='Hold the gaps between carriages · Some police walk round the trains';until=9}if(i===5){tip='Biggest map · Three police routes from every door';until=9}if(i==='custom'){tip=(sandbox?.editor?'Playtest · Nothing you win or lose here is kept':'Custom map · Escape to add your winnings to your map cash')+' · Start the wave when you are ready';until=9}if(i===9){tip='The crane drops a container on a random pad at wave 1, then every 30 seconds · Stay off the pads when it moves';until=12}inJob=true;$('#hub').hidden=true;$('#play').hidden=false;smoothMap();draw(0);startStream()
 }
 const lossText=n=>paidIn&&n&&!sandbox?.editor?'Job abandoned · Total loss '+cashText(n)+'.':''
 function leaveSetup(msg=''){if(isHost())send({type:'wait'});hub(1,msg)}
@@ -8869,19 +9002,24 @@ function loadPeer(){
 // ---- Moving a save ----
 // A code is the save as text with a check on the end, so a code that was cut short is turned away.
 const saveSum=s=>{let n=7;for(let i=0;i<s.length;i++)n=(n*31+s.charCodeAt(i))>>>0;return n.toString(36)}
+function bytesToCode(bytes){
+ let result=''
+ for(let i=0;i<bytes.length;i+=8192)result+=String.fromCharCode(...bytes.subarray(i,i+8192))
+ return btoa(result)
+}
 function packSave(){
  const text=JSON.stringify(profile)
- return 'HEIST-'+btoa(String.fromCharCode(...new TextEncoder().encode(text)))+'-'+saveSum(text)
+ return 'HEIST-'+bytesToCode(new TextEncoder().encode(text))+'-'+saveSum(text)
 }
 function openCode(code){
- const [,body,sum]=/^HEIST-([A-Za-z0-9+/=]{1,40000})-([0-9a-z]+)$/.exec(code.replace(/\s/g,''))||[]
+ const [,body,sum]=/^HEIST-([A-Za-z0-9+/=]{1,120000})-([0-9a-z]+)$/.exec(code.replace(/\s/g,''))||[]
  if(!body)throw Error('No code')
  const text=new TextDecoder().decode(Uint8Array.from(atob(body),c=>c.charCodeAt(0)))
  if(saveSum(text)!==sum)throw Error('Cut short')
  return readSave(JSON.parse(text))
 }
 // Pasted saves come from outside, so only known fields with sensible values get in.
-function readSave(o){
+function readSave(o,nested=false){
  if(o?.v!==2)throw Error('Other version')
  if(o.season!==season)throw Error('Old season')
  const has=(list,id)=>Array.isArray(list)&&list.includes(id),amount=n=>Number.isSafeInteger(n)&&n>=0&&n<=1e9
@@ -8894,21 +9032,83 @@ function readSave(o){
  const specials=specialIds.filter(id=>has(o.specials,id))
  const bring=fixedSlots(Array.isArray(o.bring)?o.bring:[],mine,maxBring)
  if(!bring.some(Boolean))bring[0]='gun'
- return {v:2,season,home:readHome(o.home),career:readCareer(o.career),cash:o.cash+monitorRefund(o.specials),mapCash:amount(o.mapCash)?o.mapCash:0,owned:mine,bring,classes,specials,tools:fixedSlots(Array.isArray(o.tools)?o.tools:[],specials,maxSpecials),
+ // Keep one inactive slot inside the existing account record. Never nest a pair.
+ const pairData=!nested&&o.otherSlot?{saveSlot:o.saveSlot===2?2:1,otherSlot:readSave(o.otherSlot,true)}:{}
+ return {...pairData,v:2,season,modeStats:readModeStats(o),home:readHome(o.home),career:readCareer(o.career),cash:o.cash+monitorRefund(o.specials),mapCash:amount(o.mapCash)?o.mapCash:0,owned:mine,bring,classes,specials,tools:fixedSlots(Array.isArray(o.tools)?o.tools:[],specials,maxSpecials),
   trees:treeVersion,freeReset:freeResets(o),pair:o.pair==='hunting'?'hunting':'gun',starter:starterClasses.includes(o.starter)&&mine.includes(o.starter)?o.starter:undefined,card:readCard(o.card),name:cleanName(o.name),best:jobs.map((_,i)=>amount(o.best?.[i])?o.best[i]:0)}
 }
 const savesBox=$('#saves'),oldSaveKey=saveKey+'.before-move'
-const aboutSave=p=>cashText(p.cash)+', '+(p.mapCash?cashText(p.mapCash)+' map cash, ':'')+p.owned.length+' classes, best level '+Math.max(...p.owned.map(k=>p.classes[k].level))
+const slotSummary=p=>cashText(p.cash)+', '+(p.mapCash?cashText(p.mapCash)+' map cash, ':'')+p.owned.length+' classes, best level '+Math.max(...p.owned.map(k=>p.classes[k].level))
+const slotLabel=p=>p.saveSlot===2?'Slot 2':'Slot 1'
+const aboutSave=p=>p.otherSlot?slotLabel(p)+' active · '+slotSummary(p)+' · Other slot · '+slotSummary(p.otherSlot):slotSummary(p)
+const slotBox=$('#saveSlots')
+function slotBlock(){
+ if(inJob||sandbox)return 'Finish the job before switching.'
+ if(room)return 'Leave the party before switching slots.'
+ if(choice)return 'Resolve the save conflict before switching.'
+ return ''
+}
+function switchSave(source,action){
+ const message=$('#slotMessage')
+ if(slotBlock())return message.textContent=slotBlock()
+ if(source!==profile)return message.textContent='Your save changed. Close this window and reopen it.'
+ const {otherSlot,saveSlot,...current}=profile
+ let next
+ try{
+  if(otherSlot)next=readSave(otherSlot,true)
+  else if(action==='copy')next=structuredClone(current)
+  else if(action==='fresh')next=freshSave()
+  else return
+ }catch{return message.textContent='Could not open the other save. Your current slot is unchanged.'}
+ next.name=acct?.name||cleanName(current.name)
+ next.saveSlot=saveSlot===2?1:2
+ next.otherSlot=current
+ // Commit the whole pair before changing the screen or queuing an online save.
+ try{
+  const raw=JSON.stringify(next)
+  if(acct&&raw.length>30000&&(typeof CompressionStream!=='function'||typeof DecompressionStream!=='function'))return message.textContent='Update your browser to sync two large saves.'
+  localStorage.setItem(saveKey,raw)
+ }
+ catch{return message.textContent='Could not store both slots in this browser. Your current slot is unchanged.'}
+ profile=next
+ if(acct)saveOnline()
+ slotBox.close()
+ stake=0;buyers.clear();loadout.clear();parkVotes={};mission=0
+ hub(0,slotLabel(profile)+' active · '+cashText(profile.cash)+' in your stash')
+}
+$('#saveSlotBtn').onclick=()=>{
+ const source=profile,active=source.saveSlot===2?2:1,wrap=$('#slotChoices'),reason=slotBlock()
+ wrap.replaceChildren()
+ for(const n of [1,2]){
+  const p=n===active?source:source.otherSlot,card=make('article',n===active?'active':'')
+  card.append(make('small','',n===active?'ACTIVE':p?'SAVED':'EMPTY'),make('strong','','Slot '+n))
+  const add=(label,action)=>{
+   const b=make('button','',label)
+   b.disabled=!!reason;b.onclick=()=>switchSave(source,action);card.append(b)
+  }
+  if(p){
+   card.append(make('p','',cashText(p.cash)+' stash · '+p.owned.length+' classes · '+p.career.wins+' escapes · Best wave '+p.career.wave))
+   if(n!==active)add('Switch to Slot '+n,'switch')
+  }else{
+   card.append(make('p','','Copy your progress once or start with Robber, Hunter and $0. Slot 1 stays unchanged.'))
+   add('Copy Slot 1 and play','copy');add('Start fresh in Slot 2','fresh')
+  }
+  wrap.append(card)
+ }
+ $('#slotMessage').textContent=reason||(acct?'Both slots sync to your account.':'Both slots are saved in this browser.')
+ slotBox.showModal()
+}
 let offered=null
 function savesNote(s=''){$('#saveNote').textContent=s}
-function offerSave(p){offered=p;$('#loadSave').textContent=p?'Replace my save with it':'Load this save'}
+function offerSave(p){offered=p;$('#loadSave').textContent=p?(p.otherSlot?'Replace both slots':'Replace '+slotLabel(profile)):'Load this save'}
 function showSaves(note=''){
  let old=null
  try{old=localStorage.getItem(oldSaveKey)}catch{}
  $('#saveOut').value=packSave();$('#saveIn').value='';$('#undoSave').hidden=!old?.includes('"season":'+season)
  offerSave(null);savesNote(note)
 }
-function useSave(p){
+function useSave(p,undo=false){
+ if(!undo&&profile.otherSlot&&!p.otherSlot)p={...p,saveSlot:profile.saveSlot,otherSlot:profile.otherSlot}
  const last=JSON.stringify(profile)
  try{localStorage.setItem(oldSaveKey,last)}catch{return savesNote('This browser is not letting the game save, so nothing was changed.')}
  if(acct)p.name=acct.name
@@ -8927,11 +9127,11 @@ $('#loadSave').onclick=()=>{
  if(room)return savesNote('Leave the party first.')
  if(offered)return useSave(offered)
  try{offerSave(openCode($('#saveIn').value))}catch(e){return savesNote(e.message==='Old season'?'That save is from before the fresh start, so it cannot be loaded.':'That code does not work. Copy the whole code and try again.')}
- savesNote('This code has '+aboutSave(offered)+'. It replaces what you have here: '+aboutSave(profile)+'.')
+ savesNote('This code has '+aboutSave(offered)+'. It replaces '+(offered.otherSlot?'all current slots':slotLabel(profile)) +'. You have '+aboutSave(profile)+'.')
 }
 $('#undoSave').onclick=()=>{
  if(room)return savesNote('Leave the party first.')
- try{useSave(readSave(JSON.parse(localStorage.getItem(oldSaveKey))))}catch{savesNote('The old save could not be read.')}
+ try{useSave(readSave(JSON.parse(localStorage.getItem(oldSaveKey))),true)}catch{savesNote('The old save could not be read.')}
 }
 // ---- Accounts ----
 // Saves sit in a small online database at an address made from the username and password.
@@ -8958,7 +9158,8 @@ async function getOnline(key){
  if(!o)return null
  if(!Number.isSafeInteger(o.n)||typeof o.s!=='string')throw Error('Invalid save')
  if(o.b>buildNumber)throw Error('newer')
- const saved=JSON.parse(o.s)
+ const data=o.s.startsWith('gz:')?await unzipSlots(o.s.slice(3)):o.s
+ const saved=JSON.parse(data)
  if(saved?.v===2&&saved.season!==season){
   // An account from before the fresh start. Keep its name and card, and set the old save aside.
   try{const backup=seasonBackup+'.online.'+cleanName(saved.name);if(!localStorage.getItem(backup))localStorage.setItem(backup,o.s)}catch{}
@@ -8967,7 +9168,28 @@ async function getOnline(key){
  return {n:o.n,w:o.w,p:readSave(saved)}
 }
 let sending=false,sendTimer=0,failed=false,lastSync=0,choice=null
-const packOnline=(n,w,p)=>({n,b:buildNumber,w,s:JSON.stringify(p)})
+// Keep both slots in one revision. Large profiles need compression to fit the 30,000 character database limit.
+async function unzipSlots(code){
+ const bytes=Uint8Array.from(atob(code),c=>c.charCodeAt(0))
+ const reader=new Blob([bytes]).stream().pipeThrough(new DecompressionStream('gzip')).getReader()
+ const decoder=new TextDecoder()
+ let text='',size=0
+ for(;;){
+  const {done,value}=await reader.read()
+  if(done)return text+decoder.decode()
+  size+=value.byteLength
+  if(size>200000){await reader.cancel();throw Error('Invalid save')}
+  text+=decoder.decode(value,{stream:true})
+ }
+}
+async function packOnline(n,w,s){
+ if(s.length>26000&&typeof CompressionStream==='function'&&typeof DecompressionStream==='function'){
+  const stream=new Blob([s]).stream().pipeThrough(new CompressionStream('gzip'))
+  s='gz:'+bytesToCode(new Uint8Array(await new Response(stream).arrayBuffer()))
+ }
+ if(s.length>30000)throw Error('Save too large')
+ return {n,b:buildNumber,w,s}
+}
 function keepAcct(){try{localStorage.setItem(acctKey,JSON.stringify(acct))}catch{}showAccount()}
 function showAccount(){
  const b=$('#account'),wait=acct&&(acct.dirty||failed)
@@ -8989,7 +9211,7 @@ async function sendSave(leaving=false){
  const a=acct,mine=realProfile(),text=JSON.stringify(mine)
  a.w||=nonce();keepAcct()
  try{
-  const {denied}=await database('saves/'+a.key,{method:'PUT',body:JSON.stringify(packOnline(a.n+1,a.w,mine)),keepalive:leaving===true})
+  const {denied}=await database('saves/'+a.key,{method:'PUT',body:JSON.stringify(await packOnline(a.n+1,a.w,text)),keepalive:leaving===true})
   if(acct!==a)return
   if(denied){
    const online=await getOnline(a.key)
@@ -9023,6 +9245,7 @@ async function getLatest(){
 }
 function backUp(){try{localStorage.setItem(oldSaveKey,JSON.stringify(profile))}catch{}}
 function takeOnline(online){
+ if(slotBox.open)slotBox.close()
  acct.n=online.n;acct.dirty=false;acct.w=''
  profile=online.p;profile.name=acct.name;settleEffects()
  try{localStorage.setItem(saveKey,JSON.stringify(profile))}catch{persistent=false}
@@ -9030,7 +9253,7 @@ function takeOnline(online){
 }
 const freshText='Season 2 · Start with Robber, Hunter, $0 and no equipment. Your friends and custom maps are still here.'
 const freshSave=()=>readSave({v:2,season,cash:0,...starterRoster()})
-const hasProgress=p=>p.cash>0||p.mapCash>0||p.best.some(Boolean)||p.owned.length>2||p.specials.length>0||classIds.some(k=>p.classes[k].xp>0||p.classes[k].level>1)
+const hasProgress=p=>!!p.otherSlot||p.cash>0||p.mapCash>0||p.best.some(Boolean)||p.owned.length>2||p.specials.length>0||classIds.some(k=>p.classes[k].xp>0||p.classes[k].level>1)
 const loginNote=(s='')=>{$('#loginNote').textContent=s}
 function loginPart(part){
  $('#loginForm').hidden=$('#playGuest').hidden=part!=='form'
@@ -9089,7 +9312,7 @@ async function enterAccount(){
     try{localStorage.setItem(oldSaveKey,JSON.stringify(profile))}
     catch{return loginNote('Could not back up your guest save. Allow browser storage or choose to continue your guest save.')}
    }
-   const made=(await database('',{method:'PATCH',body:JSON.stringify({['names/'+taken]:true,['saves/'+key]:packOnline(1,nonce(),initial)})})).denied
+   const made=(await database('',{method:'PATCH',body:JSON.stringify({['names/'+taken]:true,['saves/'+key]:await packOnline(1,nonce(),JSON.stringify(initial))})})).denied
    if(made)return loginNote('That username is taken. Pick another one, or log in if it is yours.')
    acct=next;profile=initial
    try{localStorage.setItem(saveKey,JSON.stringify(profile))}catch{persistent=false}
@@ -9445,7 +9668,7 @@ updateBar.lastElementChild.onclick=()=>location.replace(location.pathname+'?buil
 checkUpdate();setInterval(checkUpdate,120000)
 addEventListener('focus',checkUpdate)
 // Raise this when old and new builds cannot play together. Rooms compare it before anything else.
-const netVersion=69
+const netVersion=71
 // The room code is a short alias for the normalized name. Neither is a password.
 const roomBytes=s=>new TextEncoder().encode(s)
 async function roomAlias(name){
@@ -9610,7 +9833,7 @@ function receive(r,d,p){
   if(d.type==='mark'&&!r.settled&&!p.away)takePing(d,p)
   if(d.type==='perk'&&!p.away)takePick(r,p,d)
  if(d.type==='park'&&!p.away)takePark(r,p,d)
-  if(d.type==='prep'&&!p.away&&planOpen(r)&&d.site===mission&&(d.site!=='custom'||d.map===maker.key())){p.prep=d.on===true;prepChanged()}
+  if(d.type==='prep'&&d.difficulty===difficulty&&!p.away&&planOpen(r)&&d.site===mission&&(d.site!=='custom'||d.map===maker.key())){p.prep=d.on===true;prepChanged()}
   if(d.type==='name'){p.name=cleanName(d.name);nameParty(r);send({type:'names',names:r.names});showNames(r)}
   if(d.type==='returned'&&p.away){
    p.team=readTeam(d.crew,p.seat);p.tools=readTools(d.tools);p.card=takeCard(d.card);p.away=false;shareCards()
@@ -9631,6 +9854,8 @@ function receive(r,d,p){
  if(r.settled)return
  if(d.type==='mark'){if(r.site!=null)takePing(d);return}
  if(d.type==='start'&&(Number.isInteger(d.site)&&jobs[d.site]||d.site==='custom'&&d.map===r.mapKey&&r.mapKey)){
+  if(!validMode(d.difficulty))throw Error('Invalid difficulty')
+  difficulty=d.difficulty
   const own=d.site==='custom'
   if(own&&r.mapTrouble)return endRoom(r.mapTrouble)
   closeDialogs();loadout.clear();r.plan=r.voters=null
@@ -9867,7 +10092,7 @@ function startStream(){
  shared=null;r.planText='';clearPrep(r);r.prepSite=null
  for(const p of r.players){
   p.ack=p.seq;p.say=null;p.bangs=[];p.known.clear();p.sent=null
-  sendTo(p,{type:'start',site:mission,...(mission==='custom'?{map:maker.key()}:{}),park:parking,boost:vaultBoost,party:jobParty,tools:p.tools,loadout:[...loadout],buyers:packBuyers(),team:Object.values(p.team).map(packMember)})
+  sendTo(p,{type:'start',site:mission,difficulty,...(mission==='custom'?{map:maker.key()}:{}),park:parking,boost:vaultBoost,party:jobParty,tools:p.tools,loadout:[...loadout],buyers:packBuyers(),team:Object.values(p.team).map(packMember)})
  }
  if(r.clock||r.stream)return
  r.tick=performance.now()
@@ -10044,8 +10269,9 @@ function showResults(o,pay){
  $('#results h2').textContent=isData()&&o.title===1?'HACK OVER':endings[o.title]
  const loot=o.vaultGross+o.bonusLoot,profit=jobProfit(o,pay)
  $('#results p').innerHTML=[
-  (sandbox?'Custom map':jobs[mission][0])+' · Wave '+o.wave+' · '+o.jailed+' arrested',
+  (sandbox?'Custom map':jobs[mission][0])+' · '+levelRules().name+' · Wave '+o.wave+' · '+o.jailed+' arrested',
   (isData()?'Hacked '+cashText(o.vaultGross):'Vault '+cashText(o.vaultGross)+' / '+cashText(vaultTop()))+(o.bonusLoot?' + bonus '+cashText(o.bonusLoot):''),
+  ...(o.award?['★ '+levelRules().medal+' medal · First clear +'+cashText(o.award)]:[]),
   ...(o.prize?['Trophy secured · '+sideJobs[mission].prize]:[]),
   'Crew cut −'+cashText(loot-o.net)+' · Net '+cashText(o.net),
   ...(o.taken>0&&!isData()&&Number.isFinite(o.takenCash)?['Police took '+o.taken+(o.taken>1?' bags':' bag')+' · −'+cashText(o.takenCash)]:[]),
