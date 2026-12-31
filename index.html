@@ -817,9 +817,10 @@ body.partyWaits #hub{padding-bottom:84px}dialog:has(>#waiting:not([hidden])):aft
 
 </style><script>
 // release.ps1 counts this up with every release. Do not change it by hand.
-const buildNumber=132
+const buildNumber=133
 // The Updates tab, newest first. Every release adds a line here for its own build number, in plain words for players.
 const updates=[
+ [133,'K9 bites',['A K9 within 2 steps can bite one crew member and stun them for 0.8 seconds. Each K9 and each target have a 3-second bite cooldown.']],
  [132,'Stronger opening waves',['On Medium and above, Union Bank sends police in faster. Every map starts with tougher squads.','Bonus objectives unlock on wave 3 on Medium, 5 on Hard, 7 on Insane and 10 on Nightmare. Send someone early and they will wait.','Easy keeps its usual timing and police.']],
  [131,'Escape without the safecracker',['If the safecracker goes down while the vault is still locked, the van comes for the surviving crew. Grab any available loot and get aboard.']],
  [130,'Five difficulties',['Easy keeps the original balance. Choose Medium, Hard, Insane or Nightmare from the start for tougher police, more loot and extra crew XP. Police numbers stay the same.','Finish the main objective and escape with loot for a medal and first-clear bonus on each built-in mission and difficulty. Custom maps keep separate map cash.','The host chooses difficulty. Changing it clears ready votes.']],
@@ -1394,9 +1395,16 @@ function specialOrders(a){
   for(const p of cops)if(p!==a&&dist(a,p)<135&&lineClear(a,p))p.rally=t+.25
  }
  if(a.role==='k9'){
+  let target=null,nearest=30
   for(const p of crew){
    const gap=dist(a,p)
    if((p.k==='assassin'&&gap<180)||(stage(w)>=6&&gap<100&&visible(a,p)))markCrew(p,'k9')
+   if(gap<=nearest&&p.life>0&&!(a.biteReady>t||p.biteReady>t||p.downUntil>t)&&clear(a,p)){target=p;nearest=gap}
+  }
+  if(target){
+   a.biteReady=target.biteReady=t+3
+   target.downUntil=t+.8
+   effects.push({x:target.x,y:target.y-14,s:'BITE',time:.8,color:'#ff9966'})
   }
  }
  if(a.role==='emp'&&(!a.pulsed||stage(w)>=11&&t>=a.pulsed+15)&&(cameras.some(p=>dist(a,p)<200)||devices.some(p=>electronic(p.k)&&dist(a,p)<200))){
@@ -1968,7 +1976,7 @@ const gate=door=>door>3?door-1:door
 function previewWave(n){
  const rows=[]
  if(bossWave(n))rows.push('Armoured commander · '+bossHP()+' HP')
- if(n===firstAt('k9'))rows.push('K9 tracks hidden crew')
+ if(n===firstAt('k9'))rows.push('K9 tracks hidden crew and bites within 2 steps')
  const extra=Math.round((policeStrength(n)*levelRules().hp/100-1)*100)
  if(extra>=5)rows.push('Police health +'+extra+'%')
  if(newStage(n,5))rows.push('Sniper · Break the red laser')
@@ -2019,7 +2027,7 @@ const policeFacts={
  piercer:['Armour Piercer','Hunts Juggernauts · Weak to Snipers and moving crew'],
  cop:['Patrol','Standard officer'],swat:['SWAT','Tougher than a patrol officer'],drone:['Drone','Marks crew it can see · Use a jammer'],
  breacher:['Breacher','Smashes barricades up close'],shield:['Shield','Blocks most damage from the front'],medic:['Medic','Heals and revives police'],
- elite:['Elite SWAT','Much tougher than SWAT'],sniper:['Sniper','Long range · Break its red laser'],k9:['K9','Finds hidden Assassins · Marks crew up close from wave 10'],riot:['Riot commander','Speeds up nearby police'],
+ elite:['Elite SWAT','Much tougher than SWAT'],sniper:['Sniper','Long range · Break its red laser'],k9:['K9','Tracks Assassins · Bites within 2 steps · Marks nearby crew from wave 10'],riot:['Riot commander','Speeds up nearby police'],
  emp:['EMP','Turns off electronics for 5 seconds'],tactical:['Tactical breacher','Comes through a broken wall'],get boss(){return ['Armoured commander',bossHP()+' HP · Speeds up nearby police']}
 }
 const plainPolice=['cop','swat','drone']
@@ -2293,7 +2301,7 @@ const deckNotes={
  drone:['Scans for 1 second, then marks the target for '+markSeconds.drone+' seconds after losing sight. Also fires at the crew.','Use a jammer, break sight during the scan or send a Hacker within range.'],
  medic:['Revives downed police at 40% health. Can spend spare kits healing wounded allies.','Take out the Medic before shooting the group around it.'],
  tactical:['Enters through a breach and hits barricades for 60 damage every 1.25 seconds.','Watch the weak wall and cover its exit from a distance.'],
- k9:['Tracks hidden Assassins within '+steps(180)+'. From wave 10 it also marks visible crew within '+steps(100)+'. Marks last '+markSeconds.k9+' seconds after tracking stops.','Keep your distance. Jammers cannot block or clear a K9 mark.'],
+ k9:['Bites one crew member within 2 steps, stunning them for 0.8 seconds. Both the dog and the target have a 3-second bite cooldown. Tracks hidden Assassins within '+steps(180)+'. From wave 10 it also marks visible crew within '+steps(100)+'. Marks last '+markSeconds.k9+' seconds after tracking stops.','Keep your distance. Jammers cannot block or clear a K9 mark.'],
  elite:['One leads waves 1 and 2 on Nightmare. Squads arrive every fifth wave from wave 10 on all difficulties. Immune to gas.','Keep a second firing position covering the squad’s entrance.'],
  sniper:['Aims a red laser for 1.5 seconds before firing. The cooldown starts after the shot.','Move behind a wall to break the lock.'],
  riot:['Speeds up nearby police and shortens their firing cooldown within '+steps(135)+' of clear sight.','Split the group with walls or take the commander out first.'],
@@ -8020,7 +8028,7 @@ for(let a of [...crew,...cops.filter(spotted)]){
 // Health goes on after everybody, so no ring or neighbour covers it.
 for(const a of [...cops.filter(spotted),...crew])healthBar(a.x,a.y,a.life/(a.max||a.top),!!a.max,a.role==='black'?(a.plate||0)/plateHP():(a.armor||0)/armorFull(a))
 if(crane)drawHoist()
-for(let a of effects){a.time-=dt;if(a.k==='repair'){if(a.time>0)drawRepair(a);continue}if(a.subject&&!spotted(a.subject))continue;if(a.burst){ring(a.x,a.y,a.burst*(1-a.time/.55),a.color);continue}if(a.s)label(a.s,a.x,a.y-48+a.time*17,'#72ffbe',12);else if(a.k==='van'){if(a.time>0)drawVanShot(a);if(a.miss)label(a.guard?'COVER':'MISS',a.b.x,a.b.y-17,'#fff1bd',9)}else if(spotted(a.b.max?a.b:a)){
+for(let a of effects){a.time-=dt;if(a.k==='repair'){if(a.time>0)drawRepair(a);continue}if(a.subject&&!spotted(a.subject))continue;if(a.burst){ring(a.x,a.y,a.burst*(1-a.time/.55),a.color);continue}if(a.s)label(a.s,a.x,a.y-48+a.time*17,a.color||'#72ffbe',12);else if(a.k==='van'){if(a.time>0)drawVanShot(a);if(a.miss)label(a.guard?'COVER':'MISS',a.b.x,a.b.y-17,'#fff1bd',9)}else if(spotted(a.b.max?a.b:a)){
 if(a.miss){label(a.guard?'COVER':'MISS',a.b.x,a.b.y-17,'#fff1bd',9);continue}
 c.beginPath();c.moveTo(a.x,a.y);c.lineTo(a.b.x,a.b.y);c.strokeStyle=a.b.max?'#ffe66d':'#ff7269';c.stroke()}}
 if(coop())for(const a of crew)drawOwner(a)
