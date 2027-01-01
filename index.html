@@ -818,8 +818,10 @@ body.partyWaits #hub{padding-bottom:84px}dialog:has(>#waiting:not([hidden])):aft
 
 #fpView{position:fixed;inset:0;z-index:9000;background:#000;display:grid;place-items:center;cursor:none}#fpView[hidden]{display:none}
 #fpView .frame{position:relative;width:min(100vw,177.78vh);aspect-ratio:16/9}
-#fpView canvas{position:absolute;inset:0;width:100%;height:100%;image-rendering:pixelated;border:0;border-radius:0;background:none;margin:0}
-#fpView canvas+canvas{image-rendering:auto}
+#fpView canvas{position:absolute;inset:0;width:100%;height:100%;image-rendering:auto;border:0;border-radius:0;background:none;margin:0}
+#fpView .frame{overflow:hidden}#fpView .glow{mix-blend-mode:screen;opacity:.38;filter:blur(7px)}
+#fpView .edge{position:absolute;inset:0;background:radial-gradient(ellipse at center,#0000 58%,#02060d99 100%)}
+#fpView select{padding:5px 8px;font:600 14px system-ui,sans-serif;background:#0b1424;color:#dbe6f7;border:1px solid #35496a;border-radius:5px;cursor:pointer}
 #fpView .pause{position:absolute;inset:0;display:grid;place-content:center;justify-items:center;gap:18px;background:#050b15c9;cursor:default}#fpView .pause[hidden]{display:none}
 #fpView .comfort{display:flex;flex-wrap:wrap;justify-content:center;gap:10px 26px;padding:12px 18px;background:#142033;border:1px solid #35496a;border-radius:8px;color:#dbe6f7;font:600 14px system-ui,sans-serif}
 #fpView .comfort label{display:flex;align-items:center;gap:8px;cursor:pointer}#fpView .comfort input[type=range]{width:120px;accent-color:#63ffce}#fpView .comfort input[type=checkbox]{width:18px;height:18px;margin:0;accent-color:#63ffce}#fpView .comfort output{min-width:44px;text-align:left;color:#63ffce}
@@ -827,9 +829,10 @@ body.partyWaits #hub{padding-bottom:84px}dialog:has(>#waiting:not([hidden])):aft
 #play header #fpSwap{flex:none;width:auto;min-width:0;min-height:0;padding:7px 12px;font:600 12px system-ui,sans-serif;white-space:nowrap}#play header #fpSwap[hidden]{display:none}@media(max-width:1000px){#play header #fpSwap{display:none}}
 </style><script>
 // release.ps1 counts this up with every release. Do not change it by hand.
-const buildNumber=137
+const buildNumber=138
 // The Updates tab, newest first. Every release adds a line here for its own build number, in plain words for players.
 const updates=[
+ [138,'Better first-person graphics',['First person is sharper, with light from the ceiling lamps, soft shadows, a polished floor that reflects, and glow around bright lights.','Walls and furniture have more detail. Guns have been redrawn, and firing lights up the room.','The pause screen has a new Detail setting. Auto lowers the detail by itself if your computer struggles.']],
  [137,'See everything in first person',['First person now shows everything the map does: shots and sniper lasers, gas and flashbang warnings, the searchlight, the container on the crane, collapsing and breached walls, and the van.','Crew and police show health, armour, marks and stolen bags. Gear, cameras, vests, hidden cash, the bonus and the police scanner all show too.','Warnings from under the map now appear at the top of the view. Your own marks, cover and hits show beside your health.','E also takes a vest and plays the casino’s 777 machine. R changes the bet.']],
  [136,'First person for solo jobs',['Press V in a solo job to see it through the selected crew member’s eyes. Press V again for the map. It works on every built-in map.','WASD to move, mouse to look, hold click to shoot, right click to zoom. 1 to 9 switch crew. E uses stairs, jammed drills and the bonus. T picks up bags, G drops them, and X calls the escape.','Your own aim hits more often than your crew’s, but every weapon keeps its range. A red crosshair is a good shot and yellow is a long one.','Press Esc to pause and change the view width or mouse speed. Hiring and placing gear still use the map.']],
  [135,'XP for support work',['Support classes now earn XP for doing their own job, on top of takedowns and surviving waves.','Medics earn it by healing and reviving. Engineers by repairing, servicing gear and strengthening barricades. Shield Specialists by blocking shots.','Hackers earn it by destroying drones, clearing marks and cracking side safes. Juggernauts by soaking up hits with their armour.','Each crew member can earn up to 100 XP a wave this way, before the difficulty bonus. Class cards show what counts.']],
@@ -11575,36 +11578,65 @@ return {page,open,create,save,frame,key,nameJob,pickMap,take,begin,lobby,testCas
 // It draws the running job from one crew member's eyes and lets the player steer and shoot for them.
 // The game still does everything else: police, other crew, waves, damage and loot. Nothing here runs until someone presses V.
 window.fp=(()=>{
-const W=640,H=360,WALL=58,MID=H/2
+// The picture can be three sizes. Auto starts at the sharpest and steps down if the computer cannot keep up.
+let W=960,H=540,MID=270
+const WALL=58,sizes={high:960,medium:800,low:640}
 const root=document.createElement('div');root.id='fpView';root.hidden=true
-root.innerHTML='<div class="frame"><canvas width="640" height="360"></canvas><canvas width="960" height="540"></canvas><div class="pause" hidden><button type="button"></button></div></div>'
+root.innerHTML='<div class="frame"><canvas class="scene" width="960" height="540"></canvas><canvas class="glow" width="160" height="90"></canvas><div class="edge"></div><canvas class="hud" width="960" height="540"></canvas><div class="pause" hidden><button type="button"></button></div></div>'
 document.body.append(root)
-const [screen,hudBox]=root.querySelectorAll('canvas'),resume=root.querySelector('button'),pauseBox=root.querySelector('.pause')
-const view=screen.getContext('2d'),hud=hudBox.getContext('2d'),shot=view.createImageData(W,H),out=new Uint32Array(shot.data.buffer),deep=new Float32Array(W*H)
+const [screen,glowBox,hudBox]=root.querySelectorAll('canvas'),resume=root.querySelector('button'),pauseBox=root.querySelector('.pause')
+const view=screen.getContext('2d'),hud=hudBox.getContext('2d'),glow=glowBox.getContext('2d')
+let shot=view.createImageData(W,H),out=new Uint32Array(shot.data.buffer),deep=new Float32Array(W*H),base2=new Int16Array(W),top2=new Int16Array(W)
 let on=false,unitNow=null,yaw=0,firing=null,waiting=false,noLock=false,zoom=false,F=320,eye=20,bob=0,kick=0,flashAt=-9,hitAt=-9,killAt=-9,hurtAt=-9,hurtFrom=0,lastHealth=0,held=false,startedAt=0,clock=0
 let edge=0
 const keys=new Set()
 // Comfort settings, shared by the start card and the pause screen. The walking bob is off unless asked for.
-const comfort={wide:90,mouse:100,bob:false},viewKey='heist-havoc.view.v1'
+const comfort={wide:90,mouse:100,bob:false,detail:'auto'},viewKey='heist-havoc.view.v1'
 try{const old=JSON.parse(localStorage.getItem(viewKey))||{};for(const k in comfort)if(typeof old[k]===typeof comfort[k])comfort[k]=old[k];comfort.wide=Math.max(70,Math.min(110,comfort.wide||90));comfort.mouse=Math.max(30,Math.min(200,comfort.mouse||100))}catch{}
+function setSize(w){
+ if(w===W)return
+ F*=w/W;W=w;H=w*9/16;MID=H/2;screen.width=W;screen.height=H
+ shot=view.createImageData(W,H);out=new Uint32Array(shot.data.buffer);deep=new Float32Array(W*H);base2=new Int16Array(W);top2=new Int16Array(W)
+}
+// Drop one size when frames average over 12 ms. It never goes back up by itself, so the picture does not flip about.
+let spent=0,drawn=0,best=960
+function pickSize(){
+ if(sizes[comfort.detail]){setSize(sizes[comfort.detail]);spent=drawn=0;return}
+ if(drawn>=60){if(spent/drawn>12&&best>640)best-=160;spent=drawn=0}
+ setSize(best)
+}
 const lens=()=>W/2/Math.tan(comfort.wide*Math.PI/360)
 const panels=[]
 function comfortPanel(){
  const el=document.createElement('div');el.className='comfort'
- el.innerHTML='<label>View width <input type="range" min="70" max="110" step="5" data-k="wide"><output></output></label><label>Mouse speed <input type="range" min="30" max="200" step="10" data-k="mouse"><output></output></label><label><input type="checkbox" data-k="bob"> Bob while walking</label>'
+ el.innerHTML='<label>View width <input type="range" min="70" max="110" step="5" data-k="wide"><output></output></label><label>Mouse speed <input type="range" min="30" max="200" step="10" data-k="mouse"><output></output></label><label><input type="checkbox" data-k="bob"> Bob while walking</label><label>Detail <select data-k="detail"><option value="auto">Auto</option><option value="high">High</option><option value="medium">Medium</option><option value="low">Low</option></select></label>'
  for(const i of el.querySelectorAll('input'))i.oninput=()=>{comfort[i.dataset.k]=i.type==='checkbox'?i.checked:Number(i.value);panels.forEach(f=>f());try{localStorage.setItem(viewKey,JSON.stringify(comfort))}catch{}}
- const show=()=>{for(const i of el.querySelectorAll('input')){const v=comfort[i.dataset.k];if(i.type==='checkbox')i.checked=v;else{i.value=v;i.nextElementSibling.textContent=v+(i.dataset.k==='wide'?'°':'%')}}}
+ const pick=el.querySelector('select');pick.onchange=()=>{comfort.detail=pick.value;best=960;panels.forEach(f=>f());try{localStorage.setItem(viewKey,JSON.stringify(comfort))}catch{}}
+ const show=()=>{pick.value=sizes[comfort.detail]?comfort.detail:'auto';for(const i of el.querySelectorAll('input')){const v=comfort[i.dataset.k];if(i.type==='checkbox')i.checked=v;else{i.value=v;i.nextElementSibling.textContent=v+(i.dataset.k==='wide'?'°':'%')}}}
  panels.push(show);show();return el
 }
 pauseBox.append(comfortPanel())
 const shade=(p,s)=>(((p&0xff00ff)*s>>>8)&0xff00ff|((p&0xff00)*s>>>8)&0xff00|0xff000000)>>>0
 
-// ---- Pictures for walls and furniture, one dot per world unit ----
+// ---- Pictures for walls and furniture, Q dots per world unit ----
+const Q=3
+const tone=(p,s)=>(0xff000000|Math.min(255,(p>>>16&255)*s>>8)<<16|Math.min(255,(p>>>8&255)*s>>8)<<8|Math.min(255,(p&255)*s>>8))>>>0
+const lum=p=>(p&255)*.3+(p>>>8&255)*.59+(p>>>16&255)*.11
+// Edges between colours catch the light on one side and fall into shadow on the other.
+function emboss(src,w,h){
+ const px=new Uint32Array(src.length)
+ for(let y=0,i=0;y<h;y++)for(let x=0;x<w;x++,i++){
+  const p=src[i],q=src[(y?i-w:i)-(x?1:0)];let s=250+((x*7+y*131+(x*y>>2)*17)%13)-6
+  if(p!==q)s+=Math.max(-70,Math.min(64,(lum(p)-lum(q))*1.1))
+  px[i]=tone(p,s)
+ }
+ return px
+}
 function paint(w,h,art){
- const v=document.createElement('canvas');v.width=w;v.height=h
+ const v=document.createElement('canvas');v.width=w*Q;v.height=h*Q
  const g=v.getContext('2d',{willReadFrequently:true}),old=c
- c=g;try{art(w,h)}finally{c=old}
- return {w,h,px:new Uint32Array(g.getImageData(0,0,w,h).data.buffer)}
+ g.scale(Q,Q);c=g;try{art(w,h)}finally{c=old}
+ return {w,h,px:emboss(new Uint32Array(g.getImageData(0,0,w*Q,h*Q).data.buffer),w*Q,h*Q)}
 }
 // Wall colours per map: top edge, wall, panel, panel edge, trim, skirting, ceiling, ceiling lines.
 const bankLook=['#93aabc','#385065','#41607a','#5d819e','#ffc64a','#26384a','#2c3a4a','#1c2633']
@@ -11667,11 +11699,11 @@ function artSkin(x0,y0,w,d,h){
   if(long||thin>size*.7)c.drawImage(bg,x0,y0,w,d,0,0,size,h)
   // A container standing lengthways already has upright ribs, so repeat it instead of turning it.
   else if(mission===9)for(let i=0;i<2;i++)c.drawImage(bg,x0,y0,w,d,i*size/2,0,size/2,h)
-  else{c.setTransform(0,h/w,1,0,0,0);c.drawImage(bg,x0,y0,w,d,0,0,w,d);c.setTransform(1,0,0,1,0,0)}
+  else{c.save();c.transform(0,h/w,1,0,0,0);c.drawImage(bg,x0,y0,w,d,0,0,w,d);c.restore()}
   rect(0,h-2,size,2,ink)
  })
  let r=0,g=0,b=0,n=0
- for(let y=h*.25|0;y<h*.75;y++)for(let x=size*.2|0;x<size*.8;x+=2){const p=front.px[y*size+x];r+=p&255;g+=p>>8&255;b+=p>>16&255;n++}
+ for(let y=h*.25|0;y<h*.75;y++)for(let x=size*.2|0;x<size*.8;x+=2){const p=front.px[y*Q*size*Q+x*Q];r+=p&255;g+=p>>8&255;b+=p>>16&255;n++}
  const mix=f=>'rgb('+[r,g,b].map(v=>Math.min(255,v/n*f)|0)+')'
  // Crates, statues and boilers look the same from every side.
  const end=paint(thin,h,(wide,h)=>{if(thin>size*.7){c.imageSmoothingEnabled=false;c.drawImage(bg,x0,y0,w,d,0,0,wide,h);return rect(0,h-2,wide,2,ink)}rect(0,0,wide,h,mix(.8));rect(0,0,wide,3,mix(1.35));rect(0,3,wide,1,ink);rect(3,7,wide-6,h-13,mix(1));rect(3,7,wide-6,1,mix(1.2));rect(0,0,1,h,ink);rect(wide-1,0,1,h,ink);rect(0,h-2,wide,2,ink)})
@@ -11723,7 +11755,34 @@ function buildRoom(){
  for(const p of portals){const y=p.ay<100?41:area.h-33;add(p.ax-31,y,p.ax+31,y+7,p.to.sec<p.sec?'up':'down')}
  // Seen through a wall the police have blown open.
  add(-60,area.h+40,area.span+60,area.h+60,'night')
+ bakeLight()
 }
+// Light on the floor, one dot per two units: pools under the ceiling lamps, and soft shade where things meet the floor.
+let lit=null,shadeOnly=null,litW=0,litH=0
+function bakeLight(){
+ const w=litW=bg.width+1>>1,h=litH=bg.height+1>>1,n=w*h;let a=new Float32Array(n),b=new Float32Array(n)
+ for(const o of boxes){
+  if(o.h<5)continue
+  const dark=o.h>=WALL?1:.85
+  if(o.bar){for(let x=o.x0;x<=o.x1;x+=1.5)for(let y=o.y0;y<=o.y1;y+=1.5){const u=o.bar.x+x*o.bar.cos-y*o.bar.sin>>1,v=o.bar.y+x*o.bar.sin+y*o.bar.cos>>1;if(u>=0&&v>=0&&u<w&&v<h)a[v*w+u]=dark}continue}
+  const x0=Math.max(0,o.x0>>1),x1=Math.min(w,o.x1+1>>1),y0=Math.max(0,o.y0>>1),y1=Math.min(h,o.y1+1>>1)
+  for(let y=y0;y<y1;y++)a.fill(dark,y*w+x0,y*w+Math.max(x0,x1))
+ }
+ // Three quick blurs each way come out close to a smooth one.
+ const R=4
+ const blur=(from,to,count,len,step,jump)=>{for(let k=0;k<count;k++){let at=k*jump,sum=from[at]*(R+1);for(let i=0;i<R;i++)sum+=from[at+Math.min(len-1,i)*step];for(let i=0;i<len;i++){sum+=from[at+Math.min(len-1,i+R)*step];sum-=from[at+Math.max(0,i-R-1)*step];to[at+i*step]=sum/(2*R+1)}}}
+ for(let i=0;i<3;i++){blur(a,b,h,w,1,w);blur(b,a,w,h,w,1)}
+ lit=new Uint16Array(n);shadeOnly=new Uint16Array(n)
+ const acrossX=new Float32Array(w),acrossY=new Float32Array(h)
+ for(let x=0;x<w;x++){const q=Math.max(0,Math.abs(x*2%96-48)-10)/38;acrossX[x]=1-q*q}
+ for(let y=0;y<h;y++){const q=Math.max(0,Math.abs(y*2%72-36)-4)/32;acrossY[y]=1-q*q}
+ for(let y=0,i=0;y<h;y++)for(let x=0;x<w;x++,i++){const s=1-.62*Math.min(1,a[i]*1.15);lit[i]=256*s*(.7+.3*acrossX[x]*acrossY[y]);shadeOnly[i]=256*s}
+}
+const lightAt=(x,y)=>{const u=x>>1,v=y>>1;return u>=0&&v>=0&&u<litW&&v<litH?(backupTime?shadeOnly:lit)[v*litW+u]:200}
+// Walls are darker where they meet the floor and the ceiling, and brightest in between.
+const tall=new Uint16Array(WALL*Q+Q+1).map((_,i)=>{const y=i/Q;return 256*(y<9?.68+.32*Math.sqrt(y/9):y>44?1-.24*(y-44)/14:1)})
+// Fine grain for the floor, four dots a unit
+const grain=new Uint8Array(65536);{let seed=7;const r=()=>(seed=seed*16807%2147483647)/2147483647;for(let i=0;i<65536;i++)grain[i]=232+r()*16;for(let i=0;i<900;i++){const at=r()*65536|0,n=3+r()*16|0,f=222+r()*33|0;for(let j=0;j<n;j++)grain[at+j&65535]=f}}
 // The back of the van, in place of the door it waits at.
 function vanSkin(n){
  const name='van'+n;skins[name]??=paint(72,WALL,(w,h)=>{
@@ -11789,24 +11848,41 @@ function paintMat(){
  readFloor();decal=null;matAt=-1
  boxKey='';artCache.clear();for(const k in vaults)delete vaults[k]
 }
+// The ceiling repeats every 96 by 72 units, so it is painted once, lamps and their glow included. Two dots a unit.
+const roofPix=new Uint32Array(192*144),wrapX=new Uint8Array(16384),wrapY=new Uint8Array(16384)
+for(let i=0;i<16384;i++){wrapX[i]=((i-8192)%192+192)%192;wrapY[i]=((i-8192)%144+144)%144}
+let roofOff=null
+function paintRoof(){
+ const out2=!!backupTime;if(roofOff===out2+look[6])return
+ roofOff=out2+look[6]
+ for(let j=0,i=0;j<144;j++)for(let k=0;k<192;k++,i++){
+  const u=k/2,v=j/2,q=Math.max(0,Math.hypot(Math.max(0,Math.abs(u-48)-14),Math.max(0,Math.abs(v-36)-6)))
+  const lamp=u>=34&&u<62&&v>=30&&v<42,edge=u<1||v<1||u>=47.5&&u<48.5
+  roofPix[i]=lamp?u<35||u>=61||v<31||v>=41?tone(roofLine,300):out2?0xff4a4038:0xfff4fbff:tone(edge?roofLine:roof,(out2?256:225+235*Math.max(0,1-q/24)**2)+(i*7919%11)-5)
+ }
+}
 function castFloor(ox,oy,fx,fy,rx,ry,light){
- const bw=bg.width,bh=bg.height,mw=mat.width,mh=mat.height,glow=s=>Math.max(s,150)
+ const bw=bg.width,bh=bg.height,mw=mat.width,mh=mat.height,lamp2=backupTime?shadeOnly:lit
+ paintRoof()
  for(let y=0;y<H;y++){
   const down=y>=MID,row=down?y-MID+.5:MID-y-.5,d=(down?eye:WALL-eye)*F/row
-  const s=light(d),at=y*W
+  const s=light(d);let at=y*W
   if(d>1400){out.fill(0xff0d0805,at,at+W);deep.fill(1400,at,at+W);continue}
+  deep.fill(d,at,at+W)
   let x=ox+fx*d-rx*d*W/2/F,z=oy+fy*d-ry*d*W/2/F
-  const ax=rx*d/F,az=ry*d/F
-  for(let i=0;i<W;i++,x+=ax,z+=az){
-   let p
-   if(down){const u=x|0,v=z|0;p=u>=0&&v>=0&&u<bw&&v<bh?floorPix[v*bw+u]:0xff2a1a10
-     const mu=u-matOff>>1,mv=v>>1
-     if(mu>=0&&mv>=0&&mu<mw&&mv<mh){const q=decal[mv*mw+mu],k=q>>>24;if(k){
-      const n=256-k,mix=((p&0xff00ff)*n+(q&0xff00ff)*k>>>8)&0xff00ff|((p&0xff00)*n+(q&0xff00)*k>>>8)&0xff00
-      out[at+i]=shade(mix,glow(s));deep[at+i]=d;continue
-     }}}
-   else{const u=((x%96)+96)%96,v=((z%72)+72)%72;p=u>34&&u<62&&v>30&&v<42?0xfff4fbff:u<1.5||v<1.5?roofLine:roof}
-   out[at+i]=!down&&p===0xfff4fbff&&!backupTime?shade(p,Math.min(256,s*1.5)):shade(p,s);deep[at+i]=d
+  const ax=rx*d/F,az=ry*d/F,end=at+W
+  if(!down){
+   const s2=Math.min(256,s*1.1)|0;x=x*2+8192;z=z*2+8192
+   for(;at<end;at++,x+=ax*2,z+=az*2){const p=roofPix[wrapY[z&16383]*192+wrapX[x&16383]];out[at]=((p&0xff00ff)*s2>>>8)&0xff00ff|((p&0xff00)*s2>>>8)&0xff00|0xff000000}
+   continue
+  }
+  for(;at<end;at++,x+=ax,z+=az){
+   const u=x|0,v=z|0
+   if(u<0||v<0||u>=bw||v>=bh){out[at]=0xff1a120c;continue}
+   let p=floorPix[v*bw+u],k=lamp2[(v>>1)*litW+(u>>1)]*grain[(z*4&255)<<8|x*4&255]>>8
+   const mu=u-matOff>>1,mv=v>>1
+   if(mu>=0&&mu<mw&&mv<mh){const q=decal[mv*mw+mu],a=q>>>24;if(a){const n=256-a;p=((p&0xff00ff)*n+(q&0xff00ff)*a>>>8)&0xff00ff|((p&0xff00)*n+(q&0xff00)*a>>>8)&0xff00;k=Math.max(s*(k+256>>1)>>8,150)}else k=s*k>>8}else k=s*k>>8
+   out[at]=((p&0xff00ff)*k>>>8)&0xff00ff|((p&0xff00)*k>>>8)&0xff00|0xff000000
   }
  }
 }
@@ -11824,6 +11900,7 @@ function castWalls(ox,oy,fx,fy,rx,ry,light){
   if(!b.bar)return {b,x:ox,y:oy,c:1,s:0,tex:b.skin==='vault'?vaultFace(b.at):b.skin.front||skins[b.skin],end:b.skin.end,long:b.skin.long}
   const p=localPoint(b.bar,{x:ox,y:oy});return {b,x:p.x,y:p.y,c:b.bar.cos,s:b.bar.sin,tex:skins[b.skin]}
  })
+ base2.fill(-1)
  for(let col=0;col<W;col++){
   const k=(col+.5-W/2)/F,dx=fx+rx*k,dy=fy+ry*k;near.length=0
   for(const r of ready){
@@ -11837,9 +11914,10 @@ function castWalls(ox,oy,fx,fy,rx,ry,light){
   near.sort((a,b)=>a.d-b.d)
   let n=near.findIndex(q=>q.r.b.h>=WALL);if(n<0)n=near.length-1
   for(;n>=0;n--){
-   const {d,tf,r,side,u}=near[n],b=r.b,T=r.end&&side===r.long?r.end:r.tex,s=light(d)*(side?.8:1)|0
-   const lift=b.lift||0,top=MID-(lift+b.h-eye)*F/d,bottom=MID+(eye-lift)*F/d,from=Math.max(0,Math.ceil(top)),to=Math.min(H-1,bottom|0),step=T.h/(bottom-top)
-   const tu=Math.min(T.w-1,((u%T.w)+T.w)%T.w|0)
+   const {d,tf,r,side,u}=near[n],b=r.b,T=r.end&&side===r.long?r.end:r.tex,s=Math.min(256,light(d)*(side?.8:1)*lightAt(ox+dx*(d-9),oy+dy*(d-9))*1.08>>8)
+   const lift=b.lift||0,top=MID-(lift+b.h-eye)*F/d,bottom=MID+(eye-lift)*F/d,from=Math.max(0,Math.ceil(top)),to=Math.min(H-1,bottom|0),step=T.h*Q/(bottom-top),wide=T.w*Q,high=T.h*Q-1,below=high+1+lift*Q
+   const tu=Math.min(wide-1,(((u%T.w)+T.w)%T.w)*Q|0)
+   if(!lift&&bottom<H){base2[col]=Math.max(0,bottom);if(b.h>=WALL||n===near.length-1)top2[col]=from;else if(from<top2[col])top2[col]=from}
    if(lift>eye){
     // The underside, seen from below.
     const end=Math.min(H-1,Math.floor(MID-(lift-eye)*F/tf));
@@ -11850,36 +11928,66 @@ function castWalls(ox,oy,fx,fy,rx,ry,light){
     for(let y=edge;y<Math.min(H,from);y++){const at=y*W+col;out[at]=shade(cap,s);deep[at]=(eye-b.h-lift)*F/(y-MID+.5)}
    }
    let v=(from-top)*step
-   for(let y=from;y<=to;y++,v+=step){const at=y*W+col;out[at]=shade(T.px[Math.min(T.h-1,v|0)*T.w+tu],s);deep[at]=d}
+   for(let y=from;y<=to;y++,v+=step){const at=y*W+col,row=v<high?v|0:high,up=below-row;out[at]=shade(T.px[row*wide+tu],s*tall[up<174?up:174]>>8);deep[at]=d}
   }
  }
 }
 
+// The polished floor gives back a faint upside-down picture of the walls, and of the ceiling lamps beyond them.
+function castShine(){
+ const k=(WALL-eye)/(WALL+eye)
+ for(let y=MID+1;y<H;y++){
+  const roofRow=Math.max(0,MID-1-((y-MID)*k|0))*W,at=y*W,a=backupTime?16:Math.max(20,46-(y-MID)*40/MID|0),n=256-a
+  for(let col=0;col<W;col++){
+   const foot=base2[col];if(foot<0||y<=foot)continue
+   const from=2*foot-y,q=out[(from>=top2[col]?from*W:roofRow)+col],p=out[at+col]
+   out[at+col]=(((p&0xff00ff)*n+(q&0xff00ff)*a>>>8)&0xff00ff|((p&0xff00)*n+(q&0xff00)*a>>>8)&0xff00|0xff000000)>>>0
+  }
+ }
+}
+// A soft round shadow under something standing on the floor.
+function blob(x,y,r,cam){
+ const dx=x-cam.x,dy=y-cam.y,z=dx*cam.fx+dy*cam.fy,side=dx*cam.rx+dy*cam.ry
+ if(z<r+8)return
+ const y0=Math.max(MID+1,MID+eye*F/(z+r)|0),y1=Math.min(H-1,MID+eye*F/(z-r)|0)
+ for(let yy=y0;yy<=y1;yy++){
+  const d=eye*F/(yy-MID+.5),v=(d-z)/r,left=1-v*v;if(left<=0)continue
+  const half=Math.sqrt(left)*r*F/d,cx=W/2+side*F/d,x0=Math.max(0,cx-half|0),x1=Math.min(W-1,cx+half|0),at=yy*W
+  for(let xx=x0;xx<=x1;xx++){const g=Math.abs(deep[at+xx]-d);if(g>2)continue;const q=(xx-cx)/half;out[at+xx]=shade(out[at+xx],256-135*Math.min(1,left*(1-q*q)*1.5)|0)}
+ }
+}
+
 // ---- People and things, drawn with the game's own art ----
-// CY is the row of the pad that a thing's own centre sits on. Wide things are drawn at scale 1 instead of 2.
-const SW=128,SH=128,CY=100,pad=document.createElement('canvas');pad.width=SW;pad.height=SH
-const padCtx=pad.getContext('2d',{willReadFrequently:true})
-function picture(art,sc=2){
+// Everything is drawn at twice its size on a pad. Wide things get a bigger pad. cy is the row that a thing's own centre sits on.
+const pads=[[128,100],[256,200]].map(([size,cy])=>{const el=document.createElement('canvas');el.width=el.height=size;return {size,cy,ctx:el.getContext('2d',{willReadFrequently:true})}})
+// Labels that say the same thing again are kept, since reading them back is the slow part.
+const kept=new Map()
+function picture(art,wide=false,key){
+ if(key){const old=kept.get(key);if(old)return old}
+ const {size:SW,cy:CY,ctx:padCtx}=pads[wide?1:0],SH=SW,sc=2
  const old=c;c=padCtx;c.setTransform(1,0,0,1,0,0);c.clearRect(0,0,SW,SH);c.globalAlpha=1;c.lineWidth=1;c.setLineDash([]);c.setTransform(sc,0,0,sc,SW/2,CY)
  c.save();try{art()}finally{c.restore();c=old}
  const px=new Uint32Array(padCtx.getImageData(0,0,SW,SH).data.buffer);let l=SW,r=-1,u=SH,d=-1
  for(let y=0,i=0;y<SH;y++)for(let x=0;x<SW;x++,i++)if(px[i]>>>24>100){if(x<l)l=x;if(x>r)r=x;if(y<u)u=y;d=y}
- return {px,l,r,u,d}
+ const made={px,l,r,u,d,SW,CY};if(key){if(kept.size>150)kept.clear();kept.set(key,made)}
+ return made
 }
-function sprite({px,l,r,u,d},x,y,lift,s,cam,light,veil=false,size=1,sc=2,front=0){
+function sprite({px,l,r,u,d,SW,CY},x,y,lift,s,cam,light,veil=false,size=1,front=0){
+ const SH=SW,sc=2
  const dx=x-cam.x,dy=y-cam.y,z=dx*cam.fx+dy*cam.fy
  if(z<6||r<0)return
  const k=F/z*size,cx=W/2+(dx*cam.rx+dy*cam.ry)*F/z,w=SW/sc*k,h=SH/sc*k,left=cx-w/2
  // The feet are nine units below the centre of the art.
  const bottom=MID+(eye-lift)*F/z+((SH-CY)/sc-9)*k,top=bottom-h
  const x0=Math.max(0,Math.ceil(left+l/SW*w)),x1=Math.min(W-1,Math.floor(left+(r+1)/SW*w)),y0=Math.max(0,Math.ceil(top+u/SH*h)),y1=Math.min(H-1,Math.floor(top+(d+1)/SH*h)),su=SW/w
- const L=s??light(z)
+ // Standing things are lit by the lamps above them, so they darken toward the feet.
+ const L=s??Math.min(256,light(z)*(veil?256:lightAt(x,y)+70)>>8),fall=s==null&&!veil?.3/Math.max(1,y1-y0):0
  for(let yy=y0;yy<=y1;yy++){
-  const v=Math.min(SH-1,(yy-top)/h*SH|0)*SW,at=yy*W
+  const v=Math.min(SH-1,(yy-top)/h*SH|0)*SW,at=yy*W,Ly=L*(1-(yy-y0)*fall)|0
   for(let xx=x0;xx<=x1;xx++){
    if(veil&&(xx+yy&1))continue
    const p=px[v+Math.min(SW-1,(xx-left)*su|0)]
-   if(p>>>24>100&&z-front<deep[at+xx]){out[at+xx]=shade(p,L);if(!veil)deep[at+xx]=z}
+   if(p>>>24>100&&z-front<deep[at+xx]){out[at+xx]=shade(p,Ly);if(!veil)deep[at+xx]=z}
   }
  }
 }
@@ -11899,7 +12007,7 @@ function beam(x0,y0,h0,x1,y1,h1,color,cam,fat=1){
  for(let i=0;i<=n;i++){
   const k=i/n,x=px+(qx-px)*k|0,y=py+(qy-py)*k|0
   if(x<0||y<0||x>=W||y>=H)continue
-  const z=1/((1-k)/za+k/zb),r=z<60?fat+1:fat
+  const z=1/((1-k)/za+k/zb),r=Math.round((z<60?fat+1:fat)*W/640)
   for(let v=0;v<r;v++)for(let u=0;u<r;u++)if(x+u<W&&y+v<H){const at=(y+v)*W+x+u;if(z<deep[at]+4)out[at]=color}
  }
 }
@@ -11912,7 +12020,7 @@ function drawThings(cam,light){
  // at moves the art so functions that draw at map positions can be used as they are.
  const put=(x,y,art,o={})=>{if(x!=null&&secAt(x)===sec)list.push({x,y,art,o,d:(x-cam.x)*cam.fx+(y-cam.y)*cam.fy})}
  const as=(x,y,draw,o,ax=x,ay=y)=>put(x,y,()=>{c.translate(-ax,-ay);draw()},o)
- const note3=(x,y,text,f,o={})=>put(x,y,()=>sign(text,0,o.up??-34,f,o.big||10),{glow:true,wide:true,front:16,cap:2.6,...o})
+ const note3=(x,y,text,f,o={})=>put(x,y,()=>sign(text,0,o.up??-34,f,o.big||10),{glow:true,wide:true,front:16,cap:2.6,key:[text,f,o.up,o.big].join(),...o})
  const shooting=new Set(effects.filter(e=>e.b&&!e.fp).map(e=>Math.round(e.x)+','+Math.round(e.y)))
  const person=(a,o={})=>{
   const toMe=Math.atan2(cam.y-a.y,cam.x-a.x),dir=(a.dir||1)*(cam.rx||.01)>=0?1:-1
@@ -12021,10 +12129,11 @@ function drawThings(cam,light){
  // Labels go last, so gas and smoke cannot hide them.
  list.sort((a,b)=>!!a.o.glow-!!b.o.glow||b.d-a.d)
  const dark=backupTime>0
+ for(const p of list)if(!p.o.glow&&!p.o.veil&&!p.o.front&&p.d<500)blob(p.x,p.y,p.o.wide?15:11,cam)
  for(const p of list)if(p.d>(p.o.veil?45:6)&&p.d<1400&&Math.abs((p.x-cam.x)*cam.rx+(p.y-cam.y)*cam.ry)<p.d*W/2/F+70){
   if(hidden2(p.x,p.y,p.d,p.o.wide?62:31,cam,p.o.front))continue
-  const sc=p.o.wide?1:2,lit=p.o.glow?256:dark&&!p.o.veil&&inLight(unitNow,p)?Math.max(light(p.d),150):null
-  sprite(picture(p.art,sc),p.x,p.y,p.o.lift||0,lit,cam,light,p.o.veil,Math.min(p.o.size||1,(p.o.cap||99)*p.d/F),sc,p.o.front)
+  const own=p.o.glow?256:dark&&!p.o.veil&&inLight(unitNow,p)?Math.max(light(p.d),150):null
+  sprite(picture(p.art,p.o.wide,p.o.key),p.x,p.y,p.o.lift||0,own,cam,light,p.o.veil,Math.min(p.o.size||1,(p.o.cap||99)*W/640*p.d/F),p.o.front)
  }
  // Shots and lasers
  for(const e of effects)if(e.b&&e.time>0&&secAt(e.x)===sec&&e.k!=='repair'){
@@ -12114,13 +12223,31 @@ function drawGun(a){
   c.fillStyle='#000';c.beginPath();c.rect(0,0,960,540);c.arc(480,270,225,0,7,true);c.fill('evenodd')
   c.strokeStyle='#000';c.lineWidth=2;c.beginPath();c.moveTo(255,270);c.lineTo(705,270);c.moveTo(480,45);c.lineTo(480,495);c.stroke();return
  }
+ // A shot lights up the room around the gun.
+ if(fire){const g=c.createRadialGradient(x+20,y-150,20,x+20,y-150,460);g.addColorStop(0,'rgba(255,196,96,.42)');g.addColorStop(1,'rgba(255,170,60,0)');c.fillStyle=g;c.fillRect(0,0,960,540)}
  c.save();c.translate(x,y);c.scale(1.35,1.35);c.transform(1,0,.34,1,0,0)
- if(fire){disk(0,-long-64,34,'#ffb84a');disk(0,-long-64,20,'#fff3b0')}
- rect(-wide/2-5,-long-46,wide+10,long+46,ink);rect(-wide/2,-long-41,wide,long+41,'#3a4a5c');rect(-wide/2,-long-41,wide*.35,long+41,'#5b6f84')
- rect(-wide/2,-long-10,wide,12,color);rect(-4,-long-54,8,10,ink)
- if(a.k==='shotgun')rect(-wide/2-3,-long+18,wide+6,34,'#a85b32')
- if(a.k==='heavy'||a.k==='jugger')for(const i of [-1,0,1])rect(i*wide/3-3,-long-58,7,18,ink)
- rect(-34,-40,68,60,ink);rect(-29,-35,58,55,'#2b2f3c');rect(-29,-35,58,8,classColor[a.k]);c.restore()
+ const metal=(l,w,stops)=>{const g=c.createLinearGradient(l,0,l+w,0);stops.forEach((f,i)=>g.addColorStop(i/(stops.length-1),f));return g}
+ const part=(l,t,w,h,stops,r=3)=>{c.fillStyle='#070d17';c.beginPath();c.roundRect(l-3,t-3,w+6,h+6,r+2);c.fill();c.fillStyle=metal(l,w,stops);c.beginPath();c.roundRect(l,t,w,h,r);c.fill()}
+ const steel=['#1c2735','#7f95ab','#4b5d72','#2c3949','#141c28'],shine=['#26313f','#aebfce','#5d7085','#1b2532'],end=-long-44,barrel=Math.max(8,wide*.42)
+ if(fire){
+  const g=c.createRadialGradient(0,end-22,2,0,end-22,46);g.addColorStop(0,'#fffbe0');g.addColorStop(.35,'#ffd36a');g.addColorStop(1,'rgba(255,120,30,0)');c.fillStyle=g
+  c.beginPath();for(let i=0;i<14;i++){const q=i/14*Math.PI*2+clock*40,r=i%2?16:46;c.lineTo(Math.cos(q)*r,end-22+Math.sin(q)*r)}c.fill()
+ }
+ if(a.k==='heavy'||a.k==='jugger')for(const i of [-1,1,0])part(i*wide/3.2-4,end-8,8,long+20,shine)
+ else if(a.k==='shotgun'){part(-10,end-6,9,long+20,shine);part(1,end-6,9,long+20,shine)}
+ else{part(-barrel/2,end-6,barrel,long+20,shine);part(-barrel/2-2,end-10,barrel+4,9,steel)}
+ if(a.k==='assassin')part(-9,end-34,18,46,['#0e1420','#48566a','#202a39','#0b101a'],7)
+ part(-wide/2,-long-18,wide,long+40,steel,5)
+ for(let i=0;i<3;i++)rect(-wide/2+4,-long+2+i*7,wide-8,2,'#0b1220aa')
+ c.fillStyle=color;c.beginPath();c.roundRect(-wide/2,-long-14,wide,7,2);c.fill();rect(-wide/2,-long-14,wide,2,'#ffffff55')
+ if(a.k==='shotgun'||a.k==='hunting')part(-wide/2-4,-long+16,wide+8,36,['#5a2e16','#c98250','#9a5a32','#4a2410'],6)
+ if(a.k==='rifle'||a.k==='hunting'){part(-9,-long+4,18,46,['#0d131e','#566a80','#263243','#0a0f18'],8);disk(0,-long+4,7,'#0a1a2c');disk(-1,-long+3,5,'#3fa7d8');disk(-3,-long+1,2,'#d9f5ff')}
+ else{rect(-2,-long-23,4,9,'#0b1220');rect(-1,-long-23,2,3,'#ff6a5e')}
+ // Gloved hands and a cuff in the class colour
+ part(-32,-36,64,60,['#10141d','#3d4454','#2c3240','#0d1119'],14)
+ for(let i=0;i<4;i++){c.fillStyle='#4a5266';c.beginPath();c.roundRect(-27+i*14,-37,11,19,5);c.fill();c.fillStyle='#ffffff18';c.fillRect(-25+i*14,-35,4,12)}
+ c.fillStyle=classColor[a.k]||'#91a1ae';c.beginPath();c.roundRect(-32,-10,64,9,3);c.fill();rect(-32,-10,64,2,'#ffffff44')
+ c.restore()
 }
 function slotPanel(){
  const s=slots,spin=s.end>t
@@ -12188,13 +12315,18 @@ function render(dt){
  if(done||!inJob||coop()||!crew.includes(a))return leave()
  if((halted()||document.querySelector('dialog[open]'))&&document.pointerLockElement)document.exitPointerLock()
  if(area.secs>1&&viewAt!==secAt(a.x))setView(secAt(a.x))
+ const began=performance.now();pickSize()
  buildRoom();paintMat()
  const wanted=lens()*(zoom?a.k==='rifle'?2.9:a.k==='hunting'?2:1.4:1);F+=(wanted-F)*Math.min(1,dt*14);kick*=Math.max(0,1-dt*11)
  const down=a.downUntil>t;eye+=((down?13:20+(comfort.bob?Math.sin(bob*2)*.35:0))-eye)*Math.min(1,dt*10)
  const fx=Math.cos(yaw),fy=Math.sin(yaw),cam={x:a.x,y:a.y,fx,fy,rx:-fy,ry:fx},dark=nightSight(a)*2.2
  const light=backupTime?d=>Math.max(9,256*(1-d/dark))|0:d=>Math.max(60,Math.min(256,300-d*.3))|0
- castFloor(a.x,a.y,fx,fy,-fy,fx,light);castWalls(a.x,a.y,fx,fy,-fy,fx,light);drawThings(cam,light)
- view.putImageData(shot,0,0);drawHud(a,dt)
+ castFloor(a.x,a.y,fx,fy,-fy,fx,light);castWalls(a.x,a.y,fx,fy,-fy,fx,light);castShine();drawThings(cam,light)
+ view.putImageData(shot,0,0)
+ // Bright spots bleed a little light around them.
+ glow.globalCompositeOperation='copy';glow.filter='brightness(.8) contrast(2.6)';glow.drawImage(screen,0,0,160,90)
+ drawHud(a,dt)
+ spent+=performance.now()-began;drawn++
 }
 
 // ---- Going in and out ----
@@ -12279,6 +12411,6 @@ $('#play header .soundToggle').after(swap)
 const offer=()=>{const hide=coop()||mission==='custom'||!matchMedia('(pointer:fine)').matches;if(swap.hidden!==hide)swap.hidden=hide}
 return {comfort,offer,handAim,enter,leave,move,render,aimAt,pull,keys,
  get on(){return on},get unit(){return on?unitNow:null},get firing(){return firing},paused:()=>on&&waiting,
- get yaw(){return yaw},set yaw(v){yaw=v},set held(v){held=v},set zoom(v){zoom=v},get canvas(){return screen},get noLock(){return noLock},set noLock(v){noLock=v}}
+ get yaw(){return yaw},set yaw(v){yaw=v},set held(v){held=v},set zoom(v){zoom=v},get canvas(){return screen},get width(){return W},get noLock(){return noLock},set noLock(v){noLock=v}}
 })()
 </script></html>
