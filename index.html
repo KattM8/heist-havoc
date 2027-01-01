@@ -46,6 +46,7 @@ body:has(#hub:not([hidden])){background:radial-gradient(ellipse at 52% 28%,#2031
 #stake{background:#091521;color:#7ef3bc;border:1px solid #507386;border-radius:6px;width:100px;padding:7px;font:bold 16px monospace}#bill{margin-left:auto;font:bold 15px monospace;color:#9de6dc}
 #deploy{background:#ffcf58;color:#121b23;border-color:#b48429}
 #cards article.selected{border-color:#6ef1b4}
+#hub #cards article .watchIntro{position:absolute;top:9px;right:13px;left:auto;width:auto;min-width:0;min-height:0;margin:0;padding:3px 8px!important;font-size:12px!important;line-height:16px;box-shadow:none;background:#101926;color:#d7e4f5;border:1px solid #4a6080}#hub #cards article .watchIntro:hover,#hub #cards article .watchIntro:focus-visible{color:#fff;border-color:#63ffce}#cards article>div:has(.watchIntro){position:relative}
 #cards article.selected button{background:#243c3e;color:#7ef2c6;border-color:#498d7b}
 #groups{display:flex;gap:9px;margin:18px 0 0}
 #groups button{flex:none;padding:9px 20px;border-width:1px}
@@ -817,9 +818,10 @@ body.partyWaits #hub{padding-bottom:84px}dialog:has(>#waiting:not([hidden])):aft
 
 </style><script>
 // release.ps1 counts this up with every release. Do not change it by hand.
-const buildNumber=133
+const buildNumber=134
 // The Updates tab, newest first. Every release adds a line here for its own build number, in plain words for players.
 const updates=[
+ [134,'Union Bank intro',['Union Bank now opens with a short film the first time you start it. Skip it with Space, Enter, Esc or the Skip button.','Watch it again any time with Watch intro on the Union Bank card. In co-op, everyone sees it together and can skip their own.']],
  [133,'K9 bites',['A K9 within 2 steps can bite one crew member and stun them for 0.8 seconds. Each K9 and each target have a 3-second bite cooldown.']],
  [132,'Stronger opening waves',['On Medium and above, Union Bank sends police in faster. Every map starts with tougher squads.','Bonus objectives unlock on wave 3 on Medium, 5 on Hard, 7 on Insane and 10 on Nightmare. Send someone early and they will wait.','Easy keeps its usual timing and police.']],
  [131,'Escape without the safecracker',['If the safecracker goes down while the vault is still locked, the van comes for the surviving crew. Grab any available loot and get aboard.']],
@@ -6320,6 +6322,8 @@ function drawSafe(){
  if(!open){rect(812,92,70,2,'#43546a');rect(812,92,Math.floor(70*work/safeTime),2,mint)}
 }
 const bg=document.createElement('canvas');bg.width=960;bg.height=480;c=bg.getContext('2d');bankFloor();buildGraph();c=ctx
+// A copy of the empty Union Bank floor for the intro, which can play from the menu after any other map.
+const introFloor=document.createElement('canvas');introFloor.width=960;introFloor.height=480;introFloor.getContext('2d').drawImage(bg,0,0)
 const techObstacles=[...solids,{l:401,r:447,u:-6,d:100},{l:513,r:559,u:-6,d:100}]
 let fixedCount=solids.length
 function fits(box){
@@ -8241,7 +8245,7 @@ function togglePrep(){
  r.prep=!r.prep
  if(r.host)return prepChanged()
  r.plan.ready=r.plan.ready.filter(seat=>seat!==r.seat).concat(r.prep?[r.seat]:[])
- send({type:'prep',on:r.prep,difficulty:r.plan.difficulty,site:r.plan.site,map:r.plan.map});updateDeploy()
+ send({type:'prep',on:r.prep,intro:!profile.introSeen,difficulty:r.plan.difficulty,site:r.plan.site,map:r.plan.map});updateDeploy()
 }
 // Going without someone leaves out the upgrades they picked, so they are never charged.
 function startParty(force=false){
@@ -8482,6 +8486,8 @@ function hub(tab=0,msg='',editing=false){
  document.querySelectorAll('#hub nav button').forEach((b,i)=>{const target=[0,3,2,4,6,8,7,11,5,10][i]
   b.classList.toggle('active',target===tab||tab===1&&i===0)
   b.onclick=()=>target===0&&hubTab!==1&&room?.host&&room.ready&&planOpen(room)?hub(1):hub(target,'',target===3&&(tab===1||editing))})
+ // The intro's sound takes a moment to make, so start on it while they get ready.
+ if(tab===1&&introDue())cinema.tracks().catch(()=>{})
  const cards=$('#cards');cards.replaceChildren();cards.classList.remove('maps','oneMap')
  if(tab===10)return maker.page(cards)
  if(own){maker.lobby(cards);return refreshVaultCards()}
@@ -8512,6 +8518,7 @@ function hub(tab=0,msg='',editing=false){
  if(tab===0){
   b.textContent='Select ▶';b.setAttribute('aria-label','Select '+key)
   card.onclick=()=>{if(room?.ready&&!room.host)return hub(0,playerName(1)+' picks the mission.');mission=i;group=0;loadout.clear();parkVotes={};stake=0;hub(1)}
+  if(i===0){const film=document.createElement('button');film.className='watchIntro';film.textContent='▶ Watch intro';film.onclick=e=>{e.stopPropagation();cinema.start()};card.querySelector('div').append(film)}
  }else if(tab===1){
   b.textContent=(unlocked?'Remove ':'Add ')+cashText(cost)
   const theirs=unlocked&&buyerOf(key)!==mySeat()
@@ -8646,7 +8653,9 @@ function startMission(i,boost=teamLoot(),party=partySize()){
  batteryLife=(loadout.has('cells')?75:45)+(partyHas('workshop')?15:0)
  $('#cam small').textContent=cameraText()
  siteTitle()
- reset();if(!isGuest())cracks=pickCracks();drillLeft=loadout.has('drill')?lockSkip():0;tip=side().task+' · Wave '+sideWave()+' · Select crew and click the gold marker during a wave';until=9;if(i===7){tip='Two floors · Click the pictures under the map or press E to look around · The keycard is in the basement';until=12}if(i===3){tip='Count room safe from wave '+sideWave()+' · Click the gold 777 to bet job cash from wave 1';until=9}if(i===4){tip='Bigger map · Some police come through the rooms instead of the main route';until=9}if(i===6){tip='Hold the gaps between carriages · Some police walk round the trains';until=9}if(i===5){tip='Biggest map · Three police routes from every door';until=9}if(i==='custom'){tip=(sandbox?.editor?'Playtest · Nothing you win or lose here is kept':'Custom map · Escape to add your winnings to your map cash')+' · Start the wave when you are ready';until=9}if(i===9){tip='The crane drops a container on a random pad at wave 1, then every 30 seconds · Stay off the pads when it moves';until=12}inJob=true;$('#hub').hidden=true;$('#play').hidden=false;smoothMap();draw(0);startStream()
+ reset();if(!isGuest())cracks=pickCracks();drillLeft=loadout.has('drill')?lockSkip():0;tip=side().task+' · Wave '+sideWave()+' · Select crew and click the gold marker during a wave';until=9;if(i===7){tip='Two floors · Click the pictures under the map or press E to look around · The keycard is in the basement';until=12}if(i===3){tip='Count room safe from wave '+sideWave()+' · Click the gold 777 to bet job cash from wave 1';until=9}if(i===4){tip='Bigger map · Some police come through the rooms instead of the main route';until=9}if(i===6){tip='Hold the gaps between carriages · Some police walk round the trains';until=9}if(i===5){tip='Biggest map · Three police routes from every door';until=9}if(i==='custom'){tip=(sandbox?.editor?'Playtest · Nothing you win or lose here is kept':'Custom map · Escape to add your winnings to your map cash')+' · Start the wave when you are ready';until=9}if(i===9){tip='The crane drops a container on a random pad at wave 1, then every 30 seconds · Stay off the pads when it moves';until=12}inJob=true;$('#hub').hidden=true;$('#play').hidden=false;smoothMap();draw(0)
+ const intro=!isGuest()&&introDue()
+ startStream(intro);if(intro)playIntro()
 }
 const lossText=n=>paidIn&&n&&!sandbox?.editor?'Job abandoned · Total loss '+cashText(n)+'.':''
 function leaveSetup(msg=''){if(isHost())send({type:'wait'});hub(1,msg)}
@@ -8777,7 +8786,7 @@ const sound=(()=>{
   while(next<now+.15){
    const live=inJob&&running&&!done&&!panel.open&&!$('#abort').open
    const bar=Math.floor(tick/16)%8,i=tick%16,ch=chords[bar],at=next+(i%2?.012:0)
-   if(!prefs.mute&&prefs.music){
+   if(!prefs.mute&&prefs.music&&!window.cinemaOn){
     if(i===0)for(const n of ch.slice(1))voice(music,at,2.45,.047,'sine',hz(n),hz(n)*1.004,.14)
     if([0,6,10,14].includes(i)){
      const bass=hz(ch[0]+(i===10?7:i===14?12:0))
@@ -8815,6 +8824,394 @@ const sound=(()=>{
  sync()
  return {shot,cue,rotor}
 })()
+// Union Bank intro. Draws with the game's own art and never touches the job behind it.
+const cinema=(()=>{
+ const W=960,H=480,END=40
+ const box=document.createElement('dialog');box.id='cinema';box.setAttribute('aria-label','Mission intro')
+ box.innerHTML='<div class="cineFrame"><canvas width="960" height="480"></canvas><p class="cineLine" aria-live="polite"></p><button type="button" class="cineSkip">Skip · Space</button></div>'
+ const css=document.createElement('style')
+ css.textContent=`#cinema{position:fixed;inset:0;width:100vw;height:100vh;max-width:none;max-height:none;margin:0;padding:0;border:0;background:#000;overflow:hidden}
+#cinema::backdrop{background:#000}
+#cinema .cineFrame{--u:min(100vw,200vh);position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:var(--u);aspect-ratio:2}
+#cinema canvas{display:block;width:100%;height:100%;image-rendering:pixelated}
+#cinema .cineLine{position:absolute;left:4%;right:4%;bottom:2.2%;margin:0;text-align:center;color:#f4f8ff;font:600 max(13px,calc(var(--u)*.021))/1.3 system-ui,sans-serif;text-shadow:0 2px 4px #000}
+#cinema .cineLine b{margin-right:.6em}
+#cinema .cineSkip{position:absolute;right:1.5%;left:auto;top:1.6%;width:auto;min-width:0;min-height:0;height:auto;margin:0;padding:.45em .9em;background:#101926cc;color:#d7e4f5;border:1px solid #4a6080;border-radius:4px;font:600 max(12px,calc(var(--u)*.013)) system-ui,sans-serif;cursor:pointer}
+#cinema .cineSkip:hover,#cinema .cineSkip:focus-visible{border-color:#63ffce;color:#fff}`
+ document.head.append(css);document.body.append(box)
+ const view=box.querySelector('canvas'),pen=view.getContext('2d'),line=box.querySelector('.cineLine')
+ const night=document.createElement('canvas');night.width=W;night.height=H
+ const dim=night.getContext('2d')
+ let now=0,last=0,on=false,whenDone=null,shown=-1
+
+ const clamp=(v,a=0,b=1)=>Math.max(a,Math.min(b,v)),mix=(a,b,s)=>a+(b-a)*s
+ const part=(a,b)=>clamp((now-a)/(b-a)),span=(a,b)=>{const s=part(a,b);return s*s*(3-2*s)}
+ const hash=n=>{const s=Math.sin(n*127.1+11.7)*43758.5453;return s-Math.floor(s)}
+ const glow=(x,y,r,f,a)=>{c.save();c.globalCompositeOperation='lighter';c.globalAlpha=a;const g=c.createRadialGradient(x,y,0,x,y,r);g.addColorStop(0,f);g.addColorStop(1,'#0000');c.fillStyle=g;c.fillRect(x-r,y-r,2*r,2*r);c.restore()}
+ const words=(s,x,y,f,size,align='left')=>{c.fillStyle=f;c.textAlign=align;c.font='bold '+size+'px monospace';c.fillText(s,x,y)}
+ const cover=(f,a)=>{if(a<=0)return;c.save();c.globalAlpha=clamp(a);rect(0,0,W,H,f);c.restore()}
+ function person(k,x,y,s,dir,more){c.save();c.translate(Math.round(x),Math.round(y));c.scale(s,s);unit({x:0,y:0,k,dir,...more});c.restore()}
+
+ // ---- Places ----
+ function sky(scroll){
+  for(const [i,f] of ['#070b1c','#0a1026','#0e1631','#141d3d','#1b2547','#232c50'].entries())rect(0,i*62,W,62,f)
+  rect(0,372,W,108,'#232c50')
+  disk(770,104,31,'#8f9cc0');disk(770,104,28,'#dfe7f6');disk(761,97,6,'#c0cbe2');disk(779,112,4,'#c0cbe2')
+  glow(770,104,150,'#a9bbea',.25)
+  for(const [n,speed,wide,low,high,f,lit] of [[1,.12,74,120,230,'#111936','#5f6a91'],[2,.3,92,80,190,'#0c132a','#c7a258'],[3,.62,118,50,120,'#080d1e','#ffce7a']]){
+   const from=Math.floor(scroll*speed/wide)-1
+   for(let i=from;i<from+W/wide+3;i++){
+    const q=Math.round(i*wide-scroll*speed),h=Math.round(mix(low,high,hash(i*3.7+n*50))),top=380-h
+    rect(q,top,wide-5,h,f)
+    if(hash(i+n*9)>.55)rect(q+wide/2,top-18,2,18,f)
+    for(let a=0;a<Math.floor((wide-16)/13);a++)for(let b=0;b<Math.floor((h-16)/17);b++)if(hash(i*31+a*7+b*13+n*100)>.74)rect(q+8+a*13,top+10+b*17,5,8,lit)
+   }
+  }
+ }
+ function road(scroll,y=380){
+  rect(0,y,W,14,'#39435c');rect(0,y,W,2,'#5d6a88')
+  rect(0,y+14,W,H-y-14,'#151b2b')
+  for(let i=-1;i<9;i++)rect(i*130-((scroll%130)+130)%130,y+46,70,4,'#77724f')
+  for(let i=0;i<26;i++)rect((i*97-scroll*1.0%97+970)%970,y+24+hash(i)*60,26+hash(i+4)*30,1,'#33405f')
+ }
+ function lamps(scroll,y=380){
+  for(let i=-1;i<4;i++){
+   const q=Math.round(i*340-((scroll%340)+340)%340+120)
+   rect(q,y-150,5,150,'#0b1020');rect(q,y-150,34,4,'#0b1020');rect(q+24,y-147,13,5,'#ffe3a1')
+   glow(q+30,y-142,95,'#ffcf7d',.34);glow(q+30,y+8,70,'#ffcf7d',.16)
+  }
+ }
+ function rain(power=1){
+  for(let i=0;i<90*power;i++){
+   const s=.75+hash(i)*.6,q=(hash(i+50)*1100-now*190*s)%1100,z=(hash(i+90)*520+now*780*s)%520
+   c.fillStyle=i%3?'#9ec4ea44':'#c6e0ff77';c.fillRect(Math.round((q+1100)%1100-60),Math.round(z-20),1,9+Math.round(s*5))
+  }
+ }
+ function van(x,y,beam,roll){
+  x=Math.round(x);y=Math.round(y)
+  if(beam){c.save();c.globalCompositeOperation='lighter';const g=c.createLinearGradient(x+196,0,x+430,0);g.addColorStop(0,'#ffe9ae88');g.addColorStop(1,'#0000');c.fillStyle=g;c.beginPath();c.moveTo(x+194,y-34);c.lineTo(x+430,y-64);c.lineTo(x+430,y+8);c.lineTo(x+194,y-22);c.fill();c.restore()}
+  rect(x+4,y-3,192,8,'#04081499')
+  rect(x,y-90,142,80,ink);rect(x+3,y-87,136,74,'#dbe3ea');rect(x+3,y-87,136,5,'#ffffff');rect(x+3,y-30,136,17,'#3b7d97');rect(x+3,y-32,136,2,'#8fd7e8')
+  c.fillStyle=ink;c.beginPath();c.moveTo(x+139,y-90);c.lineTo(x+166,y-88);c.lineTo(x+186,y-50);c.lineTo(x+199,y-44);c.lineTo(x+199,y-10);c.lineTo(x+139,y-10);c.fill()
+  c.fillStyle='#dbe3ea';c.beginPath();c.moveTo(x+141,y-87);c.lineTo(x+164,y-85);c.lineTo(x+184,y-47);c.lineTo(x+196,y-42);c.lineTo(x+196,y-13);c.lineTo(x+141,y-13);c.fill()
+  rect(x+141,y-30,55,17,'#3b7d97')
+  c.fillStyle='#18293d';c.beginPath();c.moveTo(x+147,y-80);c.lineTo(x+161,y-79);c.lineTo(x+177,y-49);c.lineTo(x+147,y-49);c.fill()
+  rect(x+149,y-77,4,25,'#3d5e7c')
+  rect(x+190,y-36,7,12,beam?'#fff4c8':'#8d99a6');rect(x+1,y-38,4,13,'#ff4f5e');rect(x+145,y-40,9,3,'#59677c')
+  words('MOONLIGHT',x+71,y-58,'#244e66',17,'center');words('LAUNDRY',x+71,y-41,'#3b7d97',14,'center')
+  disk(x+120,y-73,8,'#ffdc83');disk(x+124,y-75,7,'#dbe3ea')
+  for(const q of [34,160]){disk(x+q,y-9,17,ink);disk(x+q,y-9,13,'#283142');disk(x+q,y-9,7,'#9aa9b8');c.save();c.translate(x+q,y-9);c.rotate(roll);rect(-7,-1,14,2,ink);rect(-1,-7,2,14,ink);c.restore()}
+  if(beam)glow(x+197,y-30,46,'#fff0bd',.6)
+ }
+ function policeCar(x,y,phase,roll){
+  x=Math.round(x);y=Math.round(y)
+  c.save();c.globalCompositeOperation='lighter';const g=c.createLinearGradient(x+158,0,x+350,0);g.addColorStop(0,'#dff0ff77');g.addColorStop(1,'#0000');c.fillStyle=g;c.beginPath();c.moveTo(x+156,y-28);c.lineTo(x+350,y-50);c.lineTo(x+350,y+6);c.lineTo(x+156,y-20);c.fill();c.restore()
+  rect(x+4,y-3,152,8,'#04081499')
+  c.fillStyle=ink;c.beginPath();c.moveTo(x,y-34);c.lineTo(x+28,y-38);c.lineTo(x+48,y-62);c.lineTo(x+104,y-62);c.lineTo(x+126,y-38);c.lineTo(x+158,y-32);c.lineTo(x+158,y-9);c.lineTo(x,y-9);c.fill()
+  c.fillStyle='#f0f4f8';c.beginPath();c.moveTo(x+3,y-32);c.lineTo(x+30,y-35);c.lineTo(x+50,y-59);c.lineTo(x+102,y-59);c.lineTo(x+124,y-35);c.lineTo(x+155,y-29);c.lineTo(x+155,y-12);c.lineTo(x+3,y-12);c.fill()
+  c.fillStyle='#1b2c44';c.beginPath();c.moveTo(x+36,y-36);c.lineTo(x+52,y-56);c.lineTo(x+74,y-56);c.lineTo(x+74,y-36);c.fill();c.beginPath();c.moveTo(x+79,y-36);c.lineTo(x+79,y-56);c.lineTo(x+100,y-56);c.lineTo(x+117,y-36);c.fill()
+  rect(x+3,y-27,152,11,'#26477d');words('POLICE',x+78,y-18,'#ffffff',11,'center')
+  for(const q of [30,126]){disk(x+q,y-8,14,ink);disk(x+q,y-8,10,'#283142');disk(x+q,y-8,5,'#9aa9b8');c.save();c.translate(x+q,y-8);c.rotate(roll);rect(-5,-1,10,2,ink);c.restore()}
+  // One slow swap between red and blue, never a strobe.
+  const blue=(Math.sin(now*6+phase)+1)/2
+  rect(x+62,y-69,30,8,ink);rect(x+64,y-67,12,5,blue<.5?'#ff4d5e':'#6b2230');rect(x+78,y-67,12,5,blue<.5?'#23407e':'#5aa6ff')
+  glow(x+70,y-66,120,'#ff3d50',.5*(1-blue));glow(x+84,y-66,120,'#3f8dff',.55*blue)
+  glow(x+156,y-24,34,'#e6f4ff',.55)
+ }
+ function facade(open){
+  const x=430,y=380
+  rect(x-6,y-244,412,244,ink);rect(x,y-238,400,238,'#4b5b74');rect(x,y-238,400,4,'#8fa2bd')
+  for(let r=0;r<11;r++)for(let q=0;q<10;q++)rect(x+q*40+(r%2)*20-10,y-230+r*21,1,20,'#3e4c63')
+  rect(x-12,y-208,424,10,'#8fa2bd');rect(x-12,y-198,424,4,'#2a3449')
+  c.fillStyle=ink;c.beginPath();c.moveTo(x-16,y-240);c.lineTo(x+200,y-306);c.lineTo(x+416,y-240);c.fill()
+  c.fillStyle='#62748f';c.beginPath();c.moveTo(x-2,y-243);c.lineTo(x+200,y-300);c.lineTo(x+402,y-243);c.fill()
+  disk(x+200,y-262,17,ink);ring(x+200,y-262,13,gold);words('U',x+200,y-255,gold,20,'center')
+  rect(x+70,y-237,260,32,ink);rect(x+73,y-234,254,26,'#16283b');words('UNION BANK',x+200,y-213,'#ffe1a0',24,'center');glow(x+200,y-221,150,'#ffcb70',.28)
+  for(const q of [34,92,276,334]){rect(x+q,y-172,34,84,ink);rect(x+q+3,y-169,28,78,'#22344f');rect(x+q+3,y-169,28,20,'#35506f');rect(x+q+15,y-169,3,78,ink);for(let b=0;b<4;b++)rect(x+q+3,y-80+b*6,28,2,'#2d3a50')}
+  for(const q of [6,70,136,246,312,376]){rect(x+q,y-194,20,188,ink);rect(x+q+3,y-194,14,184,'#a7b5c9');rect(x+q+4,y-194,4,184,'#d7e1ee');rect(x+q-3,y-198,26,9,'#8494ab');rect(x+q-3,y-12,26,12,'#8494ab')}
+  rect(x+160,y-118,82,118,ink);rect(x+164,y-114,74,114,'#090d18')
+  const w=Math.round(37*(1-.78*open));rect(x+164,y-114,w,114,'#7b4a2a');rect(x+238-w,y-114,w,114,'#7b4a2a');rect(x+164+w-5,y-62,3,14,gold);rect(x+238-w+2,y-62,3,14,gold)
+  for(let b=0;b<2;b++){rect(x+168,y-106+b*52,Math.max(0,w-8),40,'#925d36');rect(x+238-w+4,y-106+b*52,Math.max(0,w-8),40,'#925d36')}
+  for(let b=0;b<3;b++)rect(x+142-b*8,y-3+b*5,116+b*16,5,['#a7b5c9','#8494ab','#62728a'][b])
+ }
+ // ---- Shots ----
+ function city(){
+  const go=now*250
+  sky(go);lamps(go);road(go)
+  const bump=Math.round(Math.sin(now*11)*.8)
+  van(mix(-240,390,span(.2,4.6))+span(5,6.1)*260,414+bump,true,now*17)
+  rain()
+  const a=span(1,1.7)*(1-span(5.2,5.7)),place='UNION BANK DISTRICT',time='11:47 PM'
+  c.save();c.globalAlpha=a
+  rect(48,78,4,50,gold);words(place.slice(0,Math.floor(part(1.1,2.3)*place.length)),64,98,'#f4f8ff',22);words(time.slice(0,Math.floor(part(2.3,2.9)*time.length)),64,123,gold,18)
+  c.restore()
+ }
+ function ride(){
+  const jolt=Math.round(Math.sin(now*10)*1.2+(Math.sin(now*2.3)>.93?3:0))
+  rect(0,0,W,H,'#0c1220')
+  c.save();c.translate(0,jolt)
+  rect(0,46,W,340,'#26334a');for(let i=0;i<9;i++){rect(i*120-20,46,6,340,'#1b2639');rect(i*120-14,46,2,340,'#3b4c69')}
+  rect(0,46,W,12,'#18222f');rect(0,346,W,46,'#151d2c');rect(0,346,W,3,'#43567a')
+  // Back window, with the street going by.
+  for(const x of [330,490]){rect(x-4,92,138,82,ink);c.save();c.beginPath();c.rect(x,96,130,74);c.clip();rect(x,96,130,74,'#141d3d')
+   for(let i=0;i<8;i++){const q=(i*83-now*210)%664,z=(q+664)%664-60+310;rect(z,130-hash(i)*26,44,80,'#090e1f');rect(z+8,138-hash(i)*12,6,8,'#ffce7a');rect(z+24,148-hash(i)*12,6,8,'#ffce7a')}
+   c.restore();rect(x,96,130,2,'#58709a')}
+  // Laundry cover and the night's tools.
+  rect(40,58,250,5,'#8b99ae');for(const [q,f] of [[58,'#e9edf3'],[108,'#6e8fb5'],[162,'#e9edf3'],[214,'#b36b72']]){rect(q+17,62,3,8,'#8b99ae');rect(q,70,38,70,ink);rect(q+2,72,34,66,f);rect(q+16,72,4,66,'#00000022')}
+  rect(682,110,230,70,ink);rect(686,114,222,62,'#1a2940');label('UNION BANK · GROUND FLOOR',797,128,'#6edde9',10)
+  rect(700,136,194,32,'#234a66');rect(786,136,22,9,gold);rect(794,148,3,18,'#ff8c77');rect(716,148,40,8,'#122c40');rect(838,148,40,8,'#122c40')
+  rect(60,312,840,16,ink);rect(64,314,832,11,'#5e4636')
+  c.restore()
+  const said=lines.find(l=>now>=l[0]&&now<l[1])
+  for(const [k,name,x] of [['gun','Robber',225],['tech','Safecracker',492],['hunting','Hunter',740]]){
+   const speaking=said?.[2]===name
+   c.save();if(said&&!speaking)c.filter='brightness(.6)'
+   person(k,x,304+jolt*1.6-(speaking?Math.abs(Math.sin(now*9))*5:0),7,k==='hunting'?-1:1);c.restore()
+  }
+  // Street lights sweep through the back of the van.
+  const q=(now*620)%1500-250
+  c.save();c.globalCompositeOperation='lighter';const g=c.createLinearGradient(q-130,0,q+130,0);g.addColorStop(0,'#0000');g.addColorStop(.5,'#ffca7838');g.addColorStop(1,'#0000');c.fillStyle=g;c.fillRect(q-130,46,260,346);c.restore()
+ }
+ function arrive(){
+  const zoom=mix(1,1.14,span(17.6,21))
+  c.save();c.translate(640,380);c.scale(zoom,zoom);c.translate(-640,-380)
+  sky(1500);facade(span(18.5,19.2)*(1-span(20.5,20.9)))
+  rect(385,230,5,150,'#0b1020');rect(385,230,30,4,'#0b1020');rect(405,233,13,5,'#ffe3a1');glow(411,238,110,'#ffcf7d',.36)
+  road(0)
+  if(now>17.9)[['gun',0],['hunting',.42],['tech',.84]].forEach(([k,wait])=>{
+   const s=part(18.1+wait,19.7+wait);if(s<=0||s>=1)return
+   const x=mix(246,630,s),y=mix(400,372,clamp(s*1.5-.5));person(k,x,y-14-Math.abs(Math.sin(s*26))*7,2.7,1)
+  })
+  const slow=1-Math.pow(1-part(15.3,17.3),3)
+  van(mix(-420,40,slow),414,now<17.7,slow*9)
+  rain()
+  c.restore()
+ }
+ const routes={
+  hunting:[[21.1,480,452],[23.1,472,300],[24.2,470,215],[24.9,404,206]],
+  gun:[[21.35,480,452],[23.4,490,300],[24.5,490,215],[25.2,578,210]],
+  tech:[[21.65,480,452],[24.2,480,250],[25.3,484,130],[25.8,507,72]]
+ }
+ function along(list){
+  if(now<=list[0][0])return {x:list[0][1],y:list[0][2],face:-Math.PI/2,going:now>list[0][0]-.1}
+  for(let i=1;i<list.length;i++)if(now<list[i][0]){const [a,x,y]=list[i-1],[b,u,v]=list[i],s=(now-a)/(b-a);return {x:mix(x,u,s),y:mix(y,v,s),face:Math.atan2(v-y,u-x),going:true}}
+  const [,x,y]=list.at(-1);return {x,y,going:false}
+ }
+ function floorView(x,y,zoom){c.translate(W/2,H/2);c.scale(zoom,zoom);c.translate(-x,-y);c.drawImage(introFloor,0,0);vaultDoor(now>25.9?(now-25.9)*.5:0)}
+ // The game's own vault drawing always has the safecracker beside it. Here they run in, so the door is drawn alone.
+ function vaultDoor(turn){
+  const x=480,locks=locksOn(0)
+  disk(x,45,34,ink);disk(x,45,31,'#95a9bb');disk(x,45,28,'#506882');disk(x,45,24,ink);disk(x,45,21,'#3f536a')
+  for(let i=0;i<8;i++){const a=i*Math.PI/4+turn;disk(x+16*Math.cos(a),45+16*Math.sin(a),2,gold)}
+  ring(x,45,10,'#fdd68d');disk(x,45,4,gold)
+  rect(x-56,91,112,20,ink);label('LOCK 1 / '+locks,x,102,gold,9)
+  const wide=(106-2*locks)/locks;for(let i=0;i<locks;i++)rect(x-52+i*(wide+2),105,wide,3,'#43546a')
+ }
+ function darkness(lights,x,y,zoom,amount){
+  dim.setTransform(1,0,0,1,0,0);dim.globalCompositeOperation='source-over';dim.clearRect(0,0,W,H);dim.fillStyle='rgba(3,7,20,'+amount+')';dim.fillRect(0,0,W,H)
+  dim.globalCompositeOperation='destination-out';dim.translate(W/2,H/2);dim.scale(zoom,zoom);dim.translate(-x,-y)
+  for(const l of lights){
+   const g=dim.createRadialGradient(l.x,l.y,2,l.x,l.y,l.r);g.addColorStop(0,'rgba(0,0,0,.95)');g.addColorStop(.6,'rgba(0,0,0,.6)');g.addColorStop(1,'rgba(0,0,0,0)')
+   dim.fillStyle=g;dim.beginPath();if(l.wide){dim.moveTo(l.x,l.y);dim.arc(l.x,l.y,l.r,l.face-l.wide,l.face+l.wide)}else dim.arc(l.x,l.y,l.r,0,7);dim.fill()
+  }
+  c.save();c.setTransform(1,0,0,1,0,0);c.drawImage(night,0,0);c.restore()
+ }
+ function sparks(x,y){
+  for(let i=0;i<14;i++){const s=(now*2.4+hash(i))%1,a=Math.PI*(.75+hash(i+Math.floor(now*2.4+hash(i))*7)*.7),r=s*26;rect(x+Math.cos(a)*r,y+Math.sin(a)*r+s*s*22,s<.5?2:1,2,s<.4?'#fff3c2':'#ff9a4d')}
+  glow(x,y,34+5*Math.sin(now*31),'#ffb45c',.55)
+ }
+ function inside(){
+  const team=Object.entries(routes).map(([k,r])=>({k,...along(r)})),lead=team[2]
+  const s=span(21,25.6),y=mix(360,118,s),x=mix(480,490,s),zoom=mix(2,2.35,span(21,24))+span(25.8,28)*.5
+  c.save();floorView(x,y,zoom)
+  for(const a of team)if(now>=routes[a.k][0][0]-.1)unit({x:a.x,y:a.y-(a.going?Math.abs(Math.sin(now*13+a.x))*2:0),k:a.k,dir:a.k==='gun'&&!a.going?1:a.k==='hunting'&&!a.going?-1:1,hot:a.k==='tech'&&!a.going})
+  const lights=[]
+  for(const a of team){if(now<routes[a.k][0][0]-.1)continue
+   const face=a.going?a.face:a.k==='hunting'?Math.PI+.25:a.k==='gun'?-.25:-Math.PI/2
+   lights.push({x:a.x,y:a.y,r:24});if(a.k!=='tech'||a.going)lights.push({x:a.x,y:a.y,r:150,wide:.42,face:face+.12*Math.sin(now*2.4+a.x*.02)})}
+  if(!lead.going)lights.push({x:490,y:66,r:66+4*Math.sin(now*23)})
+  darkness(lights,x,y,zoom,.86)
+  if(!lead.going)sparks(490,72)
+  c.restore()
+ }
+ function chase(){
+  const go=now*430;sky(go);lamps(go);road(go)
+  const s=part(28,33)
+  policeCar(mix(-200,560,span(28,31.6))+s*60,408+Math.sin(now*12),0,now*26)
+  policeCar(mix(-420,250,span(28.4,32.4))+s*40,440+Math.sin(now*13),2,now*26)
+  rain(1.1)
+ }
+ function stand(){
+  const s=span(33,36.4),zoom=mix(1.7,1,s),y=mix(140,198,s)
+  c.save();floorView(480,y,zoom)
+  const spot=(from,to)=>mix(from,to,span(33.2,35))
+  for(const [k,x,z,d] of [['hunting',spot(404,372),spot(206,262),-1],['gun',spot(578,590),spot(210,290),1],['tech',507,72,1]])unit({x,y:z,k,dir:d,hot:k==='tech'})
+  const rush=span(34.4,37)
+  for(const [k,x,z,d,role] of [['cop',mix(6,86,rush),238,1],['swat',mix(-30,52,rush),262,1],['cop',mix(954,874,rush),238,-1],['swat',mix(990,908,rush),262,-1,'riot']])unit({x,y:z,k,dir:d,role,facing:d>0?0:Math.PI})
+  const beat=(Math.sin(now*5.2)+1)/2
+  for(const [x,z] of [[20,245],[940,245],[480,420]]){glow(x,z,210,'#ff3d50',.5*beat);glow(x,z,210,'#3f8dff',.5*(1-beat))}
+  sparks(490,72)
+  c.restore()
+  cover('#ff2338',.05+.09*beat)
+ }
+ function title(){
+  const a=span(36,36.7);if(!a)return
+  cover('#050914',a*.8)
+  const s=part(36.1,36.42),zoom=mix(1.9,1,1-Math.pow(1-s,3))
+  c.save();c.globalAlpha=clamp(s*1.6);c.translate(W/2,236);c.scale(zoom,zoom)
+  const parts=[['HEIST ','#f4f8ff'],['HAVOC','#ffc64a']];c.font='bold 92px monospace';const wide=parts.map(p=>c.measureText(p[0]).width);let x=-(wide[0]+wide[1])/2
+  parts.forEach(([text,f],i)=>{words(text,x+5,6,'#000000',92);words(text,x,0,f,92);x+=wide[i]})
+  c.restore()
+  c.save();c.globalAlpha=span(37,37.5);rect(W/2-160,262,320,2,gold);words('NIGHT SHIFT',W/2,294,'#63ffce',26,'center');words('Hold the vault. Get out rich.',W/2,324,'#c9d6ea',16,'center');c.restore()
+ }
+ const shots=[[0,6,city],[6,15.5,ride],[15.5,21,arrive],[21,28,inside],[28,33,chase],[33,END,stand]]
+ const voices={Safecracker:'#5afce3',Robber:'#ffc64a',Hunter:'#a4e07f',Dispatch:'#7db7ff'}
+ const lines=[
+  [6.7,9.3,'Safecracker','Four locks. One drill. I just need time.'],
+  [9.6,11,'Robber','How much time?'],
+  [11.3,13.2,'Safecracker','Depends how fast the police get here.'],
+  [13.4,15.2,'Hunter','Then we hold the doors.'],
+  [25.9,27.8,'Safecracker','Drill’s in. First lock is turning.'],
+  [28.6,32.5,'Dispatch','All units, alarm at Union Bank. They’re in the vault.'],
+  [33.4,35.9,'Safecracker','Here they come. Buy me time!']
+ ]
+ function paint(){
+  const old=c;c=pen;c.save()
+  try{
+   c.imageSmoothingEnabled=false;c.lineWidth=1
+   const shot=shots.find(s=>now<s[1])||shots.at(-1)
+   shot[2]()
+   if(shot[2]===stand)title()
+   cover('#000',Math.max(1-part(shot[0],shot[0]+.35),part(shot[1]-(shot[1]===END?.8:.25),shot[1])))
+   const bar=42;rect(0,0,W,bar,'#000');rect(0,H-bar,W,bar,'#000')
+  }finally{c.restore();c=old}
+  const i=lines.findIndex(l=>now>=l[0]&&now<l[1])
+  if(i!==shown){shown=i;line.textContent='';if(i>=0){const who=document.createElement('b');who.textContent=lines[i][2];who.style.color=voices[lines[i][2]];line.append(who,lines[i][3])}}
+ }
+ // ---- Sound ----
+ // The whole soundtrack is made before the intro starts and played as two finished recordings,
+ // so a slow frame can never make it stutter. The music is the game's own theme at the same speed.
+ const BEAT=60/108,TITLE=65*BEAT
+ const pitch=n=>440*2**((n-69)/12)
+ function studio(cutoff){
+  const rate=44100,x=new OfflineAudioContext(1,Math.ceil((END+.2)*rate),rate)
+  const soft=x.createBiquadFilter();soft.type='lowpass';soft.frequency.value=cutoff;soft.Q.value=-4;soft.connect(x.destination)
+  const noise=x.createBuffer(1,rate*4,rate),d=noise.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1
+  // One short sound: swells in, then fades to nothing.
+  function voice(at,len,amp,type,hz,end=hz,attack=.008){
+   if(at>=END)return
+   const env=x.createGain(),hiss=type==='lowpass'||type==='bandpass';let src
+   if(hiss){src=x.createBufferSource();src.buffer=noise;const f=x.createBiquadFilter();f.type=type;f.frequency.value=hz;f.Q.value=.7;src.connect(f);f.connect(env)}
+   else{src=x.createOscillator();src.type=type;src.frequency.setValueAtTime(hz,at);if(end!==hz)src.frequency.exponentialRampToValueAtTime(end,at+len*.6);src.connect(env)}
+   env.gain.setValueAtTime(0,at);env.gain.linearRampToValueAtTime(amp,at+attack);env.gain.exponentialRampToValueAtTime(.0001,at+len);env.connect(soft)
+   if(hiss)src.start(at,hash(at*9)*3);else src.start(at);src.stop(at+len+.02)
+  }
+  // One long sound that follows a list of [time, loudness].
+  function bed(type,hz,levels,tune){
+   const env=x.createGain();let src
+   if(type==='lowpass'||type==='bandpass'){src=x.createBufferSource();src.buffer=noise;src.loop=true;const f=x.createBiquadFilter();f.type=type;f.frequency.value=hz;f.Q.value=.5;src.connect(f);f.connect(env)}
+   else{src=x.createOscillator();src.type=type;src.frequency.value=hz;src.connect(env);tune?.(src.frequency)}
+   env.gain.setValueAtTime(0,0);for(const [at,v] of levels)env.gain.linearRampToValueAtTime(v,at)
+   env.connect(soft);src.start(levels[0][0]);src.stop(Math.min(END,levels.at(-1)[0]+.05))
+  }
+  return {x,voice,bed}
+ }
+ function makeMusic(){
+  const {x,voice}=studio(1750)
+  const chords=[[38,53,57,60,64],[34,53,57,60,62],[41,53,57,60,67],[36,52,55,60,62],[38,53,57,60,64],[34,53,57,62,65],[31,50,53,57,58],[33,52,55,58,61]]
+  const lead=[2,0,0,3,0,4,0,0,0,3,0,2,0,0,1,0]
+  for(let tick=0;tick<260;tick++){
+   const at=tick*BEAT/4+.01,bar=Math.floor(tick/16),i=tick%16,ch=chords[bar%8],live=bar>=9,drums=bar>=2
+   if(i===0)for(const n of ch.slice(1))voice(at,2.45,.047,'sine',pitch(n),pitch(n)*1.004,.14)
+   if([0,6,10,14].includes(i)&&(drums||i===0)){const bass=pitch(ch[0]+(i===10?7:i===14?12:0));voice(at,i===0?.65:.34,.18,'sine',bass,bass,.015);voice(at,.25,.064,'sine',bass*2)}
+   if(drums&&(i===0||i===10||live&&[3,8,14].includes(i)))voice(at,.28,.24,'sine',115,46,.009)
+   if(drums&&(i===4||i===12)){voice(at,.2,.085,'bandpass',920,920,.011);voice(at,.14,.055,'sine',190,130,.01)}
+   if(drums&&(i%2===0||live))voice(at,i===14?.13:.052,i%4===2?.042:.019,'bandpass',1450,1450,.012)
+   const index=lead[(i+(bar%2?5:0))%16]
+   if(index&&(live||bar%2===0||i>=8)){const f=pitch(ch[index]);voice(at,.5,.072,'sine',f,f,.032);voice(at+.28,.43,.018,'sine',f,f,.04)}
+   if(live&&i%2===1)voice(at,.16,.03,'triangle',pitch(ch[1+i%4]-12),undefined,.019)
+  }
+  // The title lands on the beat and rings out.
+  voice(TITLE,1.3,.3,'sine',105,38,.006)
+  for(const n of [38,50,57,62,65,69])voice(TITLE,7,n<45?.17:.06,'sine',pitch(n),undefined,.02)
+  return x.startRendering()
+ }
+ function makeEffects(){
+  const {x,voice,bed}=studio(1450)
+  // Rain outside, and softer on the van roof.
+  bed('bandpass',1100,[[0,0],[.5,.11],[5.8,.11],[6.2,.035],[15.3,.035],[15.7,.11],[20.7,.11],[21.2,.018],[27.8,.018],[28.2,.1],[32.8,.1],[33.2,0]])
+  // The van: a low rumble, not a buzz.
+  bed('lowpass',120,[[0,0],[.6,.14],[5.8,.14],[6.2,.17],[15.3,.17],[16.6,.11],[17.7,0]])
+  bed('sine',52,[[0,0],[.6,.07],[15.3,.08],[16.6,.05],[17.7,0]])
+  voice(16.75,.5,.06,'bandpass',1200,undefined,.12)
+  voice(17.95,.28,.3,'lowpass',380);voice(18.02,.22,.14,'sine',95,55)
+  voice(18.55,.3,.16,'lowpass',420,undefined,.03)
+  for(let i=0;i<8;i++)voice(18.2+i*.23,.13,.3,'lowpass',460)
+  for(let i=0;i<19;i++)voice(21.3+i*.23,.12,.26,'lowpass',520)
+  voice(25.8,.2,.2,'lowpass',600)
+  bed('bandpass',760,[[25.85,0],[26,.12],[27.7,.12],[27.95,0]])
+  bed('triangle',150,[[25.85,0],[26.05,.035],[27.7,.035],[27.95,0]],f=>{f.setValueAtTime(95,25.85);f.linearRampToValueAtTime(150,26.3)})
+  // One siren, rising and falling smoothly as the cars pass.
+  bed('sine',560,[[27.9,0],[28.8,.05],[31,.085],[32.7,.06],[33.2,.022],[35.4,.02],[TITLE-.1,0]],f=>{f.setValueAtTime(560,27.9);for(let i=0;i<7;i++){f.linearRampToValueAtTime(860,28.55+i*1.3);f.linearRampToValueAtTime(560,29.2+i*1.3)}})
+  bed('lowpass',130,[[28,0],[28.4,.18],[32.6,.18],[33,0]])
+  voice(28.55,.07,.09,'bandpass',1300);voice(32.5,.07,.09,'bandpass',1300)
+  for(let i=0;i<5;i++)voice(33.2+i*BEAT,.42,.055,'triangle',659)
+  voice(TITLE,.8,.34,'lowpass',260,undefined,.006)
+  return x.startRendering()
+ }
+ let tracks=null,ac=null,startedAt=0,job=false
+ const makeTracks=()=>tracks??=Promise.all([makeMusic(),makeEffects()])
+ async function openSound(){
+  let prefs={music:38,fx:52,mute:false};try{Object.assign(prefs,JSON.parse(localStorage.getItem('heist-havoc.mix.v1')))}catch{}
+  const Audio=window.AudioContext||window.webkitAudioContext;if(!Audio||!window.OfflineAudioContext||prefs.mute)return
+  ac=new Audio();const mine=ac
+  const list=await makeTracks();if(ac!==mine)return
+  await mine.resume().catch(()=>{});if(ac!==mine)return
+  // 1.4 matches how loud the game plays its own sounds.
+  const at=mine.currentTime+.06,from=now;startedAt=at-from
+  list.forEach((buffer,i)=>{const src=mine.createBufferSource(),level=mine.createGain();src.buffer=buffer;level.gain.value=1.4*(i?prefs.fx:prefs.music)/100;src.connect(level);level.connect(mine.destination);src.start(at,from)})
+ }
+ // ---- Running it ----
+ function frame(time){
+  if(!on)return
+  now+=Math.min(.1,(time-last)/1000);last=time
+  // The sound is the clock. The picture follows it.
+  if(ac?.state==='running'){const gap=ac.currentTime-startedAt-now;if(Math.abs(gap)>.05)now=Math.max(0,now+gap)}
+  // The job comes first: stop if the wave starts or the job closes behind it.
+  if(now>=END||job&&(running||!inJob))return stop()
+  paint();requestAnimationFrame(frame)
+ }
+ function stop(){
+  if(!on)return
+  on=false;window.cinemaOn=false;tracks=null;if(ac){ac.close().catch(()=>{});ac=null}
+  if(box.open)box.close()
+  const f=whenDone;whenDone=null;f?.()
+ }
+ async function start(after){
+  if(on)return
+  on=true;job=inJob;window.cinemaOn=true;now=0;shown=-1;whenDone=after
+  box.showModal();paint();line.textContent='Loading…'
+  const run=whenDone
+  await Promise.race([openSound().catch(()=>{ac=null}),new Promise(r=>setTimeout(r,4000))])
+  if(!on||whenDone!==run)return
+  line.textContent='';shown=-1
+  last=performance.now();requestAnimationFrame(frame)
+ }
+ box.addEventListener('close',()=>{if(!box.open)stop()})
+ box.addEventListener('cancel',e=>{e.preventDefault();stop()})
+ box.querySelector('button').onclick=stop
+ // Keys go to the intro alone, so Space can never ready up the job behind it.
+ addEventListener('keydown',e=>{if(!on)return;e.stopImmediatePropagation();if(['Space','Enter','Escape'].includes(e.code)){e.preventDefault();if(!e.repeat)stop()}},true)
+ addEventListener('keyup',e=>{if(on){e.stopImmediatePropagation();if(e.code==='Space')e.preventDefault()}},true)
+ document.addEventListener('visibilitychange',()=>{if(ac)document.hidden?ac.suspend():ac.resume()})
+ return {start,stop,tracks:makeTracks,get on(){return on},at(s){now=s;paint()}}
+})()
+// Plays the first time anyone in the party starts Union Bank. Guests say whether they have seen it when they ready up.
+const introDue=()=>mission===0&&(!profile.introSeen||!!room?.host&&room.ready&&room.players.some(p=>p.wantsIntro))
+function playIntro(){
+ profile.introSeen=true;save()
+ cinema.start(()=>{until=Math.max(until,t+9)})
+}
 // Online co-op for two to four players. Everyone runs this same screen. The host's copy decides everything.
 // Guests draw the game themselves from the state the host sends 20 times a second.
 // Every click or button that changes the job goes through act(). A guest's are sent
@@ -9043,7 +9440,7 @@ function readSave(o,nested=false){
  // Keep one inactive slot inside the existing account record. Never nest a pair.
  const pairData=!nested&&o.otherSlot?{saveSlot:o.saveSlot===2?2:1,otherSlot:readSave(o.otherSlot,true)}:{}
  return {...pairData,v:2,season,modeStats:readModeStats(o),home:readHome(o.home),career:readCareer(o.career),cash:o.cash+monitorRefund(o.specials),mapCash:amount(o.mapCash)?o.mapCash:0,owned:mine,bring,classes,specials,tools:fixedSlots(Array.isArray(o.tools)?o.tools:[],specials,maxSpecials),
-  trees:treeVersion,freeReset:freeResets(o),pair:o.pair==='hunting'?'hunting':'gun',starter:starterClasses.includes(o.starter)&&mine.includes(o.starter)?o.starter:undefined,card:readCard(o.card),name:cleanName(o.name),best:jobs.map((_,i)=>amount(o.best?.[i])?o.best[i]:0)}
+  trees:treeVersion,freeReset:freeResets(o),introSeen:o.introSeen===true,pair:o.pair==='hunting'?'hunting':'gun',starter:starterClasses.includes(o.starter)&&mine.includes(o.starter)?o.starter:undefined,card:readCard(o.card),name:cleanName(o.name),best:jobs.map((_,i)=>amount(o.best?.[i])?o.best[i]:0)}
 }
 const savesBox=$('#saves'),oldSaveKey=saveKey+'.before-move'
 const slotSummary=p=>cashText(p.cash)+', '+(p.mapCash?cashText(p.mapCash)+' map cash, ':'')+p.owned.length+' classes, best level '+Math.max(...p.owned.map(k=>p.classes[k].level))
@@ -9841,7 +10238,7 @@ function receive(r,d,p){
   if(d.type==='mark'&&!r.settled&&!p.away)takePing(d,p)
   if(d.type==='perk'&&!p.away)takePick(r,p,d)
  if(d.type==='park'&&!p.away)takePark(r,p,d)
-  if(d.type==='prep'&&d.difficulty===difficulty&&!p.away&&planOpen(r)&&d.site===mission&&(d.site!=='custom'||d.map===maker.key())){p.prep=d.on===true;prepChanged()}
+  if(d.type==='prep'&&d.difficulty===difficulty&&!p.away&&planOpen(r)&&d.site===mission&&(d.site!=='custom'||d.map===maker.key())){p.prep=d.on===true;p.wantsIntro=d.intro===true;prepChanged()}
   if(d.type==='name'){p.name=cleanName(d.name);nameParty(r);send({type:'names',names:r.names});showNames(r)}
   if(d.type==='returned'&&p.away){
    p.team=readTeam(d.crew,p.seat);p.tools=readTools(d.tools);p.card=takeCard(d.card);p.away=false;shareCards()
@@ -9878,6 +10275,7 @@ function receive(r,d,p){
   r.told=0;r.sentAt=-Infinity;r.full=null
   const play=()=>startMission(d.site,!!d.boost,[2,3,4].includes(d.party)?d.party:partySize())
   own?maker.begin(play):play();parking=[0,1,2].includes(d.park)?d.park:null;room.greet=true;bringCash()
+  if(d.intro===true&&d.site===0)playIntro()
   if(late){tip=playerName(1)+' started without you · You have your free starter but no cash';until=9}
  }else if(d.type==='committed'&&r.site!=null&&!paidIn&&r.agreed){
   profile.cash=Math.max(0,profile.cash-totalCost());paidIn=true;save()
@@ -10094,13 +10492,13 @@ function returnToParty(msg=''){
  }
  hub(r.host&&own?10:r.host||r.plan?0:3,msg||(r.host?'Party connected · Pick your next job.':'Party connected · Pick your crew while the host chooses a job.'))
 }
-function startStream(){
+function startStream(intro=false){
  if(!isHost())return
  const r=room
  shared=null;r.planText='';clearPrep(r);r.prepSite=null
  for(const p of r.players){
   p.ack=p.seq;p.say=null;p.bangs=[];p.known.clear();p.sent=null
-  sendTo(p,{type:'start',site:mission,difficulty,...(mission==='custom'?{map:maker.key()}:{}),park:parking,boost:vaultBoost,party:jobParty,tools:p.tools,loadout:[...loadout],buyers:packBuyers(),team:Object.values(p.team).map(packMember)})
+  sendTo(p,{type:'start',site:mission,difficulty,intro,...(mission==='custom'?{map:maker.key()}:{}),park:parking,boost:vaultBoost,party:jobParty,tools:p.tools,loadout:[...loadout],buyers:packBuyers(),team:Object.values(p.team).map(packMember)})
  }
  if(r.clock||r.stream)return
  r.tick=performance.now()
