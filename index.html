@@ -829,9 +829,10 @@ body.partyWaits #hub{padding-bottom:84px}dialog:has(>#waiting:not([hidden])):aft
 #play header #fpSwap{flex:none;width:auto;min-width:0;min-height:0;padding:7px 12px;font:600 12px system-ui,sans-serif;white-space:nowrap}#play header #fpSwap[hidden]{display:none}@media(max-width:1000px){#play header #fpSwap{display:none}}
 </style><script>
 // release.ps1 counts this up with every release. Do not change it by hand.
-const buildNumber=139
+const buildNumber=140
 // The Updates tab, newest first. Every release adds a line here for its own build number, in plain words for players.
 const updates=[
+ [140,'Federal Blacksite',['A new job for everyone. Fight through five sections over 27 waves. Regroup at the gate to move on together.','Override three terminals, carry lab prototypes, open the vault and load the freight lift. Only money in the van pays out.','Each section has its own entrances. Gear stays behind when you leave.']],
  [139,'3D characters and guns',['Everyone in first person is now a solid 3D figure. They walk, turn to face you, aim and fall over.','Every class and police type has its own outfit, and carries the right gun.','Your own gun and hands are 3D too. The Juggernaut’s barrels spin when it fires.']],
  [138,'Better first-person graphics',['First person is sharper, with light from the ceiling lamps, soft shadows, a polished floor that reflects, and glow around bright lights.','Walls and furniture have more detail. Guns have been redrawn, and firing lights up the room.','The pause screen has a new Detail setting. Auto lowers the detail by itself if your computer struggles.']],
  [137,'See everything in first person',['First person now shows everything the map does: shots and sniper lasers, gas and flashbang warnings, the searchlight, the container on the crane, collapsing and breached walls, and the van.','Crew and police show health, armour, marks and stolen bags. Gear, cameras, vests, hidden cash, the bonus and the police scanner all show too.','Warnings from under the map now appear at the top of the view. Your own marks, cover and hits show beside your health.','E also takes a vest and plays the casino’s 777 machine. R changes the bet.']],
@@ -996,7 +997,7 @@ const price={medkit:75,platekit:100,door:150,smg:350,heavy:600,bar:50,cam:50,gun
 // Map size. m is the centre line of the vault and front door, d the height of the side doors.
 // Meridian Trust has two floors side by side in one world, pitch apart. Everywhere else secs is 1.
 const area={w:960,h:480,m:480,d:245,secs:1,pitch:0,span:960}
-const mapSize=i=>i==='custom'?maker.mapSize():i===5?[1600,800,390]:i===4||i>=6&&i<9?[1280,640,325]:[960,480,245]
+const mapSize=i=>i===10?[1280,640,325]:i==='custom'?maker.mapSize():i===5?[1600,800,390]:i===4||i>=6&&i<9?[1280,640,325]:[960,480,245]
 const secAt=x=>area.secs<2?0:Math.max(0,Math.min(area.secs-1,Math.round((x-area.m)/area.pitch)))
 // Stairs and lifts: section and place of the art, then where it leads. Each pair works both ways.
 const bankLinks=[[0,140,6,1,890,6],[0,1140,6,1,170,606],[0,1175,606,1,640,606]]
@@ -1029,6 +1030,7 @@ let viewAt=0
 const viewX=()=>viewAt*area.pitch
 function setArea(w,h,d){
  const m=w/2
+ vaultFront.y=120;['Left','Right','Front'].forEach((name,i)=>doors[i].name=name)
  const secs=mission===7?2:1,pitch=secs>1?1800:0,span=(secs-1)*pitch+w
  Object.assign(area,{w,h,m,d,secs,pitch,span});splits.clear();viewAt=0;buildPortals()
  for(const [v,wide] of [[map,w],[bg,span],[shade,w]])if(v.width!==wide||v.height!==h){v.width=wide;v.height=h}
@@ -1678,7 +1680,8 @@ const jobs=[
  ['Metro Terminal','Challenging','Hold the gaps between carriages to cover all three platforms.',8000,'#ffd257'],
  ['Meridian Trust','Hard','Find the basement keycard to reach the second vault. Use the stairs or lift.',8000,'#8fb8ff'],
  ['Data Centre','Hard','Protect the hacker. Load the hard drive into the van to get paid.',0,'#61f0c8'],
- ['Stormport Freight','Challenging','The crane moves containers between lanes. Leave the marked pad or get crushed.',8000,'#ff9a4d']
+ ['Stormport Freight','Challenging','The crane moves containers between lanes. Leave the marked pad or get crushed.',8000,'#ff9a4d'],
+ ['Federal Blacksite','Very hard','27 waves across five sections. Clear each objective and regroup. Extraction opens in the hangar.',12000,'#6ce4e1']
 ]
 // Vaults open by waves. Clearing a wave opens one lock, and once they are all open each wave packs a bag.
 // `work` runs from 0 to 24 while a vault is shut, split evenly between its locks, then adds `packStep` for each bag.
@@ -1703,6 +1706,7 @@ function opensAfter(){
 }
 // Runs once when a wave is cleared. Returns what happened, for the message.
 function vaultWave(){
+ if(mission===10)return blacksite.finishWave()
  const s=second,deep=s.at==='deep',n=siteLocks(s.at),spot=deep?deepFront.x+49:area.m+76
  if(!inVault()||isData()||siteDone())return ''
  if(siteWork()<24){
@@ -1745,7 +1749,7 @@ const perks=[
  ['park','Paid parking','Choose which door the van parks at. In co-op everyone votes.',200,'Pick the exit'],
  ['decoy','Decoy vault','A fake vault near the front door draws nearby officers’ fire for three seconds each.',400,'Diversion']
 ]
-const perkTab=i=>perks.slice(...[[0,5],[5,10],[10]][i])
+const perkTab=i=>perks.slice(...[[0,5],[5,10],[10]][i]).filter(([id])=>mission!==10||!['tools','drill','cool','escapeIntel','park','decoy'].includes(id))
 let group=0,backupTime=0,forecast=''
 const decoy={x:480,y:385,k:'decoy'}
 const outage=()=>backupTime>0&&!loadout.has('power')
@@ -1960,6 +1964,11 @@ const shotgunReach=120
 const officerDelay=(role,close)=>role==='firearms'?close?1.4:1.25:role==='grenadier'?.9:role==='piercer'?2.1:role==='sniper'?2:role==='boss'?.62:role==='black'?.7:role==='elite'?.75:1.25
 const officerDamage=(role,hits,heavy=false,close=false)=>heavy?65*(levelRules().damage/100):(role==='sniper'||role==='firearms'&&close?28:role==='black'?18:15)*hits
 function officerFor(n,i,statsOnly=false){
+ if(mission===10&&!statsOnly){
+  const o=officerFor(n,i,true),door=blacksite.entry(i,n),[x,y]=entries[gate(door)]
+  return {...o,i,door,x,y,harbor:false}
+ }
+ if(mission===10&&n===27&&i===waveSize(n))return {k:'swat',role:'boss',life:officerLife('swat','boss',policeStrength(n))}
  const harbor=mission===1
  const size=waveSize(n),rank=size-i
  if(i<=eliteCount(n)){
@@ -2012,9 +2021,9 @@ function previewWave(n){
  if(newStage(n,2))rows.push('Breacher · Smashes barricades · Leave orange gas zones')
  if(n===1&&difficulty>=2)rows.push(difficulty===4?'Heavy SWAT leads · Flank the shield team':'Flank the shield team')
  if(newStage(n,3))rows.push('Flank shield teams · Dodge blue flashbang rings')
- if(newStage(n,4))rows.push('Weak wall breach · Medics revive officers')
- if(newStage(n,5))rows.push('Second wall breach · Drones direct pursuit · Use jammers')
- if(stage(n)>5)rows.push(waveSize(n)+' police · '+(newStage(n,6)?'Tactical breach in the south wall':'Flank from the '+((nextWall||flankWall(n)).x<area.m?'left':'right')+' wall and tactical entry'))
+ if(mission!==10&&newStage(n,4))rows.push('Weak wall breach · Medics revive officers')
+ if(mission!==10&&newStage(n,5))rows.push('Second wall breach · Drones direct pursuit · Use jammers')
+ if(mission===10)rows.push("Blacksite · "+waveSize(n)+" police");else if(stage(n)>5)rows.push(waveSize(n)+' police · '+(newStage(n,6)?'Tactical breach in the south wall':'Flank from the '+((nextWall||flankWall(n)).x<area.m?'left':'right')+' wall and tactical entry'))
  if(blackoutWave(n))rows.push(loadout.has('power')?'6s blackout · Cameras backed up':'6s blackout')
  return rows.length?'Wave '+n+'  ·  '+rows.join('  ·  '):''
 }
@@ -2026,6 +2035,7 @@ const tacticalWay=()=>weakWalls[2]?.open&&!weakWalls[2].remaining
 function incoming(){
  if(isGuest())return scanned
  if(escape||done||!(loadout.has('scan')||mission===1&&countSafe.open))return null
+ if(mission===10&&!running&&blacksite.boundary())return null
  const n=running?w:w+1,wall=running?breach:nextWall
  const key=[mission,n,running,left,aimsLow(),policeFor,weakWalls.indexOf(wall),weakWalls[2]?.open,...openings().map(d=>d.remaining||0)].join()
  if(key===scanKey)return scanned
@@ -2061,7 +2071,7 @@ function drawIncoming(){
   const wall=typeof spot==='string'?weakWalls[spot[1]]:null,d=wall||doors[spot]
   if(!d||secAt(d.x)!==viewAt)continue
   const off=viewX(),wide=27*z,tall=36*z,cols=Math.min(4,units.length),rows=Math.ceil(units.length/4)
-  const x=Math.max(off+20,Math.min(off+area.w-20-cols*wide,d.x-cols*wide/2)),y=(wall?d.y-14:d.y-68)-rows*tall
+  const x=Math.max(off+20,Math.min(off+area.w-20-cols*wide,d.x-cols*wide/2)),y=mission===10&&d.y<130?d.y+28:(wall?d.y-14:d.y-68)-rows*tall
   units.forEach(([type,k,n],i)=>{
    const px=x+i%4*wide,py=y+Math.floor(i/4)*tall,danger=!plainPolice.includes(type)
    c.save();c.translate(px,py);c.scale(z,z)
@@ -4186,6 +4196,7 @@ const vaultName=at=>isData()?'computer':mission===7?(at==='deep'?'second vault':
 const tripName=to=>to==='safe'?side().tag.toLowerCase()+' job':to==='hid'?'hidden vault':vaultName(to)
 // Send the safecracker to a job, to packed bags or to a spot on the floor. Anyone in the party can do it.
 function sendBase(to,p){
+ if(mission===10&&!escape)return
  const s=second,who=crackerName()
  if(escape||done||base.aboard||!['main','deep','safe','hid','bags','out'].includes(to))return
  if(to==='deep'&&mission!==7)return
@@ -4294,7 +4305,7 @@ function pathLine(a){
  for(const p of a.path){c[secAt(p.x)===secAt(q.x)?'lineTo':'moveTo'](p.x,p.y);q=p}
 }
 const linkAt=p=>portals.find(d=>Math.abs(p.x-d.ax)<36&&(d.ay<100?p.y<48:p.y>area.h-42))
-const onVault=(p,off)=>Math.abs(p.x-off-area.m)<69&&p.y<112
+const onVault=(p,off)=>mission===10?dist(p,vaultFront)<35:Math.abs(p.x-off-area.m)<69&&p.y<112
 // Clicks that only make sense on the linked map. Returns true once the click is used up.
 function clickSection(p){
  if(area.secs<2||mode||aim)return false
@@ -4372,6 +4383,7 @@ function throwsFor(n){
 }
 // The wall for a wave is picked when the wave before it ends, so the forecast can name it.
 function pickWall(n){
+ if(mission===10)return null
  const available=weakWalls.filter(p=>!p.open&&(!p.tactical||stage(n)>=6))
  return stage(n)<4?null:available.length?oneOf(available):flankWall(n)
 }
@@ -4636,6 +4648,7 @@ function setCrate(i){
 const lanesOpen=()=>[...entries.map(([x,y])=>({x,y})),safeSpot,{x:370,y:120},{x:640,y:110}].every(p=>route(p,vaultFront).length)
 // A new barricade must leave a way through wherever the container lands next.
 function lanesHold(){
+ if(mission===10)return blacksite.routes()
  if(!crane)return true
  const now=crane.at,ok=[null,0,1,2,3,4,5].every(i=>{setCrate(i);return lanesOpen()})
  setCrate(now)
@@ -4890,7 +4903,7 @@ function planRaids(){
  const deny=raidEvents.deny,target=w+2
  raid.plan=[]
  if(blockadeWave===w)raid.plan.push({id:'deny',at:0})
- if(target>=deny.from&&(!blockadeWave||target-blockadeWave>deny.rest)&&Math.random()<eventChance(deny))blockadeWave=target
+ if(mission!==10&&target>=deny.from&&(!blockadeWave||target-blockadeWave>deny.rest)&&Math.random()<eventChance(deny))blockadeWave=target
  blockadeWarning=loadout.has('escapeIntel')&&blockadeWave>w?blockadeWave:0
  for(const id of mixed(Object.keys(raidEvents))){
   const e=raidEvents[id]
@@ -4991,7 +5004,7 @@ let jammed=0,cache=null,chopper=null,schedule=[],seen=new Set(),banner=null
 const announce=(title,text,good)=>{banner={title:forSite(title).replace('SAFECRACKER',isData()?'HACKER':'SAFECRACKER'),text:forSite(text),good,until:t+3.2}}
 const eventList={
  // Only while police are still to come, so there is always time to clear it.
- jam:{ready:()=>inVault()&&siteWork()<24&&left>2&&!loadout.has('cool')&&!incapacitated(base),run(){
+ jam:{ready:()=>mission!==10&&inVault()&&siteWork()<24&&left>2&&!loadout.has('cool')&&!incapacitated(base),run(){
   jammed=12;announce('DRILL JAMMED','Click the drill to clear it · No lock opens while it is stuck')
  }},
  cache:{ready:()=>(isData()||packedBags()<bagCount)&&crew.length>0&&!cache,run(){
@@ -5167,6 +5180,11 @@ const boarded=()=>escape?escape.aboard.length+(base.aboard&&!base.lost?1:0):0
 // Surviving crew can escape even from a locked vault. `lost` goes with `aboard`,
 // so police, drawing and healing already leave them out.
 function loseCracker(){
+ if(mission===10&&!escape&&crew.length){
+  base.path=[];base.caseId=null;base.freight=0
+  base.lost=base.aboard=true;hp=0;jailed++;if(sel===base)sel=null
+  note('Safecracker down · Your crew can finish the job');return true
+ }
  if(!crew.length&&!escape?.aboard.length)return false
  base.lost=true;hp=0;jailed++;votes={}
  if(!escape)startEscape()
@@ -5183,21 +5201,25 @@ function resetEscape(){
  escape=null;base.x=vaultFront.x;base.y=70;base.path=[];base.bags=0;base.cargo=[];base.want=null;base.recovering=base.helping=base.aboard=base.toVan=base.lost=false;delete base.view
 }
 function startEscape(){
+ if(mission===10&&!blacksite.exitReady())return
  if(escape||done||!w)return
  if(slots)leaveSlots()
  const early=running,from=inVault()?{...siteFront()}:{x:base.x,y:base.y}
  const open=[0,1,2].filter(i=>floor(exits[i])&&route(from,exits[i]).length)
- const side=open.includes(parking)?parking:oneOf(open.length?open:[2])
+ const side=mission===10?2:open.includes(parking)?parking:oneOf(open.length?open:[2])
  // Whoever is still outside comes in with the escape squads instead.
  votes={};left=0;planned=[];breach=null;hazards=[];clearEvents();dropTool()
  clearDoor(doors[side])
  if(isData())lootBags=netLoot()?[netLoot()]:[]
  const piles={vault:lootBags.slice(),deep:second.bags.slice(),safe:safeBags.map(value=>({value})),hid:hidden.bags.slice()}
  const waiting=Object.values(piles).reduce((n,p)=>n+p.length,0),count=waiting+loose.length+(base.bags||0)+crew.reduce((n,a)=>n+(a.bags||0),0)+cops.filter(a=>a.life>0&&a.swag!=null).length
- escape={side,zone:exits[side],door:doors[side],early,arrive:early?0:3,gunner:partyHas('garage'),left:30+([0,0,0,0,10,20,10,20,20,10][mission]??maker.vanTime()[0])+Math.max(0,Math.ceil(count/carryMax)-1)*([20,20,20,20,30,40,30,30,30,20][mission]??maker.vanTime()[1])+Math.ceil(second.bags.length/carryMax)*15,
+ escape={side,zone:exits[side],door:doors[side],early,arrive:early?0:3,gunner:partyHas('garage'),left:30+([0,0,0,0,10,20,10,20,20,10,0][mission]??maker.vanTime()[0])+Math.max(0,Math.ceil(count/carryMax)-1)*([20,20,20,20,30,40,30,30,30,20,0][mission]??maker.vanTime()[1])+Math.ceil(second.bags.length/carryMax)*15,
   next:early?4:.5,squads:0,total:netLoot(),banked:0,safeLoaded:0,piles,waiting,safeLeft:safeBags.length,deepLeft:second.bags.length,hidLeft:hidden.bags.length,count,loaded:0,lost:0,aboard:[],ground:loose}
  loose=[]
- if(Math.random()<lateChance){escape.hold=lateBy();escape.arrive=3}
+ if(mission===10){
+  escape.door={x:540,y:548,name:'Hangar'};escape.zone={x:540,y:482}
+  escape.left=90+Math.ceil(count/carryMax)*26
+ }else if(Math.random()<lateChance){escape.hold=lateBy();escape.arrive=3}
  escape.unspent=money
  for(const p of friends()){p.unspent=p.money;p.money=0}
  money=0;running=true;timer=0
@@ -5208,6 +5230,7 @@ function startEscape(){
  for(const a of crew){a.fought=true;a.cargo??=[];a.bags??=0;a.want=null;a.fetch='vault';a.toVan=a.helping=a.toSafe=a.recovering=false}
  for(const a of cops){a.replan=0;a.reserve=null}
  if(!base.lost)fetchBags(base)
+ if(mission===10)return announce('EXTRACTION','Haul bags from Lift F1 to the van · Only loaded bags pay',true)
  announce('VAN AT THE '+doors[side].name.toUpperCase()+' DOOR',escape.waiting?'Click Haul bags or send a crew member to the vault':isData()&&base.bags?'The hacker has the hard drive · Cover them all the way to the van':'Get your crew aboard before the van leaves',true)
 }
 function sendToVan(a,repeat=false){
@@ -5359,7 +5382,7 @@ function objective(a){
 }
 function escapeSquad(){
  const harbor=mission===1,size=Math.min(policeRoom(),Math.round((stage(w)<4?2:3)*(1+(partyCrowd[policeFor-1]-1)*Math.min(1,(pace(w)-1)/2))))
- const sides=[0,1,2].filter(i=>i!==escape.side&&!doors[i].remaining)
+ const sides=mission===10?blacksite.open():[0,1,2].filter(i=>i!==escape.side&&!doors[i].remaining)
  for(let i=0;i<size;i++){
   const n=escape.squads++,k=stage(w)>=3&&(n%3===2||upgradePatrol(w,n))?'swat':'cop',door=sides[n%sides.length],[x,y]=entries[door]
   enterOfficer({i:-1-n,k,role:'',escort:false,life:officerLife(k,'',policeStrength(w)),x,y,harbor,door})
@@ -6233,16 +6256,18 @@ const sideJobs=[
  ['Freight','Intercept a valuable shipment','Rare cargo',1090,315,1250,20],
  ['Safe','Crack the cash room safe','Bearer bonds',282,66,500,15],
  ['Servers','Bring backup servers online','Master key',90,150,0,30],
- ['Cargo','Break into the bonded cargo','Smuggled ruby',832,365,1250,20]
+ ['Cargo','Break into the bonded cargo','Smuggled ruby',832,365,1250,20],
+ ['Prototypes','Recover all three lab cases','Classified prototype',1030,133,5000,1]
 ].map(([tag,task,prize,x,y,pay,time])=>({tag,task,prize,x,y,pay,time}))
 let safePay,safeTime
 // Custom maps have no side job yet. Its spot sits on the vault front, so route checks still pass, and it counts as done.
 const noSide={none:true,tag:'',task:'',prize:'',get x(){return vaultFront.x},get y(){return vaultFront.y},pay:0,time:1}
-const side=()=>sideJobs[mission]??noSide
+const side=()=>mission===10?noSide:sideJobs[mission]??noSide
 const sideWave=(i=mission)=>Math.max(i===6?2:1,[1,3,5,7,10][difficulty])
 const sideLocked=()=>sideWave()>1&&w<sideWave()
 const sideValue=()=>Math.round(safePay*rewardScale(jobParty)*bestOnJob('loot'))
 function sideBrief(i){
+ if(i===10)return '<p class="bonus"><b>Lab prototypes +'+cashText(Math.round(5000*rewardScale(partySize())))+'</b> · Three cases in Research</p>'
  const o=sideJobs[i]
  const detail=['3 boxes · Pack one at a time','Files reveal later squads','Slower haul','Expect a police raid','Hacker works twice as fast','2 paintings · Pack one at a time','Freight arrives on wave '+sideWave(i),'Second vault holds up to '+cashText(secondPay*rewardScale(partySize()))+' more','3 servers · +15% pay for each one online','Beside the crane timer'][i]
  const report=profile.home.briefing?'<p class="intel">Intel · '+(6+[0,2,4,2,4,6,2,3,3,2][i])+' police on wave 1 · '+(i===1?'3 doors':'2 doors')+'</p>':''
@@ -6651,6 +6676,7 @@ $('#door').onclick=()=>{
 function installDoor(p){
  if(running)return
  const d=openings().find(d=>onDoor(p,d))
+ if(mission===10&&(!blacksite.open().includes(doors.indexOf(d))||blacksite.open().length<2))return note('Keep one active entrance open')
  if(!d)return note('Click a highlighted door or breach · Right-click cancels')
  if(openings().some(d=>d.remaining))return note('Only one door barrier at a time')
  if(money<price.door)return note('Need '+cashText(price.door)+' in job cash')
@@ -6665,7 +6691,7 @@ function installDoor(p){
 function drawDoors(){
  for(const d of openings()){
   if(!d.remaining&&mode!=='door')continue
-  const front=d.open||d.name==='Front',wide=d.open?68:front?72:52,at=d.open?area.h-17:d.y
+  const front=d.open||d.name==='Front'||mission===10&&(d.y<85||d.y>565),wide=d.open?68:front?72:52,at=d.open?area.h-17:d.y
   const selected=mouse&&onDoor(mouse,d)
   c.save();c.translate(d.x,at)
   if(!front)c.rotate(Math.PI/2)
@@ -6817,7 +6843,7 @@ let loose=[],piled=null,takenBags=0,takenCash=0
 const bagsOnFloor=()=>escape?escape.ground:loose
 const bagWorth=v=>v?.value??v
 const pileList=()=>({vault:lootBags,deep:second.bags,safe:safeBags,hid:hidden.bags})
-const inPile=k=>piled?piled[k]:pileList()[k].length
+const inPile=k=>mission===10&&!escape?0:piled?piled[k]:pileList()[k].length
 const carriedCash=a=>(a.cargo||[]).reduce((n,v)=>n+bagWorth(v),0)
 // The packed bags under the pointer before the escape: one on the floor, or a whole pile.
 function bagsAt(p){
@@ -7262,6 +7288,7 @@ map.onmousedown=e=>{
  if(e.button===1){e.preventDefault();map.onmousemove(e);return pingHere(mouse)}
  if(e.button!==0)return
  map.onmousemove(e);until=0;jamPick=null
+ if(mission===10&&!escape&&!mode&&!aim&&!crewAt(mouse)){const i=blacksite.doorAt(mouse);if(i>=0)return act('sectionDoor',null,i)}
  if(jammed&&!mode&&!aim&&Math.hypot(mouse.x-siteOff()-area.m-13,mouse.y-62)<48)return act('drill')
  if(linking){
   const lead=crew.filter(a=>dist(a,mouse)<20).sort((a,b)=>dist(a,mouse)-dist(b,mouse))[0]
@@ -7430,6 +7457,10 @@ function orderMove(a,p){
  a.toVan=a.helping=a.toSafe=a.recovering=false;a.want=null;a.path=path;if(a.lead)a.lead=null
 }
 function clickMap(p){
+if(mission===10&&!escape){
+ if(blacksite.busy())return
+ if(!mode&&!aim&&!crewAt(p)&&(sel?.who||sel===base&&!crew.length)&&blacksite.order(p,sel))return
+}
 if(specialIds.includes(mode)&&!jobTools().includes(mode))return note('That special is not equipped')
 if(kits[mode])return useKit(p)
 if(equipment[mode]&&mode!=='fort')return placeDevice(p)
@@ -7452,7 +7483,7 @@ if(aim){
  sel=aim;cameras.push(sel);spendJob(price.cam);aim=mode=null;return
 }
 // Click packed bags to send whoever is selected for them. While a vault still has work left, the safecracker goes there to work.
-if(!escape&&!mode&&!aim&&sel&&sel.k!=='cam'&&!(acting?acting.hit:crewAt(p)||onBase(p))){
+if(mission!==10&&!escape&&!mode&&!aim&&sel&&sel.k!=='cam'&&!(acting?acting.hit:crewAt(p)||onBase(p))){
  const bags=bagsAt(p),off=secAt(p.x)*area.pitch,at=off?'deep':'main'
  if(sel===base&&onVault(p,off)&&(!bags||!siteDone(at)))return sendBase(at)
  if(bags)return sel===base?sendBase('bags',p):takeBags(sel,p)
@@ -7466,7 +7497,7 @@ if(mission===0&&hidden.open&&!mode&&!aim&&(sel?.who||sel===base)&&!crew.some(a=>
 if(escape){
  mode=null
  if(sel&&sel.k!=='cam'&&(dist(p,escape.door)<48||dist(p,escape.zone)<26)){sendToVan(sel,sel===base);return}
- if(sel&&sel.k!=='cam'&&leftAt('vault')&&Math.hypot(p.x-area.m,p.y-56)<55){
+ if(sel&&sel.k!=='cam'&&leftAt('vault')&&(mission===10?dist(p,vaultFront)<45:Math.hypot(p.x-area.m,p.y-56)<55)){
   fetchBags(sel,'vault');note('Collecting bags at the vault');return
  }
  if(sel&&sel.k!=='cam'&&leftAt('deep')&&Math.hypot(p.x-area.pitch-area.m,p.y-56)<55){
@@ -7562,6 +7593,7 @@ const decision=$('#decision')
 let pendingDecision=null
 
 function chooseAction(kind){
+ if(mission===10&&kind==='escape'&&!escape)return note(blacksite.hint())
  if(decision.open||done)return
  if(kind==='escape'&&denied())return note('Extraction denied · Clear the wave first')
  if(w&&!running&&kind==='go')skipAutoReady()
@@ -7593,7 +7625,7 @@ const sittingOut=()=>coop()&&w>0&&!voters().includes(seatOf())
 function settleVotes(){
  if(!isHost()||!inJob||done||!w||halted())return
  const agreed=kind=>voters().every(seat=>votes[seat]===kind)
- if(!escape&&!denied()&&agreed('escape'))startEscape()
+ if(mission!==10&&!escape&&!denied()&&agreed('escape'))startEscape()
  else if(!escape&&!running&&agreed('go'))nextWave()
  else if(escape&&canDrive()&&agreed('drive')){votes={};driveOff()}
 }
@@ -7640,7 +7672,7 @@ function drawVote(){
  const seats=[...voters()].sort(),yes=seats.filter(seat=>votes[seat]===kind),no=seats.filter(seat=>votes[seat]!==kind)
  const who=yes.map(seat=>seat===me?'You':playerName(seat)),names=who.length>1?who.slice(0,-1).join(', ')+' and '+who.at(-1):who[0]||'Someone'
  const want=who.length>1||who[0]==='You'?' want to ':' wants to '
- const title={escape:names+want+'escape',drive:names+want+'drive off',back:names+want+'leave setup',start:yes.length+' of '+seats.length+' ready for wave 1',go:yes.length+' of '+seats.length+' ready for wave '+(w+1)}[kind]
+ const title={escape:names+want+'escape',drive:names+want+'drive off',back:names+want+'leave setup',start:yes.length+' of '+seats.length+' ready for wave 1',go:yes.length+' of '+seats.length+(mission===10&&blacksite.boundary()?' ready · '+blacksite.button():' ready for wave '+(w+1))}[kind]
  const ask=mustVote?{escape:'Press Agree to escape',drive:'Press Agree to drive off',back:'Press Agree to leave',start:'Press Space to ready up',go:'Press Space to ready up'}[kind]:'Waiting for '+no.map(playerName).join(', ')
  const clock=kind==='drive'&&escape?escapeMessage().split('  ·  ')[0]:'',key=[title,ask,clock,yes,seats.map(playerName)].join('|')
  if(bar.dataset.vote===key)return true
@@ -7674,6 +7706,7 @@ autoButton.onclick=()=>{
  autoButton.blur()
 }
 function autoAllowed(){
+ if(mission===10&&blacksite.boundary())return false
  return inJob&&!done&&w>0&&!running&&!escape&&!halted()&&!sittingOut()&&
   (!coop()||!votes[seatOf()]&&!Object.values(votes).includes('escape'))
 }
@@ -7698,6 +7731,7 @@ function drawAutoReady(){
 }
 $('#go').onclick=()=>chooseAction(escape?(base.aboard&&!canHaul()?'drive':'haul'):w?'go':'start')
 function nextWave(){if(escape||running)return
+ if(mission===10&&blacksite.boundary())return blacksite.cross()
  if(w===0){
   if(profile.cash<totalCost())return note('Insufficient stash · Return to missions')
   profile.cash-=totalCost();paidIn=true;save()
@@ -7710,7 +7744,8 @@ function nextWave(){if(escape||running)return
  timer=0;aim=mode=null
  if(bossWave(w))return tell('Armoured commander · '+bossHP()+' HP · Focus your fire')
  const wall=breach?' · Watch the '+(breach.x<area.m?'left':'right')+' wall':''
- if(eliteWave(w))return tell('Elite squad · '+['Two','Three','Four'][eliteCount(w)-2]+' heavy SWAT at the '+doors[officerFor(w,1).door].name+' door'+wall)
+ if(eliteWave(w))return tell('Elite squad · '+['Two','Three','Four'][eliteCount(w)-2]+' heavy SWAT at the '+doors[gate(officerFor(w,1).door)].name+' door'+wall)
+ if(mission===10)return tell(blacksite.hint())
  if(newStage(w,6))return tell('Tactical team · Watch the third wall')
  if(w>2)return tell('Wave '+w+(newStage(w,3)?' · Armoured SWAT and shields incoming':newStage(w,4)?' · Drones mark exposed crew':'')+wall)
  tell(mission===1?w===1?'All three entrances active':'More police entering the lobby':w===1?'Safecracker working · Cover both side entrances':'Watch the main entrance too!')
@@ -7731,7 +7766,7 @@ function finish(bust){
  const pay=gross-friends().length*friendShare(gross)
  const returned=bust?insurancePay():escape?escape.unspent:0,refund=!bust&&escape?crewRefund(1):0
  profile.cash+=pay+returned+refund;profile.best[mission]=Math.max(pay,profile.best[mission])
- const end={objective:!bust&&gross>0&&(isData()?driveFull():siteDone('main')),taken:takenBags,takenCash,used:deployments[1],cleared:Math.max(0,w-((escape?escape.early:running)?1:0)),prize:isData()?countSafe.open&&!bust:countSafe.open&&!!countSafe.bags&&escape?.safeLoaded===countSafe.bags,title:bust?1:escape&&!jailed&&escape.loaded===escape.count&&!takenBags?2:clearedFive?3:4,wave:w,jailed,stake,returned,refund,upgrades:upgradeCost(),vaultGross:vaultGross(),bonusLoot,net:netLoot(),gross,bags:!!escape,loaded:escape?.loaded||0,count:escape?.count||0}
+ const end={objective:!bust&&gross>0&&(mission===10?blacksite.exitReady():isData()?driveFull():siteDone('main')),taken:takenBags,takenCash,used:deployments[1],cleared:Math.max(0,w-((escape?escape.early:running)?1:0)),prize:mission===10?!bust&&blacksite.prize()&&escape?.loaded===escape?.count:isData()?countSafe.open&&!bust:countSafe.open&&!!countSafe.bags&&escape?.safeLoaded===countSafe.bags,title:bust?1:escape&&!jailed&&escape.loaded===escape.count&&!takenBags?2:clearedFive?3:4,wave:w,jailed,stake,returned,refund,upgrades:upgradeCost(),vaultGross:vaultGross(),bonusLoot,net:netLoot(),gross,bags:!!escape,loaded:escape?.loaded||0,count:escape?.count||0}
  recordJob(end,pay,mission);closeJob(bust?'bust':clearedFive?'clear':'cash')
  settleRoom(gross,end);showResults(end,pay)
 }
@@ -7797,7 +7832,7 @@ const capacity=(party=jobParty)=>(loadout.has('bags')?750:500)*rewardScale(party
 const packedBags=()=>Math.max(0,Math.min(bagCount,Math.floor((work-24+1e-9)/packStep)))
 
 const mainGross=()=>Math.min(vaultLimit,packedBags()*capacity())
-const vaultGross=()=>isData()?Math.round(hack.gross):mainGross()+secondGross()+hidGross()
+const vaultGross=()=>mission===10?blacksite.gross():isData()?Math.round(hack.gross):mainGross()+secondGross()+hidGross()
 // The most both vaults can add. The second one only counts once it has been started.
 const vaultTop=()=>vaultLimit+(second.work?second.limit:0)+(hidden.open?hidden.limit:0)
 const netLoot=()=>Math.round(earned/200)
@@ -7830,6 +7865,7 @@ function seesDecoy(a){
 const crewPace=a=>94*skillSpeed(a.who)*bagPace(a)
 function step(dt){
 t+=dt
+if(mission===10&&!escape)blacksite.tick(dt)
 for(let a of crew)if(!pinned(a))walk(a,crewPace(a)*dt)
 if(fall)fallStep(dt)
 if(slots)tickSlots()
@@ -7865,7 +7901,7 @@ for(const a of crew)if(specialists[a.k])specialistStep(a,dt)
 const waitingForBreach=breach&&!breach.open&&waveSize(w)-left===4
 if(left&&!waitingForBreach&&(timer-=dt)<=0&&policeRoom()>0){
  sendOfficer()
- timer=entryDelay(w)
+ timer=entryDelay(w)*(mission===10?blacksite.delay():1)
 }
 // The safecracker only reacts to a threat he can see himself.
 const threat=cops.filter(a=>a.life>0&&!(a.frozenUntil>t)&&dist(a,base)<=125&&canSpot(base,a))
@@ -7956,7 +7992,7 @@ a.moving=a.x!==xBefore||a.y!==yBefore
 }
 if(cops.some(a=>a.gone))cops=cops.filter(a=>!a.gone)
 if(hp<=0&&!base.lost&&!loseCracker()){hp=0;jailed++;finish(true)}
-else if(base.lost&&!crew.length&&!escape.aboard.length)finish(true)
+else if(base.lost&&!crew.length&&!escape?.aboard.length)finish(true)
 else if(!escape&&!left&&!cops.length){const vaultText=vaultWave();packHidden();for(const d of openings())d.remaining=Math.max(0,(d.remaining||0)-1);base.defending=false;for(const p of [...crew,base])p.blind=p.gassed=p.downUntil=0;hazards=hazards.filter(h=>h.lastWave>w&&h.delay<=0);downed=[];clouds=[];sightVersion++;running=false;backupTime=0;clearEvents();if(mission===0&&w>=10&&!hidden.open){hidden.open=true;announce('HIDDEN VAULT','A second vault is open in the top right · Leave someone beside it to pack',true)}for(let a of crew)waveSurvived(a)
  save()
  if(loadout.has('med'))for(const a of [...crew,base]){const short=a===base?80-hp:a.top*.8-a.life;if(short>0)heal(a,short)}
@@ -7990,12 +8026,12 @@ drawWalls()
 if(crate)crateArt(cranePose(crane.at),0)
 drawVisibility()
 if(crane)drawCraneFloor()
-vault()
+if(mission===10)blacksite.draw();else vault()
 if(mission===3&&!escape)drawSlots()
 for(const box of barriers)drawBarrierHP(box)
-drawSafe()
+if(mission!==10)drawSafe()
 drawVests()
-drawParking()
+if(mission!==10)drawParking()
 drawDoors()
 drawDevices()
 if(loadout.has('decoy')){
@@ -8015,7 +8051,7 @@ const intelLine=advanceWarning+(running?messages.join('   /   '):(gasDuringBreak
 const alerting=banner&&banner.until>t&&(running||banner.title==='JACKPOT')
 $('#report').classList.toggle('alert',!!alerting&&!banner.good)
 $('#report').classList.toggle('good',!!alerting&&!!banner.good)
-const reportText=(alerting?banner.title+'  ·  '+banner.text:'')||intelLine||(running?'Wave '+w+' in progress  ·  Protect the '+(isData()?'hacker':'safecracker'):w?'Wave cleared  ·  Prepare your defenses':'Preparation  ·  Place crew and equipment before starting wave 1')
+const reportText=(mission===10&&!escape&&!running?blacksite.hint():'')||(alerting?banner.title+'  ·  '+banner.text:'')||intelLine||(running?'Wave '+w+' in progress  ·  Protect the '+(isData()?'hacker':'safecracker'):w?'Wave cleared  ·  Prepare your defenses':'Preparation  ·  Place crew and equipment before starting wave 1')
 hearScene()
 if(!drawVote()&&$('#report').textContent!==reportText)$('#report').textContent=reportText
 put($('#door'),'disabled',!!running||openings().some(d=>d.remaining>0))
@@ -8100,9 +8136,9 @@ drawPings()
 effects=effects.filter(a=>a.time>0)
 for(let [id,v] of Object.entries({
  cashTitle:escape?'SECURED':'YOUR CASH',cash:escape?cashText(bagCash()):cashText(money),
- hp:isData()?cashText(netLoot())+(escape?.loaded?' · loaded':' on the drive'):escape?escape.loaded+' / '+escape.count+' loaded':packedBags()+' / '+bagCount+(second.work?' + '+secondBags()+' / '+second.count:'')+(countSafe.bags?' + '+countSafe.bags:'')+(hidden.open?' + '+hidPacked()+' / '+hidden.count:'')+' · '+cashText(netLoot())+' net',
- status:Math.ceil(hp)+' HP'+(base.armor?' +'+base.armor:'')+' · '+(base.lost?'Down':base.aboard?'Aboard':incapacitated(base)?'Stunned':escape?(base.bags?isData()?'Has the drive':'Carrying '+base.bags:'Running'):!inVault()?baseDoing():second.wait?'Leaving next wave':jammed?forSite('Drill jammed'):base.defending?'Defending':cooling()?'Cooling':!running?'Ready':isData()?hackStopped()||(siteDone()?'Waiting':'Hacking'):siteDone()?'Guarding':siteWork()>=24?'Packing':isDock()?'Cutting':'Drilling'),wave:String(w),cut:percent(cut()),vaultPay:isData()?'HACKED':escape?'LOOT '+cashText(escape.total):(mission===7?'VAULTS ':isDock()?'CONTAINER ':'VAULT ')+cashText(vaultLimit+second.limit+(hidden.open?hidden.limit:0))+(vaultBoost?' (+15%)':''),
- go:escape?(!canDrive()||canHaul()?canHaul()?forSite('Haul bags'):escape.count?'Loading van':'To the van':actionLabel('drive',crew.length?'Drive off · Leave '+crew.length:'Drive off ▶')):running?'In combat':!w?coop()&&!allFunded?'Waiting for cash':actionLabel('start','Wave 1 · '+cashText(totalCost())+' ▶'):actionLabel('go',(coop()?'Ready for wave ':'Start wave ')+(w+1)+' ▶'),cost:sel&&sel!==base?upgradeText(sel):'Select unit',hint:t<until?tip:sel===base&&!escape&&!mode?'Click a vault, the bonus, packed bags or the floor to send them there · The '+vaultName(siteAt())+' waits while they are away':escape?(sel&&sel.k!=='cam'?isData()?'Click the computer to get the hard drive, the van to board, or the floor to hold':'Click the vault'+(escape.safeLeft?' or bonus':'')+' to haul bags, the van to board, or the floor to hold':riders().length&&bagsOutside()?forSite('Click someone above the van to send them back for the bags'):escape.waiting?forSite('Haul bags sends your crew · Or select one and click the vault · Two bags each'):isData()?'Get the hard drive into the van · No drive, no money':'Send your crew to the van · Only loaded bags pay'):barMode()?'Scroll to turn, or R for a quarter turn · Click to build for '+cashText(placementCost(mode))+' · Right-click cancels':equipment[mode]?(aim?'Aim · Click to place':specialHint(mode))+' · Right-click cancels':mode==='door'?'Click a highlighted door or breach · '+cashText(price.door)+' · One at a time · Right-click cancels':mode==='bar'?(aim?'Move to rotate · Click to build for $75 · Right-click cancels':'Click the center, then aim · Right-click cancels'):aim?'Aim the blue cone · Click to install · Right-click cancels':mode==='cam'?'Click a camera position, then aim · Right-click cancels':cameraSelected?sel.life+' HP · '+(sel.nvg?(backupTime&&!cameraOn(sel)?'NVG offline · ':'NVG · '):'')+(station('powerbox',sel)?'Local power · R rotates':sel.power?Math.ceil(sel.power)+'s · R rotates · '+(sel.lv?'Sees over barricades':'Raise to see over barricades'):'Offline · Battery empty'):mode?'Click the floor to place · Hold Shift for ranges · Right-click to stop':sel?(mouse&&floor(mouse)?visible(sel,mouse)?Math.round(accuracy(sel,mouse)*100)+'% hit chance'+(covered(sel,mouse)?' · Cover −'+Math.round(100*covered(sel,mouse))+'%':''):!inLight(sel,mouse)?'Too dark to see':'Blocked by cover':'Green shows line of sight')+' · Click floor to move · Hold Shift for ranges':mission===7?secondHint():!running&&work>=24?(packedBags()===bagCount?'Vault empty · Escape when you are ready':(packedBags()?'Escape now or start':'Start')+' the next wave to pack more bags'):!isData()&&siteWork()<24&&!escape?forSite('Locks open '+siteOpen()+' / '+siteLocks(second.at)+' · The vault opens after wave '+opensAfter()):forSite('Guard the safecracker · Point at crew and hold Shift for ranges')})){let el=$('#'+id);if(el.textContent!==v)el.textContent=v}
+ hp:mission===10&&!escape?blacksite.status():isData()?cashText(netLoot())+(escape?.loaded?' · loaded':' on the drive'):escape?escape.loaded+' / '+escape.count+' loaded':packedBags()+' / '+bagCount+(second.work?' + '+secondBags()+' / '+second.count:'')+(countSafe.bags?' + '+countSafe.bags:'')+(hidden.open?' + '+hidPacked()+' / '+hidden.count:'')+' · '+cashText(netLoot())+' net',
+ status:mission===10&&!escape?(base.lost?'Safecracker down':Math.ceil(hp)+' HP · Guarding'):Math.ceil(hp)+' HP'+(base.armor?' +'+base.armor:'')+' · '+(base.lost?'Down':base.aboard?'Aboard':incapacitated(base)?'Stunned':escape?(base.bags?isData()?'Has the drive':'Carrying '+base.bags:'Running'):!inVault()?baseDoing():second.wait?'Leaving next wave':jammed?forSite('Drill jammed'):base.defending?'Defending':cooling()?'Cooling':!running?'Ready':isData()?hackStopped()||(siteDone()?'Waiting':'Hacking'):siteDone()?'Guarding':siteWork()>=24?'Packing':isDock()?'Cutting':'Drilling'),wave:String(w),cut:percent(cut()),vaultPay:isData()?'HACKED':escape?'LOOT '+cashText(escape.total):(mission===7?'VAULTS ':isDock()?'CONTAINER ':'VAULT ')+cashText(vaultLimit+second.limit+(hidden.open?hidden.limit:0))+(vaultBoost?' (+15%)':''),
+ go:mission===10&&!escape&&!running&&blacksite.boundary()?actionLabel('go',blacksite.button()):escape?(!canDrive()||canHaul()?canHaul()?forSite('Haul bags'):escape.count?'Loading van':'To the van':actionLabel('drive',crew.length?'Drive off · Leave '+crew.length:'Drive off ▶')):running?'In combat':!w?coop()&&!allFunded?'Waiting for cash':actionLabel('start','Wave 1 · '+cashText(totalCost())+' ▶'):actionLabel('go',(coop()?'Ready for wave ':'Start wave ')+(w+1)+' ▶'),cost:sel&&sel!==base?upgradeText(sel):'Select unit',hint:t<until?tip:mission===10&&!escape&&!mode?(running?blacksite.hint():'Gold stations are required · Blue stations are optional · Click striped doors to open or close them'):sel===base&&!escape&&!mode?'Click a vault, the bonus, packed bags or the floor to send them there · The '+vaultName(siteAt())+' waits while they are away':escape?(sel&&sel.k!=='cam'?isData()?'Click the computer to get the hard drive, the van to board, or the floor to hold':'Click the vault'+(escape.safeLeft?' or bonus':'')+' to haul bags, the van to board, or the floor to hold':riders().length&&bagsOutside()?forSite('Click someone above the van to send them back for the bags'):escape.waiting?forSite('Haul bags sends your crew · Or select one and click the vault · Two bags each'):isData()?'Get the hard drive into the van · No drive, no money':'Send your crew to the van · Only loaded bags pay'):barMode()?'Scroll to turn, or R for a quarter turn · Click to build for '+cashText(placementCost(mode))+' · Right-click cancels':equipment[mode]?(aim?'Aim · Click to place':specialHint(mode))+' · Right-click cancels':mode==='door'?'Click a highlighted door or breach · '+cashText(price.door)+' · One at a time · Right-click cancels':mode==='bar'?(aim?'Move to rotate · Click to build for $75 · Right-click cancels':'Click the center, then aim · Right-click cancels'):aim?'Aim the blue cone · Click to install · Right-click cancels':mode==='cam'?'Click a camera position, then aim · Right-click cancels':cameraSelected?sel.life+' HP · '+(sel.nvg?(backupTime&&!cameraOn(sel)?'NVG offline · ':'NVG · '):'')+(station('powerbox',sel)?'Local power · R rotates':sel.power?Math.ceil(sel.power)+'s · R rotates · '+(sel.lv?'Sees over barricades':'Raise to see over barricades'):'Offline · Battery empty'):mode?'Click the floor to place · Hold Shift for ranges · Right-click to stop':sel?(mouse&&floor(mouse)?visible(sel,mouse)?Math.round(accuracy(sel,mouse)*100)+'% hit chance'+(covered(sel,mouse)?' · Cover −'+Math.round(100*covered(sel,mouse))+'%':''):!inLight(sel,mouse)?'Too dark to see':'Blocked by cover':'Green shows line of sight')+' · Click floor to move · Hold Shift for ranges':mission===7?secondHint():!running&&work>=24?(packedBags()===bagCount?'Vault empty · Escape when you are ready':(packedBags()?'Escape now or start':'Start')+' the next wave to pack more bags'):!isData()&&siteWork()<24&&!escape?forSite('Locks open '+siteOpen()+' / '+siteLocks(second.at)+' · The vault opens after wave '+opensAfter()):forSite('Guard the safecracker · Point at crew and hold Shift for ranges')})){let el=$('#'+id);if(el.textContent!==v)el.textContent=v}
 for(const k in {...price,...equipment}){
  const el=$('#'+k)
  el.classList.toggle('active',k===mode)
@@ -8127,13 +8163,14 @@ for(const k in kits){
  if(small.textContent!==text)small.textContent=text
 }
 put($('#go'),'disabled',!!(escape?base.aboard?!canHaul()&&(sittingOut()||!canDrive()):!bagsOutside():running||!w&&coop()&&!allFunded||sittingOut()));put($('#out'),'disabled',!!(!w&&coop()&&!allFunded||!escape&&sittingOut()||denied()))
-const outText=escape&&base.aboard&&!base.lost&&!crew.length&&escape.ground.length?'Recover bag':escape?(coop()?'My crew to van':'Crew to van'):denied()?'Escape blocked':w?actionLabel('escape','Escape'):actionLabel('back','Leave setup')
+if(mission===10&&w&&!escape){put($('#out'),'disabled',true);put($('#go'),'disabled',running||sittingOut()||blacksite.busy())}
+const outText=mission===10&&w&&!escape?'Van · Wave 27':escape&&base.aboard&&!base.lost&&!crew.length&&escape.ground.length?'Recover bag':escape?(coop()?'My crew to van':'Crew to van'):denied()?'Escape blocked':w?actionLabel('escape','Escape'):actionLabel('back','Leave setup')
 if($('#out').textContent!==outText)$('#out').textContent=outText
 put($('#up'),'disabled',!sel||sel===base||!upgradeFee(sel)||money<upgradeFee(sel))
 }
 function coverArt(v,i,type,key){
  v.width=240;v.height=124;c=v.getContext('2d')
- const nightmare=!type&&difficulty===4,look=type?i%3:i,sky=nightmare?'#5a1224':['#22556b','#b45849','#513a86','#5a1f5e','#1d4668','#5b3f2c','#1f4a4c','#263d66','#123848','#2a3f63'][look],glow=nightmare?'#ff6373':['#6af5df','#ffca69','#e6acff','#ff8fd0','#7fd4ff','#f2cf86','#ffd257','#a9c8ff','#61f0c8','#ff9a4d'][look],dark='#101a30'
+ const nightmare=!type&&difficulty===4,look=type?i%3:i,sky=nightmare?'#5a1224':['#22556b','#b45849','#513a86','#5a1f5e','#1d4668','#5b3f2c','#1f4a4c','#263d66','#123848','#2a3f63','#153c48'][look],glow=nightmare?'#ff6373':['#6af5df','#ffca69','#e6acff','#ff8fd0','#7fd4ff','#f2cf86','#ffd257','#a9c8ff','#61f0c8','#ff9a4d','#6ce4e1'][look],dark='#101a30'
  rect(0,0,240,124,sky)
  for(let j=0;j<10;j++)rect(0,10*j,240,10,glow+(10+j*6).toString(16).padStart(2,'0'))
  disk(i===1?46:193,29,17,glow)
@@ -8145,7 +8182,7 @@ function coverArt(v,i,type,key){
  }
  rect(0,100,240,24,'#10192b');rect(0,100,240,3,'#5f7286')
  if(!type){
- const stone=['#9baab2','#b97c5c','#71668f','#7a3f78','#4f728f','#b5a283','#5d7f83','#6f7f9c','#3f6278','#47597c'][i],trim=['#d2ded4','#ffe3a6','#d1c8ee','#ffce54','#cdefff','#fff0c9','#d5f2ee','#ffe3a6','#a8ffe6','#ffc64a'][i]
+ const stone=['#9baab2','#b97c5c','#71668f','#7a3f78','#4f728f','#b5a283','#5d7f83','#6f7f9c','#3f6278','#47597c','#3b5367'][i],trim=['#d2ded4','#ffe3a6','#d1c8ee','#ffce54','#cdefff','#fff0c9','#d5f2ee','#ffe3a6','#a8ffe6','#ffc64a','#61eacf'][i]
  rect(42,49,156,51,dark);rect(45,52,150,45,stone)
  if(i===0)for(let j=0;j<23;j++)rect(120-j*3,19+j,1+j*6,2,j<3?trim:stone)
  if(i===1){rect(60,26,120,18,dark);for(let x=64;x<177;x+=10)rect(x,29,7,11,glow)}
@@ -8694,13 +8731,1137 @@ function quickPick(n){
  if(!a)return note(escape?.aboard.some(a=>a.num===n&&mine(a))?'Crew member '+n+' is in the van':'You have no crew member '+n+' on the map')
  aim=mode=null;until=0;sel=a;squad=[]
 }
+// Federal Blacksite. Background and solids come from the approved five-section plan.
+// Never add inactive rooms to the graph. Only sector progress travels with the party.
+const blacksite=((spawns)=>{
+const gold='#ffcd54',mint='#6ff2b7',blue='#84d9ff',red='#ff827a',ink='#081320'
+// x, y, width, height, prop. The same rectangles drive the preview paths.
+const rooms=[
+['Perimeter','Perimeter security','1–4','Hold the checkpoint while the safecracker bypasses the blast door.',['Hold wave 1','Hold wave 2','Hold wave 3','Hold wave 4 · $500','Optional · Jam comms','Optional · Military supplies'],
+[[540,111,'GATE READER',3],[229,209,'RADIO',4,1],[1086,509,'SUPPLIES',5,1]],
+[[20,20,391,78,'void'],
+ [411,20,78,47,'vent'],
+ [795,20,465,55,'void'],
+ [1130,75,130,91,'void'],
+ [20,98,104,255,'void'],
+ [20,353,54,130,'void'],
+ [124,98,195,18],
+ [124,269,85,16,'glass'],
+ [209,269,110,16],
+ [301,116,18,69],
+ [301,251,18,18],
+ [136,134,40,86,'lockers'],
+ [238,223,28,27,'seat'],
+ [911,75,18,70],
+ [911,213,18,20],
+ [929,215,170,18,'glass'],
+ [1081,75,18,140],
+ [963,104,94,38,'desk'],
+ [1046,164,23,26,'seat'],
+ [423,185,133,25,'block'],
+ [706,185,133,25,'block'],
+ [579,218,103,41,'car'],
+ [393,254,20,91,'block'],
+ [870,296,20,93,'block'],
+ [134,323,110,25,'block'],
+ [509,379,132,24,'block'],
+ [760,353,68,54,'box'],
+ [962,395,298,19],
+ [962,414,18,63],
+ [962,551,18,69],
+ [1160,414,100,206,'void'],
+ [1003,563,122,39,'box'],
+ [1036,307,130,50,'car'],
+ [20,484,124,136,'void'],
+ [413,502,115,44,'car'],
+ [717,472,33,74,'block'],
+ [343,391,50,55,'box']],
+'Bypass Gate A1 at its wall reader. The radio is on the west guard booth. Medical supplies are in the green field case.'],
+['Control','Security control','5–9','Override all three terminals. Each takes 20 seconds, or 10 with a Hacker. Split up to work in parallel. Recover $1,000 when all three are complete.',['Access desk · West','Operations · Centre','Dispatch · East','Optional · Cut turret relay','Optional · Hack CCTV desk','Optional · Servers (30s)'],
+[[159,210,'ACCESS',0],[650,217,'OPERATIONS',1],[1100,208,'DISPATCH',2],[1110,550,'TURRET RELAY',3,1],[1110,390,'CCTV',4,1],[166,392,'SERVERS',5,1]],
+[
+ [20,20,219,80,'void'],[239,20,81,37,'vent'],[446,20,112,41,'vent'],[700,57,42,43,'shaft'],[917,20,113,36,'vent'],
+ [20,100,300,16],[20,273,55,16],[75,273,60,16,'glass'],[205,273,75,16,'glass'],[280,273,40,16],[300,116,20,18],[264,134,56,16],[264,150,18,30],[264,250,18,23],[300,289,20,67],[300,426,20,83],[300,579,20,41],[20,470,280,20],[20,490,62,130,'void'],[82,490,40,45,'void'],
+ [450,100,162,18],[688,100,174,18],[450,118,18,92],[450,288,18,36],[468,306,65,18],[515,324,18,76],[533,382,79,18,'glass'],[688,382,72,18,'glass'],[760,382,102,18],[844,118,18,92],[844,288,18,94],
+ [960,100,110,16],[1140,100,50,16],[960,116,18,64],[960,250,18,100],[960,420,18,38],[921,440,39,18],[921,458,18,70],[921,596,18,24],[978,266,19,18],[1057,266,133,18],[978,440,212,18],
+ [1190,100,18,395],[1190,557,18,63],
+ [38,154,42,78,'lockers'],[212,136,44,33,'desk'],[88,225,26,24,'seat'],[214,225,26,24,'seat'],
+ [26,306,24,117,'cabinet'],[92,306,23,110,'cabinet'],[214,306,22,111,'cabinet'],[277,306,17,44,'cabinet'],
+ [490,140,57,34,'desk'],[757,140,57,34,'desk'],[571,126,158,32,'display'],[581,274,138,48,'table'],[536,279,28,34,'seat'],[736,279,28,34,'seat'],[592,332,27,22,'seat'],[680,332,27,22,'seat'],[468,352,32,14,'partition'],[756,352,84,14,'partition'],
+ [987,126,37,40,'radios'],[1156,138,28,83,'desk'],[1057,293,128,32,'screens'],[1054,330,15,20,'radios'],
+ [988,469,46,46,'transformer'],[1137,569,45,41,'transformer'],[83,541,29,68,'lockers'],[229,534,43,54,'coffee'],
+ [414,452,106,38,'desk'],[414,490,28,39,'desk'],[326,416,30,72,'bench'],[330,572,79,48,'void'],[764,566,87,54,'void'],[780,510,58,25,'bench'],[881,594,40,26,'void'],[756,452,98,30,'desk'],[540,513,24,62,'scanner'],[716,513,24,62,'scanner'],[385,526,23,62,'pillar'],[858,504,24,66,'pillar'],
+ [862,141,23,49,'pillar'],[320,116,43,45,'shaft'],[777,295,28,54,'desk'],[20,116,82,33,'void'],[412,308,24,40,'pillar']
+],
+'Hover over a task to trace the route. Click a striped doorway to change it. Gate B2 needs all three gold locks.'],
+['Labs','Research laboratories','10–14','Collect both access cards and take them to the north gate. Collect $1,500 with both cards. Each card locks a shortcut. Carry any prototypes to the gate.',['West access card','East access card','Optional · Sensors $1,000','Optional · Armour $1,500','Optional · Research $2,500','Optional · Steal credentials'],
+[[163,143,'CARD A',0],[1111,146,'CARD B',1],[148,490,'SENSORS',2,1],[641,291,'RESEARCH',4,1],[949,470,'ID DESK',5,1],[1147,495,'ARMOUR',3,1]],
+[[20,20,62,119,'void'],
+ [20,139,36,55,'vent'],
+ [279,20,18,179],
+ [279,267,18,29],
+ [20,278,105,18,'glass'],
+ [201,278,78,18,'glass'],
+ [79,190,84,35,'lab'],
+ [226,47,32,93,'cabinet'],
+ [297,161,56,18],
+ [410,20,18,111],
+ [994,20,18,173],
+ [994,263,18,33],
+ [1012,278,68,18,'glass'],
+ [1156,278,104,18,'glass'],
+ [938,143,56,18],
+ [860,20,18,104],
+ [1212,20,48,162,'void'],
+ [1179,190,33,64,'cabinet'],
+ [1089,188,76,36,'lab'],
+ [492,128,298,20],
+ [492,148,20,243,'glass'],
+ [770,148,20,243,'glass'],
+ [512,373,86,18],
+ [683,373,87,18],
+ [526,184,27,96,'cabinet'],
+ [728,184,27,96,'cabinet'],
+ [558,451,138,45,'lab'],
+ [20,370,95,17],
+ [187,370,126,17],
+ [296,387,17,43],
+ [296,502,17,118],
+ [20,387,44,233,'void'],
+ [80,556,148,39,'lab'],
+ [334,217,35,62,'lab'],
+ [423,315,36,57,'lab'],
+ [811,257,33,76,'lab'],
+ [930,222,42,52,'lab'],
+ [313,502,71,18],
+ [451,502,18,9],
+ [451,579,18,41],
+ [469,546,141,74,'void'],
+ [852,353,17,101],
+ [852,523,17,20],
+ [869,353,159,18],
+ [869,525,152,18],
+ [1021,370,16,64],
+ [1021,505,16,38],
+ [1037,370,223,18],
+ [1040,550,220,70,'void'],
+ [1197,480,63,70,'vent']],
+'Pick up keycards at the north desks. Search the display cases and check the ID desk near Gate B2 for vault credentials.'],
+['Vault','Underground vault','15–22','Hold both overrides at once to breach the inner vault. Carry the cash around the security ring to Freight Lift F1 in the north-east.',['Hold west override','Hold east override','Open the vault','Pack $9,000','Load the freight lift','Optional · Cut motor-pool power'],
+[[361,275,'WEST KEY',0],[777,275,'EAST KEY',1],[570,306,'VAULT',2],[1030,134,'LIFT F1',4],[1018,526,'BAY POWER',5,1]],
+[[20,20,178,117,'void'],
+ [273,117,590,20,'steel'],
+ [477,20,181,44,'vent'],
+ [20,137,88,226,'void'],
+ [271,137,22,319,'steel'],
+ [293,434,223,22,'steel'],
+ [622,434,241,22,'steel'],
+ [841,137,22,132,'steel'],
+ [841,345,22,89,'steel'],
+ [425,177,25,183,'steel'],
+ [690,177,25,183,'steel'],
+ [450,338,72,22,'steel'],
+ [617,338,73,22,'steel'],
+ [463,209,30,100,'deposit'],
+ [646,209,30,100,'deposit'],
+ [309,360,80,40,'desk'],
+ [756,362,61,44,'cash'],
+ [319,147,94,23,'deposit'],
+ [731,147,93,23,'deposit'],
+ [909,20,24,170,'steel'],
+ [1127,20,24,170,'steel'],
+ [982,244,278,20],
+ [982,264,18,38],
+ [982,369,18,33],
+ [1191,264,69,356,'void'],
+ [891,402,300,20],
+ [891,422,18,64],
+ [891,564,18,56],
+ [1122,433,48,111,'transformer'],
+ [134,195,79,56,'cash'],
+ [168,318,47,71,'pillar'],
+ [165,468,113,59,'box'],
+ [644,526,148,38,'desk'],
+ [374,498,61,39,'cash'],
+ [20,599,265,21,'steel']],
+'Use the two keypads on the vault walls. The breaker cabinet in the south-east dispatch room powers the hangar motor pool.'],
+['Hangar','Extraction hangar','23–27','Hold for five waves. Defeat the commander on the fifth, then move the bags from the lift into the van.',['Hold wave 1','Hold wave 2','Hold wave 3','Hold wave 4','Wave 5 · Defeat commander','Load the van'],
+[[1030,133,'LIFT F1',0],[540,482,'VAN BAY',5]],
+[[20,20,276,110,'void'],
+ [296,20,104,69,'vent'],
+ [909,20,24,170,'steel'],
+ [1127,20,24,170,'steel'],
+ [1151,20,109,183,'void'],
+ [1087,239,173,45,'cargo'],
+ [495,75,150,52,'cargo'],
+ [730,20,18,108],
+ [730,195,18,38],
+ [748,215,110,18,'glass'],
+ [840,20,18,195],
+ [769,54,48,92,'desk'],
+ [20,361,234,18],
+ [334,361,35,18],
+ [351,379,18,96],
+ [351,544,18,76],
+ [20,379,64,241,'void'],
+ [110,415,102,40,'desk'],
+ [103,486,64,106,'lockers'],
+ [211,469,90,46,'car'],
+ [308,550,26,55,'cabinet'],
+ [412,144,54,121,'cargo'],
+ [586,282,137,55,'cargo'],
+ [750,319,68,52,'box'],
+ [779,484,170,86,'truck'],
+ [1021,514,239,106,'void'],
+ [1050,320,111,46,'car'],
+ [400,480,41,74,'pillar'],
+ [646,481,41,74,'pillar'],
+ [201,290,110,29,'block']],
+'The runway opens first. Watch the motor pool on wave 3 and the roof on wave 5.']]
+// Stations occupy floor space. Their matching task points are on the operator side.
+const stations=[
+ [[3,511,41,60,39,'reader'],[4,190,141,78,34,'radio'],[5,1026,429,120,50,'case']],
+ [[0,114,136,89,40,'terminal'],[1,606,164,88,30,'terminal'],[2,1050,138,105,38,'terminal'],[3,1047,471,132,41,'relay'],[4,1074,332,108,29,'console'],[5,136,311,65,44,'server']],
+ [[0,113,62,98,48,'card'],[1,1066,65,97,48,'card'],[2,98,407,100,48,'sensor'],[3,1095,412,104,48,'vest'],[4,577,191,128,65,'sample'],[5,897,389,108,49,'card']],
+ [[0,332,199,59,45,'reader'],[1,747,199,59,45,'reader'],[2,504,186,132,85,'safe'],[5,949,441,138,47,'breaker']],
+ []
+]
+function monitorWall(x,y,w,h){
+ rect(x,y,w,h,ink)
+ for(let i=0;i<4;i++){
+  const u=x+4+30*i
+  rect(u,y+3,28,h-6,'#263c4b')
+  if(!done[4]){
+   rect(u+2,y+5,24,16,'#247078')
+   rect(u+3,y+6,8+(i%4)*3,5,'#103e52');rect(u+16,y+14,5,6,mint)
+   rect(u+4,y+15,3,3,'#fff');rect(u+22,y+6,3,3,red)
+  }
+  rect(u+12,y+23,5,2,done[4]?red:mint)
+ }
+}
+function fixture([x,y,w,h,,id,type]){
+ const on=done[id],u=x+w/2,v=y+h/2,col=on?mint:blue
+ rect(x-2,y-2,w+4,h+6,ink);rect(x,y,w,h,'#4d6279');rect(x,y,w,3,'#8696a5')
+ rect(x+4,y+4,w-8,h-8,'#1a2c40')
+ if(type==='safe'&&room===3)return vaultDoor(x,y,w,h)
+ if(type==='relay'||type==='breaker'){
+  for(let a=x+8;a<x+w-12;a+=16){
+   rect(a,y+6,11,h-12,'#516577')
+   rect(a+2,y+(on?h-14:8),7,6,on?mint:gold)
+   rect(a+3,y+h-6,5,2,on?'#344757':red)
+  }
+ }else if(type==='safe'){
+  rect(x+6,y+5,w-12,h-10,'#566c84')
+  if(on){rect(x+9,y+7,w-18,h-14,ink);if(!done[3])for(let i=0;i<6;i++)rect(x+13+i%3*24,y+11+Math.floor(i/3)*14,19,10,'#8cca82')}
+  else{c.beginPath();c.arc(u,v,14,0,Math.PI*2);c.strokeStyle='#b6c8d9';c.lineWidth=4;c.stroke();rect(u-15,v-2,30,4,'#dae3e7');rect(u-2,v-15,4,30,'#dae3e7')}
+ }else if(type==='case'){
+  rect(x+4,y+4,w-8,h-8,'#485f48')
+  for(let a of [x+12,x+w-18])rect(a,y,6,h,'#879371')
+  if(!on){rect(u-11,v-3,22,6,'#fcf7e4');rect(u-3,v-11,6,22,'#fcf7e4')}
+ }else if(type==='radio'){
+  for(let a=0;a<5;a++)rect(x+7+4*a,y+5,2,10,'#637683')
+  rect(x+w-25,y+5,15,8,on?ink:mint);rect(x+w-8,y-21,3,26,ink);rect(x+w-9,y-22,5,4,on?mint:red)
+ }else if(['card','sample','vest','sensor'].includes(type)){
+  if(!on){
+   if(type==='card'){rect(u-14,v-9,28,18,'#eaf6ff');rect(u-11,v-6,8,11,blue);rect(u,v-5,10,3,ink);rect(u,v+2,7,2,ink)}
+   if(type==='sample')for(let a=-1;a<=1;a++){rect(u+a*15-4,v-10,9,20,'#bceaf1');rect(u+a*15-3,v-1,7,10,'#26deaf')}
+   if(type==='vest'){rect(u-13,v-11,26,22,'#638ab5');rect(u-6,v-11,12,6,ink);rect(u-10,v,20,5,'#334b62')}
+   if(type==='sensor')for(let a=-1;a<=1;a++){rect(u+a*21-7,v-7,14,14,'#3d7ca1');rect(u+a*21-3,v-3,6,6,blue)}
+  }
+ }else{
+  const screen=type==='console'?44:w-22
+  rect(u-screen/2,y+3,screen,h-13,on?'#254753':'#176590')
+  for(let i=0;i<3;i++)rect(u-screen/2+3,y+5+i*3,screen*.45+i*2,1,col)
+  rect(u-11,y+h-8,22,4,'#9daec1')
+ }
+ rect(x+w-8,y+h-6,5,3,on?mint:gold)
+}
+// Preview markers only. Interior entry pads are walkable.
+const entries=[
+ [[256,610,'Motor gate','wide'],[914,610,'Truck lane','wide'],[1250,242,'Patrol gate']],
+ [[160,557,'Staff lift','lift'],[394,30,'North stairs','stairs'],[1250,61,'Service gate']],
+ [[351,30,'Airlock A','air'],[945,30,'Airlock B','air'],[398,610,'Decontamination','air']],
+ [[332,30,'Secure stairs','stairs'],[30,524,'Loading ramp','wide'],[1250,100,'Guard post'],[1102,337,'Response lift','lift']],
+ [[30,221,'Runway','wide'],[1250,444,'Motor pool','wide'],[971,315,'Roof rappel','rope']]
+]
+let focusEntry=-1
+function entryArt([x,y,,kind],i){
+ const hot=focusEntry<0||focusEntry===i
+ const tint=hot?red:'#96767c'
+ c.save();c.translate(x,y)
+ if(kind==='rope'){
+  c.strokeStyle=tint;c.lineWidth=3;c.setLineDash([9,5]);c.beginPath();c.arc(0,0,35,0,Math.PI*2);c.stroke();c.setLineDash([])
+  for(let a=0;a<4;a++){rect(27,-2,17,4,tint);c.rotate(Math.PI/2)}
+ }else if(kind==='lift'){
+  rect(-40,-31,80,62,ink);rect(-37,-28,74,56,'#5d6478')
+  for(let a=-31;a<=31;a+=8)rect(a,-24,4,48,'#34374a')
+  for(let a of [-37,31])rect(a,-23,6,46,tint)
+  rect(-10,-29,20,4,tint)
+ }else{
+  c.rotate(x===30?-Math.PI/2:(x===930||x===1250)?Math.PI/2:y===610?Math.PI:0)
+  const w=kind==='wide'?63:kind==='air'?33:26
+  rect(-w,-30,w*2,58,ink)
+  for(let a=-28;a<26;a+=8)rect(-w+4,a,2*w-8,kind==='stairs'?5:2,'#36435b')
+  for(let a of [-w,w-7]){rect(a,-28,7,55,tint);for(let b=-25;b<20;b+=12)rect(a,b,7,5,ink)}
+  if(kind==='air')for(let b of [-16,16])rect(-w+7,b,w*2-14,4,'#a8bfd2')
+  for(let a of [-15,15])for(let b=0;b<4;b++)rect(a-b*2,-2+b*2,2+b*4,2,tint)
+ }
+ c.restore();rect(x-12,y-12,24,24,'#511d2a');word('ABCD'[i],x,y+6,tint,18)
+}
+const required=(i)=>rooms[i][4].every((s,j)=>s.startsWith('Optional')||picks[i][j])
+const rect=(x,y,w,h,col)=>{c.fillStyle=col;c.fillRect(x,y,w,h)}
+function word(s,x,y,col,size=13){c.font='bold '+size+'px monospace';c.textAlign='center';c.fillStyle=col;c.fillText(s,x,y)}
+function panel(s,x,y,col){let w=s.length*8+14;rect(x-w/2,y-14,w,20,ink);word(s,x,y,col)}
+function prop([x,y,w,h,type]){
+ const color=({guard:'#48627b',car:'#506b74',box:'#a06c34',cargo:'#237786',block:'#7d8890',rack:'#274465',lab:'#6d9fa6',glass:'#2e88a0',steel:'#627994'})[type]||'#465873'
+ rect(x-2,y-2,w+4,h+9,'#071120');rect(x,y,w,h,color);rect(x,y,w,4,'#ffffff55');rect(x,y+h-6,w,6,'#0005')
+ if(type==='shut'){rect(x,y,w,h,'#b54539');for(let i=2;i<w-5;i+=9)rect(x+i,y,4,h,'#ffbd74');return}
+ if(sectorProp(x,y,w,h,type))return
+ if(type==='screens'){monitorWall(x,y,w,h);return}
+ if(type==='void'){rect(x,y,w,h,'#0a131f');for(let i=8;i<w-3;i+=14)for(let j=8;j<h-3;j+=14)rect(x+i,y+j,3,3,'#1a293d');return}
+ if(type==='box'){for(let i=4;i<w-4;i+=32){rect(x+i,y+4,Math.min(w-i-4,29),h-10,'#664228');rect(x+i,y+h/2,Math.min(w-i-4,29),4,'#c69046')}}
+ else if(type==='rack'||type==='lab'){for(let i=6;i<w-13;i+=21){rect(x+i,y+6,15,h-14,ink);rect(x+i+2,y+8,10,5,mint)}}
+ else if(type==='glass')rect(x+4,y+7,w-8,4,'#afffff')
+ else{for(let i=7;i<w-4;i+=12)rect(x+i,y+5,3,h-11,'#0003');if(type==='block')for(let i=4;i<w-7;i+=16)rect(x+i,y+4,7,6,gold)}
+}
+const starts=[[640,559],[640,571],[826,565],[480,563],[1030,76]]
+const gates=[[640,40],[826,40],[480,40],[1030,134],[540,482]]
+const transitions=['Gate A1','Gate B2','Gate C3','Lift F1','Van']
+const sequence=[[0],[0,1,2],[0,1],[0,1,2],[1]]
+// Straight segments, quadratic bends and cubic bends. Branches overlap on the same surface.
+const yardLanes=[
+ [[256,630],[256,435],[256,394,302,371],[356,344,356,294],[356,200],[356,135,430,135],[809,135],[875,135,875,201],[875,217],[875,251,893,264],[926,265,926,309],[926,422],[926,484,914,521],[914,630]],
+ [[893,264],[952,264],[1140,263],[1190,263,1222,242,1260,242],[1280,242]]
+]
+const apronLanes=[
+ [[0,221],[280,221],[345,221,356,259,362,279],[392,319,450,405,510,405],[647,405],[741,405,784,432,861,432],[1020,432],[1150,432,1200,444,1280,444]],
+ [[540,405],[540,612]]
+]
+function strokeLane(nodes,w,col,dash=[]){
+ c.beginPath();c.moveTo(...nodes[0])
+ for(const node of nodes.slice(1)){
+  if(node.length===2)c.lineTo(...node)
+  else if(node.length===4)c.quadraticCurveTo(...node)
+  else c.bezierCurveTo(...node)
+ }
+ c.strokeStyle=col;c.lineWidth=w;c.setLineDash(dash);c.stroke();c.setLineDash([])
+}
+function traffic(yard){
+ const lanes=yard?yardLanes:apronLanes,w=yard?58:78
+ c.save();c.beginPath();c.rect(20,20,1240,600);c.clip();c.lineJoin='round'
+ // Painting every branch at each width leaves no stripe or kerb across a junction.
+ for(const [width,color] of [[w+12,'#121e26'],[w+8,yard?'#737e80':'#b19655'],[w+3,'#242f3c'],[w,'#9eaaa7'],[w-4,'#202c36'],[w-12,'#293741'],[w*.62,'#1c2831'],[w*.48,'#26323a']]){
+  for(const lane of lanes)strokeLane(lane,width,color)
+ }
+ if(yard){
+  c.fillStyle='#28343d';c.beginPath();c.arc(897,264,27,0,Math.PI*2);c.fill()
+  strokeLane(yardLanes[0],2,'#efc66ba6',[16,17])
+  strokeLane([[955,263],...yardLanes[1].slice(2)],2,'#efc66ba6',[16,17])
+ }else{
+  strokeLane(apronLanes[0],3,'#d7b25c',[26,18])
+  strokeLane([[540,454],[540,508]],3,'#d7b25c',[11,10])
+ }
+ c.restore()
+}
+function arrow(x,y,angle,col='#e1e1c6'){
+ c.save();c.translate(x,y);c.rotate(angle)
+ rect(-3,-3,6,20,col)
+ for(let j=0;j<7;j++)rect(-2-j*2,-16+2*j,4+4*j,2,col)
+ c.restore()
+}
+function bay(x,y,w,h,side='top',col='#baa565'){
+ if(side!=='left')rect(x,y,3,h,col)
+ if(side!=='right')rect(x+w-3,y,3,h,col)
+ if(side!=='top')rect(x,y,w,3,col)
+ if(side!=='bottom')rect(x,y+h-3,w,3,col)
+}
+function grate(x,y,w){
+ rect(x-2,y-2,w+4,15,'#5c6973');rect(x,y,w,12,ink)
+ for(let a=3;a<w-3;a+=6)rect(x+a,y,2,12,'#586671')
+}
+function crossing(x,y,width,vertical=false){
+ c.save();c.translate(x,y);if(vertical)c.rotate(Math.PI/2)
+ for(let i=-28;i<28;i+=10)rect(-width/2,i,width,5,'#d7ded4af')
+ c.restore()
+}
+function yardPaint(){
+ // The checkpoint has a vehicle loop and a separate pedestrian approach to A1.
+ tiles(566,20,147,193,'#495766',26)
+ for(const x of [566,712])rect(x,39,3,185,'#e4bb64')
+ bay(566,212,130,60,'left')
+ bay(1020,297,161,72);bay(401,486,144,79,'left')
+ bay(86,367,115,93,'right')
+ traffic(true)
+ crossing(640,135,52,true);crossing(356,220,49);crossing(875,187,49)
+ for(const [x,y,a] of [[256,504,0],[356,291,0],[438,135,Math.PI/2],[784,135,Math.PI/2],[926,363,Math.PI],[914,504,Math.PI],[1118,263,Math.PI/2]])arrow(x,y,a)
+ rect(331,259,50,4,'#efede2');rect(850,154,42,4,'#efede2');rect(963,238,4,50,'#efede2')
+ for(let x of [256,914]){
+  for(let a of [-1,1]){const u=x+a*48;rect(u-8,512,16,58,'#121f28');stripes(u-7,515,14);rect(u-4,532,8,18,gold)}
+  grate(x-34,566,68)
+ }
+ grate(1189,310,51);grate(514,277,58)
+ for(let i=0;i<12;i++){rect(453+i*18,320,10,3,'#a6c1bb');rect(453+i*18,344,10,3,'#a6c1bb')}
+ for(let x of [405,844]){
+  rect(x-5,174,15,36,ink);rect(x-3,177,11,23,'#f39332')
+  for(let j=0;j<6;j++)rect(x+(x<600?-1:1)*(5+j),176-j*5,6,5,j%2?'#e46248':'#fff6dc')
+ }
+}
+function hangarPaint(){
+ bay(739,476,235,121);bay(1035,302,143,80,'bottom')
+ bay(477,60,188,83,'bottom');bay(394,134,84,144,'bottom')
+ bay(570,265,169,84,'bottom');bay(1070,225,189,72,'left')
+ // Mark a walkable baggage lane from F1 around the cargo stack, then across the vehicle lane.
+ for(const [x,y,u] of [[1010,242,507],[1045,272,558]])strokeLane([[x,183],[x,y-9],[x,y,x-9,y],[u+9,y],[u,y,u,y+9],[u,364]],3,'#79dccc',[13,8])
+ arrow(531,320,Math.PI,'#79dccc')
+ traffic(false)
+ for(let x of [461,615])rect(x,469,5,144,mint)
+ rect(461,610,158,4,mint)
+ crossing(538,405,72,true)
+ for(const [x,y,a] of [[158,221,Math.PI/2],[374,307,Math.PI-.5],[652,405,Math.PI/2],[961,432,Math.PI/2],[1140,441,Math.PI/2],[540,482,Math.PI]])arrow(x,y,a)
+ for(const [x,y] of [[284,145],[110,268],[651,353],[880,372],[974,581]])grate(x,y,49)
+ for(let x of [104,126,148])rect(x,143,12,37,'#d2dacc9a')
+ for(let i=0;i<6;i++)rect(473+22*i,524,12,4,mint)
+ for(let i=0;i<3;i++){rect(835+i*30,577,19,7,'#172734');rect(836+i*30,577,17,3,gold)}
+}
+function portal(x,top,name){
+ const y=top?0:598
+ const locked=name.includes('LOCKED')
+ rect(x-70,y,140,42,ink)
+ for(let i=-65;i<65;i+=10)rect(x+i,y+2,6,38,locked?'#5e303c':'#24534e')
+ for(let i of [-70,64])rect(x+i,y,6,42,locked?red:mint)
+ panel(name.toUpperCase(),x,y+25,locked?red:mint)
+}
+const doorHP={Office:75,Security:200,Reinforced:400,Glass:40}
+const doors2=[
+ ['Access','Office',264,180,18,70],['Records','Glass',135,273,70,16],
+ ['Servers','Reinforced',300,356,20,70],['Lift lobby','Office',300,509,20,70],
+ ['West operations','Glass',450,210,18,78],['East operations','Glass',844,210,18,78],
+ ['Briefing','Office',612,382,76,18],['Maintenance','Security',612,100,76,18],
+ ['Dispatch','Office',960,180,18,70],['Back stairs','Office',1070,100,70,16],
+ ['Surveillance','Security',960,350,18,70],['Power','Reinforced',921,528,18,68],['CCTV link','Office',997,266,60,18],['Service hatch','Reinforced',1190,495,18,62]
+].map(([name,type,...box])=>({name,type,box,hp:doorHP[type],closed:false}))
+const sectionDoors=[[['Guard post','Office',301,185,18,66],['Stores','Reinforced',962,477,18,74],['Inspection','Glass',911,145,18,68]].map(([name,type,...box])=>({name,type,box,hp:doorHP[type],closed:false})),
+doors2,
+[['West lab','Glass',279,199,18,68],['East lab','Glass',994,193,18,70],['Observation','Glass',598,373,85,18],['Decon','Office',451,511,18,68],['Records','Office',852,454,17,69]].map(([name,type,...box])=>({name,type,box,hp:doorHP[type],closed:false})),
+[['Stair gate','Reinforced',198,117,75,20],['Outer ring','Reinforced',516,434,106,22],['Transfer','Security',841,269,22,76],['Motor control','Office',891,486,18,78],['Response','Glass',982,302,18,67]].map(([name,type,...box])=>({name,type,box,hp:doorHP[type],closed:false})),
+[['Workshop','Office',254,361,80,18],['Parts cage','Reinforced',351,475,18,69],['Ground crew','Glass',730,128,18,67]].map(([name,type,...box])=>({name,type,box,hp:doorHP[type],closed:false}))]
+// The staff lift opens into the lobby, with one doorway into the west hall.
+const coverage={block:50,lab:30,car:100,truck:100,bench:25,vent:100,shaft:100,desk:25,table:25,fixture:30,partition:50,seat:0,glass:'Glass',cabinet:100,lockers:100,pillar:100,transformer:100,radios:100,scanner:100,coffee:100}
+function controlFloor(){
+ for(const [x,y,w,h,tile,tint] of [
+  [20,20,1240,80,20,'#283442'],[20,116,244,157,21,'#395066'],[20,289,280,181,14,'#172c42'],
+  [468,118,376,264,32,'#1b4453'],[978,116,212,150,24,'#403852'],
+  [20,490,280,130,26,'#283648'],[978,284,212,156,16,'#123544'],
+  [939,458,251,162,20,'#463d30'],[320,400,601,220,32,'#314752'],[450,324,65,76,25,'#19334b']]){
+  rect(x,y,w,h,tint)
+  for(let a=tile;a<w;a+=tile)rect(x+a,y,1,h,'#07101c55')
+  for(let a=tile;a<h;a+=tile)rect(x,y+a,w,1,'#07101c55')
+  rect(x,y,w,9,'#0004');rect(x,y,6,h,'#0003')
+ }
+ for(let i=0;i<3;i++){
+  rect(22,24+i*5,1236,3,['#a0713a','#385565','#567887'][i])
+  for(let x=55;x<1250;x+=96)rect(x,22,6,18,'#192333')
+ }
+ for(let x=55;x<1230;x+=36)rect(x,88,20,2,'#bb9a58')
+ for(let x of [442,862,952])rect(x,105,5,289,'#39838d')
+ for(let y=480;y<613;y+=12)rect(982,y,8,6,gold)
+ for(let x=999;x<1130;x+=13)rect(x,603,7,7,gold)
+ for(let x of [573,701])rect(x,466,4,140,'#7b9aa7')
+ for(let [x,y] of [[638,532],[638,484],[385,154],[908,325]]){
+  for(let j=0;j<7;j++){rect(x-j*2,y+j*2,4,4,'#87b8bb');rect(x+j*2,y+j*2,4,4,'#87b8bb')}
+ }
+ for(const [id,points] of [[3,[[1107,491],[1107,466],[1185,466],[1185,580]]],[4,[[1103,354],[1071,354],[1071,321],[1178,321]]],[5,[[155,332],[155,303],[59,303],[59,424]]]]){
+  c.beginPath();for(const [x,y] of points)c.lineTo(x,y)
+  c.strokeStyle=ink;c.lineWidth=8;c.stroke();c.lineWidth=3;c.strokeStyle=done[id]?'#47545e':id===3?gold:blue;c.stroke()
+ }
+ for(const [x,y,text] of [[294,82,'SERVICE'],[619,56,'MAINTENANCE'],[1070,67,'DISPATCH  →'],[163,516,'LIFT LOBBY'],[638,455,'SECURITY CHECK'],[473,562,'RECEPTION'],[818,552,'WAITING']])word(text,x,y,'#a2b7c9',15)
+}
+function industrial(x,y,w,h,k){
+ rect(x-2,y-1,w+4,h+6,ink)
+ rect(x,y,w,h,'#314358')
+ if(k==='bench'){
+  const vertical=h>w
+  for(let j=0;j<3;j++){
+   const u=x+3+(vertical?0:j*18),v=y+3+(vertical?22*j:0)
+   rect(u,v,vertical?24:16,vertical?20:19,'#668493')
+   rect(u+2,v+2,vertical?18:12,14,'#28495f')
+  }
+ }else if(k==='vent'){
+  for(let u=x+6;u<x+w-5;u+=8)rect(u,y+4,4,h-8,ink)
+  for(let u of [x+4,x+w-8])rect(u,y+h-6,4,4,gold)
+ }else{
+  rect(x+3,y+3,w-6,h-6,'#0b1b2c')
+  for(let j=0;j<4;j++){c.save();c.translate(x+w/2,y+h/2);c.rotate(Math.PI*j/2);rect(-4,-16,9,12,'#506577');c.restore()}
+ }
+}
+function furnish([x,y,w,h,k]){
+ if(k==='vent'||k==='shaft'||k==='bench'){industrial(x,y,w,h,k);return true}
+ if(!['desk','transformer','coffee','scanner','pillar','partition'].includes(k))return false
+ rect(x-2,y-2,w+4,h+9,'#07131e');rect(x,y,w,h,'#425e73');rect(x,y,w,4,'#a1b7c8')
+ if(k==='desk'){
+  rect(x+3,y+5,w-6,h-9,'#816958')
+  rect(x+7,y+7,13,17,'#e4e5d4');rect(x+9,y+11,8,2,'#576673')
+  if(w>42){rect(x+w-30,y+3,26,15,ink);rect(x+w-27,y+5,20,9,'#418bb3');rect(x+w-27,y+20,17,4,'#b8c8cc')}
+ }else if(k==='transformer'){
+  for(let j=6;j<h-3;j+=6)rect(x+5,y+j,w-10,3,ink)
+  word('ϟ',x+w/2,y+28,gold,23)
+ }else if(k==='coffee'){
+  rect(x+6,y+9,w-12,30,ink);rect(x+12,y+22,14,12,'#fff');rect(x+26,y+23,3,6,'#fff');rect(x+16,y+10,6,7,'#815239')
+ }else if(k==='scanner'){rect(x+6,y+6,12,h-12,ink);rect(x+9,y+10,6,h-22,mint)}
+ else rect(x+4,y+5,w-8,h-9,'#26394a')
+ return true
+}
+function controlProp([x,y,w,h,k]){
+ if(!['display','table','seat','radios','lockers','cabinet'].includes(k))return false
+ rect(x-2,y-2,w+4,h+8,'#08121ad9')
+ rect(x,y,w,h,'#4b6175');rect(x,y,w,3,'#8194a3')
+ if(k==='display'||k==='table'){
+  rect(x+4,y+4,w-8,h-8,'#092332')
+  for(let a=8;a<w-6;a+=10)rect(x+a,y+5,1,h-10,'#1e4159')
+  for(let b=7;b<h-6;b+=8)rect(x+5,y+b,w-10,1,'#1e4159')
+  if(k==='display'){
+   for(let i=0;i<3;i++){
+    rect(x+10+i*45,y+9,34,18,done[i]?'#1c6555':'#2d4153')
+    word('B2-'+(i+1),x+27+i*45,y+22,done[i]?mint:gold,11)
+   }
+  }else{
+   for(let [a,b,l,m] of [[13,11,25,17],[39,16,20,7],[59,9,38,24]]){rect(x+a,y+b,l,m,'#70b0ca');rect(x+a+2,y+b+2,l-4,m-4,'#22455d')}
+   rect(x+23,y+18,4,4,gold);rect(x+79,y+24,4,4,red)
+  }
+ }else if(k==='seat'){
+  rect(x+3,y+3,w-6,h-6,'#1d293a');rect(x+5,y+5,w-10,h-11,'#384558')
+ }else if(k==='lockers'){
+  for(let i=1;i<Math.max(w,h)-9;i+=14){
+   const a=x+(w>h?i:0),b=y+(h>w?i:0)
+   rect(a,b,w>h?2:w,h>w?2:h,ink);rect(a+4,b+5,6,2,'#202c39');rect(a+4,b+8,6,2,'#202c39')
+  }
+ }else{
+  for(let j=4;j<h-9;j+=11){
+   rect(x+2,y+j,w-4,9,ink);rect(x+4,y+j+2,w-13,4,'#33516d')
+   rect(x+w-7,y+j+3,3,3,k==='cabinet'&&done[5]?'#313842':j%2?mint:gold)
+  }
+ }
+ return true
+}
+// Physical cover and vision use separate rules. A closed glass door still blocks walking.
+const opaque=b=>![25,30,50].includes(coverage[b[4]])&&!['glass','clearDoor','seat'].includes(b[4])
+const darkAt=(x,y)=>false||(room===1&&done[3]&&((x>=960&&y>=100)||(x>=921&&y>=440)))
+let eye=[640,429]
+function cast(x,y,dx,dy,max,solids){
+ const ix=1/(dx||1e-10),iy=1/(dy||1e-10)
+ for(const b of solids){
+  const a=(b[0]-x)*ix,r=(b[0]+b[2]-x)*ix,u=(b[1]-y)*iy,d=(b[1]+b[3]-y)*iy
+  const enter=Math.max(0,Math.min(a,r),Math.min(u,d))
+  if(enter<max&&enter<=Math.min(Math.max(a,r),Math.max(u,d)))max=enter
+ }
+ return max
+}
+function field(x,y,radius,solids,n){
+ c.beginPath()
+ for(let j=0;j<n;j++){
+  const angle=2*Math.PI*j/n,dx=Math.cos(angle),dy=Math.sin(angle),length=cast(x,y,dx,dy,radius,solids)
+  c.lineTo(x+length*dx,y+length*dy)
+ }
+ c.closePath()
+}
+function roomLight(blocks){
+ const solids=blocks.filter(opaque)
+ c.save()
+ c.beginPath();c.rect(20,20,1240,600);c.clip()
+ const night=false
+ rect(20,20,1240,600,night?'#020817c9':'#040c1845')
+ if(room===1&&done[3]&&!night){rect(960,100,300,520,'#020711a8');rect(921,440,39,180,'#020711a8')}
+ for(const [x,y,r,tint] of room===1?[
+  [638,462,245,'#c8efff4c'],[389,249,140,'#8cdcff36'],[904,279,140,'#8cdcff36'],
+  [149,203,164,'#ffd8a347'],[166,395,157,'#10dffc67'],[62,358,108,'#20baff50'],
+  [651,229,250,'#258fff57'],[176,548,115,'#deedff38'],[566,71,128,'#aecfe540'],
+  [977,67,132,'#9ac8d538'],[1101,201,145,'#ba8eff45'],[1115,391,140,done[4]?'#2a628323':'#13d6ed64'],
+  [1105,546,180,'#ff942367'],[1234,323,132,'#b9eafb42']]:lights[room]){
+  const dark=darkAt(x,y),radius=dark?75:r
+  c.save();field(x,y,radius,solids,96);c.clip()
+  const light=c.createRadialGradient(x,y,0,x,y,radius)
+  light.addColorStop(0,dark?'#fc46434f':tint);light.addColorStop(1,'#08142000')
+  rect(x-radius,y-radius,2*radius,2*radius,light);c.restore()
+ }
+ for(const [x,y,w] of room===1?[[127,115,67],[540,401,56],[725,401,56],[826,94,56],[1049,282,44],[1085,458,55],[1231,384,22],[173,469,40]]:strips[room]){
+  const col=darkAt(x,y)?red:'#b2edff'
+  c.shadowColor=col;c.shadowBlur=12;rect(x,y,w,3,col)
+ }
+ c.restore()
+}
+function controlDetails(blocks){
+ if(room===1){
+ const unlocked=done[0]&&done[1]&&done[2]
+ portal(826,true,unlocked?'B2 OPEN':'B2 LOCKED')
+ if(!unlocked){rect(756,0,140,42,'#461e2b');panel('B2 LOCKED',826,26,red)}
+ for(let i=0;i<3;i++)rect(770+i*40,40,32,5,done[i]?mint:red)
+ }
+ for(const d of sectionDoors[room]){
+  const [x,y,w,h]=d.box,vertical=h>w,open=!d.closed||!d.hp,color=!d.hp?'#7f8b91':open?mint:red
+  rect(x,y,w,h,ink)
+  if(!d.hp){for(let i=0;i<7;i++)rect(x+(i*13)%w,y+(i*7)%h,4,3,'#8e9eac')}
+  else{
+   for(let i=3;i<Math.max(w,h)-2;i+=7)rect(x+(vertical?0:i),y+(vertical?i:0),vertical?w:3,vertical?3:h,open?'#375666':d.type==='Glass'?'#5ea9ba':'#884655')
+   for(let a of [0,1])rect(x+(vertical?0:a*(w-5)),y+(vertical?a*(h-5):0),vertical?w:5,vertical?5:h,color)
+   if(!open)word('×',x+w/2,y+h/2+6,'white',20)
+  }
+ }
+ roomLight(blocks)
+ for(const [id,x,y,w,h] of stations[room]){
+  const color=done[id]?mint:rooms[room][5].find(p=>p[3]===id)?.[4]?blue:gold
+  c.save();c.shadowColor=color;c.shadowBlur=10;rect(x+3,y+h-2,w-6,3,color);c.restore()
+ }
+}
+const amber='#ffac426b',ice='#63d8ff68',white='#d5f7ff66',teal='#39ffcd61',rose='#ff658456'
+const lights=[
+ [[220,199,147,amber],[531,118,159,white],[1001,174,137,amber],[1070,500,155,teal],[357,356,228,white],[926,243,205,white],[656,523,240,amber],[898,548,170,ice],[219,414,190,ice]],
+ null,
+ [[159,142,164,teal],[1110,135,161,teal],[353,94,115,ice],[945,86,121,ice],[640,288,200,'#cf77ff86'],[422,247,210,white],[885,333,170,white],[144,489,142,ice],[1134,478,165,amber],[946,479,139,teal],[643,79,225,ice],[391,550,135,rose],[751,519,188,ice]],
+ [[573,314,187,'#ffcf538c'],[365,279,134,white],[765,283,152,white],[540,82,168,ice],[184,307,176,amber],[583,483,189,amber],[928,302,185,ice],[1032,119,154,teal],[1011,528,170,amber],[1110,330,98,rose],[296,558,131,white]],
+ [[1024,123,162,teal],[938,312,234,amber],[535,470,248,teal],[206,507,182,amber],[212,193,238,ice],[510,233,208,white],[787,165,110,amber],[1140,452,169,rose],[480,370,194,white]]
+]
+const strips=[
+ [[172,116,75],[585,48,110],[993,78,70],[1052,414,75],[500,371,57],[735,186,57]],[],
+ [[124,31,78],[1072,31,78],[590,149,100],[97,392,70],[1100,392,70],[523,442,80],[339,490,42]],
+ [[492,140,156],[313,193,60],[744,190,60],[519,432,98],[975,36,110],[948,425,87],[94,290,58]],
+ [[974,32,106],[134,132,90],[494,457,92],[102,382,85],[1104,290,74],[583,348,68]]
+]
+// Cache the wear pattern for this room only. Door and route changes keep the same marks.
+let grain,grainRoom=-1
+function surfaceFinish(){
+ if(room===2){
+  for(const [x,y] of [[355,195],[930,178],[392,476],[648,364],[257,295],[1049,295]]){
+   grate(x-27,y,54)
+  }
+  for(const [x,y,w,h] of [[505,135,274,250],[77,392,187,148],[1049,394,173,145]]){
+   c.lineWidth=2;c.strokeStyle='#a0e9e555';c.strokeRect(x,y,w,h)
+  }
+  for(let x of [435,836]){
+   for(let y=61;y<483;y+=24)rect(x,y,3,13,'#aff4ed88')
+  }
+  for(let [x,y] of [[642,100],[748,470],[480,77],[366,421]])arrow(x,y,0,'#97e1d584')
+  for(let [x,y] of [[72,241],[1165,246],[551,309],[742,309],[110,534],[692,90]]){
+   rect(x,y,20,13,'#bddfd635');rect(x+2,y+2,16,9,'#d8fff31a')
+  }
+ }else if(room===3){
+  // Inlaid bronze around the vault and a painted haul route to the lift.
+  for(let u of [0,5]){c.lineWidth=2;c.strokeStyle='#edc87296';c.strokeRect(455+u,160+u,230-2*u,165-2*u)}
+  for(let y of [195,224,253,282])for(let x of [454,679])rect(x,y,6,6,'#dcbc78')
+  for(let [x,y] of [[143,372],[353,418],[703,407],[904,168],[1000,573]])grate(x,y,50)
+  for(const y of [372,391])strokeLane([[569,y],[727+y-372,y],[727+y-372,293+y-372],[948+y-372,293+y-372],[948+y-372,204+y-372],[1025,204+y-372],[1025,187]],2,'#e7cd7bb0',[8,8])
+  for(let x of [406,710])for(let y=185;y<368;y+=16)rect(x,y,4,5,'#e6c582')
+  for(let x=40;x<152;x+=20)rect(x,476,9,104,'#e0cf8b3a')
+ }else if(room===1){
+  for(let x of [330,887])for(let y of [183,365])grate(x,y,40)
+  for(let x of [596,683])rect(x,495,2,99,'#e8faf63d')
+  for(let x of [501,797])for(let y of [193,324]){rect(x,y,13,9,'#d2cbc7aa');rect(x+1,y+3,8,2,'#556b79')}
+ }
+ if(grainRoom!==room){
+  grain=document.createElement('canvas');grain.width=1280;grain.height=640
+  const g=grain.getContext('2d')
+  let seed=82931+room
+  function next(n){seed=(Math.imul(seed,1664525)+1013904223)>>>0;return Math.floor(seed*n/4294967296)}
+  const outside=room===0||room===4
+  for(let i=0;i<(outside?27000:12500);i++){
+   const x=20+next(1240),y=20+next(600)
+   g.fillStyle=next(2)?'#00081225':'#e9f5ff10'
+   g.fillRect(x,y,next(3)+1,next(2)+1)
+  }
+  // Short scratches and irregular tyre marks on vehicle surfaces.
+  if(outside){
+   for(let i=0;i<145;i++){
+    let x=37+next(1181),y=28+next(560)
+    g.fillStyle=i%3?'#090f1848':'#dac49428'
+    for(let j=0;j<8;j++){g.fillRect(x,y,2+next(5),1);x+=next(5);y+=next(3)-1}
+   }
+   for(const [x,y,a] of room===0?[[256,458,0],[916,488,0],[1156,261,1.57],[356,286,0]]:[[254,222,1.57],[907,433,1.57],[539,574,0],[1041,430,1.57]]){
+    g.save();g.translate(x,y);g.rotate(a)
+    for(let side of [-1,1])for(let i=-44;i<45;i+=4){
+     g.fillStyle=next(2)?'#04070d4f':'#050a1228';g.fillRect(side*16-3,i,7,3)
+    }
+    g.restore()
+   }
+  }
+  grainRoom=room
+ }
+ c.drawImage(grain,0,0)
+}
+function tiles(x,y,w,h,color,size=25){
+ rect(x,y,w,h,color)
+ for(let i=x;i<x+w;i+=size){
+  rect(i,y,1,h,'#020b1a62');rect(i+1,y,1,h,'#e9f9ff0c')
+  for(let j=y;j<y+h;j+=size){
+   const tint=((i*11+j*13+i*j)%19)%4
+   rect(i+2,j+2,Math.max(0,Math.min(size-2,x+w-i-2)),Math.max(0,Math.min(size-2,y+h-j-2)),['#f1faff06','#010f2408','#091a2d10','#a2d5ff05'][tint])
+   if(size===32||size===16)rect(i+3,j+3,2,2,'#b0ccda51')
+  }
+ }
+ for(let j=y;j<y+h;j+=size){rect(x,j,w,1,'#020b1a55');rect(x,j+1,w,1,'#eefbff10')}
+ rect(x,y,w,8,'#0003')
+}
+function stripes(x,y,w,tint=gold){
+ rect(x,y,w,9,ink)
+ for(let u=3;u<w-9;u+=16)for(let i=0;i<7;i++)rect(x+u+i,y+7-i,7,1,tint)
+}
+function floorPlan(){
+ if(room===1){portal(640,false,'GATE A1 IN');return}
+ if(room===0){
+  tiles(20,20,1240,600,'#34444a',52)
+  yardPaint()
+  tiles(124,116,177,153,'#42556b');tiles(929,75,152,140,'#485269');tiles(980,414,180,206,'#2b4b46')
+ }else if(room===2){
+  tiles(20,20,1240,600,'#2b4955',28)
+  for(let [x,y,w,h,color] of [[20,20,259,258,'#286260'],[1012,20,248,258,'#286260'],[512,148,258,225,'#423959'],[20,387,276,233,'#2d475b'],[1037,388,223,162,'#44494f'],[869,371,152,154,'#304655']])tiles(x,y,w,h,color)
+  for(let x of [297,878,313]){
+   const y=x===313?521:20
+   for(let i=0;i<8;i++)rect(x+5,y+8+i*11,103,4,'#87dbe744')
+  }
+  for(let x of [470,799])rect(x,120,4,295,'#8cdada')
+  stripes(523,341,226,'#cf9aff');stripes(124,281,79);stripes(1080,281,76)
+  for(let [x,y] of [[179,84],[1040,98],[213,476],[1040,476]]){rect(x,y,23,7,'#afffd9');rect(x+8,y-8,7,23,'#afffd9')}
+ }else if(room===3){
+  tiles(20,20,1240,600,'#263548',32)
+  tiles(293,137,548,297,'#334759');tiles(450,137,240,201,'#574732',20)
+  tiles(909,422,282,198,'#3d3e42');tiles(1000,264,191,138,'#4a313b')
+  for(let [x,y,w] of [[303,416,195],[650,416,177],[478,321,184],[1010,386,165]])stripes(x,y,w)
+  for(let x of [253,878])for(let y=140;y<442;y+=20)rect(x,y,4,11,'#f0ba65')
+  for(let x=250;x<907;x+=22)rect(x,467,14,3,'#d3af6e')
+  for(let i=0;i<3;i++){rect(655+i*43,499,29,13,'#253034');rect(658+i*43,501,22,8,'#8cce96')}
+ }else{
+  tiles(20,20,1240,600,'#34434e',50)
+  hangarPaint()
+  tiles(84,379,267,241,'#49433e');tiles(748,20,92,195,'#344762')
+  stripes(463,508,146,mint);stripes(768,471,197);stripes(199,527,118)
+  for(let j=0;j<4;j++)rect(189,546+j*15,143,6,'#121c25')
+  for(let i=0;i<2;i++){c.beginPath();c.arc(968,315,61+i*7,0,Math.PI*2);c.strokeStyle='#f8ce7655';c.lineWidth=2;c.stroke()}
+ }
+ if(room<3)portal(gates[room][0],true,transitions[room]+(required(room)?' OPEN':' LOCKED'))
+ if(room>0&&room<4)portal(starts[room][0],false,transitions[room-1]+' IN')
+ if(room>=3){
+  tiles(933,20,194,160,'#14504d',16)
+  for(let x of [942,1111])for(let y=30;y<172;y+=15)rect(x,y,8,9,'#82b4ae')
+  stripes(935,177,190,mint)
+  const full=room===3?done[4]:!done[5]
+  if(full)for(let x of [961,1083])for(let y of [53,82,111]){rect(x,y,20,18,ink);rect(x+3,y+2,14,13,'#b9a057');rect(x+8,y+2,4,13,'#ffe3a0')}
+ }
+ if(true){
+  const words=[
+   [[196,307,'01 / GUARD'],[570,340,'CHECKPOINT'],[1006,199,'INSPECTION'],[256,551,'IN'],[914,552,'OUT'],[1070,601,'QUARTERMASTER']],
+   [],[[350,139,'AIR 01'],[947,124,'AIR 02'],[642,175,'RESTRICTED'],[637,416,'OBSERVATION'],[397,550,'DECON'],[944,513,'RECORDS']],
+   [[546,99,'RESTRICTED  /  LEVEL 04'],[582,408,'INNER RING'],[1101,293,'RESPONSE'],[171,416,'LOADING'],[717,598,'CASH COUNT']],
+   [[215,171,'RUNWAY  01'],[235,599,'SERVICE PIT'],[863,601,'HEAVY VEHICLES'],[540,584,'EXTRACTION'],[1116,481,'MOTOR POOL']]
+  ]
+  for(let [x,y,s] of words[room])word(s,x,y,'#c0d4d8',14)
+ }
+ for(const [x,y,w,h,k] of geometry())if(!['door','clearDoor'].includes(k))rect(x+7,y+9,w,h,'#03091766')
+}
+function sectorProp(x,y,w,h,k){
+ if(k==='cargo'){
+  const wide=w>h
+  for(let u=7;u<(wide?w:h)-7;u+=10){
+   rect(x+(wide?u:4),y+(wide?4:u),wide?3:w-8,wide?h-8:3,'#123d53')
+   rect(x+(wide?u+3:4),y+(wide?4:u+3),wide?2:w-8,wide?h-8:2,'#49a8a8')
+  }
+  rect(x+6,y+8,35,17,'#d1dec9');word('F-'+String(1+Math.floor(x/83)).padStart(2,'0'),x+23,y+21,ink,12)
+ }else if(k==='car'){
+  rect(x+1,y+3,w-2,h-6,'#416176')
+  for(let u of [12,w-29]){
+   rect(x+u,y-4,17,h+8,ink);rect(x+u-3,y+5,23,h-10,'#192f42');rect(x+u,y+8,3,h-16,'#6399ac')
+  }
+  rect(x+34,y+4,w-68,h-8,'#8ca5ad')
+  for(let v of [7,h-14]){rect(x+1,y+v,6,7,gold);rect(x+w-7,y+v,6,7,red)}
+ }else if(k==='deposit'){
+  for(let j=4;j<h-10;j+=16)for(let i=3;i<w-15;i+=21){rect(x+i,y+j,19,14,ink);rect(x+i+1,y+j+1,17,11,'#8597a4');rect(x+i+8,y+j+4,5,3,gold)}
+ }else if(k==='cash'){
+  rect(x,y,w,h,'#745131')
+  for(let i=4;i<w-16;i+=20)for(let j=4;j<h-8;j+=13){rect(x+i,y+j,18,11,'#7caa79');rect(x+i+7,y+j,4,11,'#ffedaf')}
+ }else if(k==='truck'||k==='van'){
+  for(const a of [x+18,x+w-43])rect(a,y-5,25,h+10,ink)
+  rect(x,y,w,h,k==='van'?'#d49332':'#50696b')
+  rect(x+7,y+7,w-64,h-14,'#223444')
+  for(let a=10;a<w-60;a+=8)rect(x+a,y+9,6,h-19,k==='van'?'#e4a949':'#587477')
+  rect(x+w-48,y+4,32,h-8,ink);rect(x+w-44,y+8,24,h-16,'#195579')
+  for(let j of [7,h-18])rect(x+w-7,y+j,7,10,'#fff8a2')
+ }else if(k==='lab'){
+  rect(x,y,w,h,'#729b9f');rect(x+3,y+3,w-6,h-7,'#aac8c9')
+  for(let i=7;i<w-12;i+=20){rect(x+i,y+6,14,19,'#264652');rect(x+i+4,y+8,5,14,i%3?mint:blue)}
+ }else if(k==='steel'){
+  for(let i=6;i<Math.max(w,h)-3;i+=16)rect(x+(w>h?i:5),y+(w>h?5:i),4,4,'#b4c4ce')
+ }else return false
+ return true
+}
+function vaultDoor(x,y,w,h){
+ const u=x+w/2,v=y+h/2
+ if(done[2]){
+  rect(x+7,y+4,w-14,h-8,ink)
+  for(let j=0;j<(done[3]?0:12);j++){
+   const a=x+14+j%4*27,b=y+10+Math.floor(j/4)*22
+   rect(a,b,22,16,'#90c786');rect(a+9,b,5,16,'#ecd49c')
+  }
+ }else{
+  for(const [r,col] of [[41,'#172235'],[37,'#adbac8'],[32,'#40546e'],[24,'#8699aa'],[17,'#20344b']]){c.beginPath();c.arc(u,v,r,0,Math.PI*2);c.fillStyle=col;c.fill()}
+  for(let i=0;i<8;i++){c.save();c.translate(u,v);c.rotate(i*Math.PI/4);rect(1,-2,21,5,'#c9d5d6');rect(26,-2,4,4,'#192d36');c.restore()}
+ }
+ for(let i=0;i<2;i++)rect(x+8+i*108,y+12,8,h-24,done[i]?mint:red)
+}
+function sectorSystems(){
+ if(room===2)for(const x of [433,855]){
+  if(!picks[1][3]){
+   c.beginPath();c.moveTo(x,161);c.arc(x,161,138,1.29,1.85);c.fillStyle='#f94e515c';c.fill()
+  }
+  rect(x-15,148,30,28,ink);rect(x-10,154,20,14,picks[1][3]?mint:red)
+  if(!picks[1][3])rect(x-4,164,8,24,'#8a97b2')
+ }
+ if(room>=2&&true)panel(picks[1][4]?'CCTV OFF':'CCTV LIVE',room===2?656:room===3?174:308,room===2?537:room===3?279:94,picks[1][4]?mint:red)
+}
+function paint(){
+ const points=rooms[room][5],blocks=geometry(),doors=entries[room]
+ const W=1280,H=640
+ rect(0,0,W,H,ink)
+ for(let x=18;x<W-18;x+=24)for(let y=18;y<H-18;y+=24)rect(x,y,23,23,(x+y)%48?['#283847','#19334b','#244650','#29364e','#263b47'][room]:['#2a3b49','#1a364e','#264953','#2b394f','#283e4a'][room])
+ for(let i=0;i<4;i++){c.save();c.translate(W/2,H/2);c.rotate(i*Math.PI/2);let w=i%2?H:W,h=i%2?W:H;rect(-w/2,-h/2,w,20,'#4b5d76');rect(-w/2,-h/2+4,w,3,'#98adbe');for(let j=35;j<w;j+=60)rect(j-w/2,-h/2+10,32,5,'#16273f');c.restore()}
+ const gate=gates[room]
+ if(room===1)controlFloor()
+ floorPlan()
+ 
+ if(room===1){
+  rect(1190,100,70,520,'#293543')
+  for(let y=122;y<611;y+=29)rect(1227,y,3,14,'#edc35e')
+  for(const [x,y,w,h] of [[529,246,228,5],[529,250,5,24],[752,250,5,24],[578,358,144,4]])rect(x,y,w,h,'#719dad')
+  for(const [x,y] of [[248,182],[487,468],[797,468],[500,188],[785,186]]){
+   rect(x,y,12,8,'#ddd7ba');rect(x+1,y+2,8,1,ink);rect(x+1,y+5,5,1,ink)
+   rect(x+15,y,5,6,'#d3baa7')
+  }
+  for(const [x,y,w,h,k] of blocks)if(k!=='door'&&k!=='clearDoor')rect(x+5,y+8,w,h,'#01081765')
+ }
+ rooms[room][6].filter(b=>b[4]==='seat').forEach(controlProp)
+ surfaceFinish()
+ blocks.forEach(b=>b[4]==='fixture'?fixture(b):(b[4]==='door'||b[4]==='clearDoor'||controlProp(b)||furnish(b))?null:prop(b))
+ controlDetails(blocks)
+ if(room!==1)sectorSystems()
+ doors.forEach((d,i)=>{if(active(i))entryArt(d,i);else panel('SHUT',d[0],d[1]+4,'#8da4ba')})
+}
+function geometry(){
+ const blocks=rooms[room][6].filter(b=>b[4]!=='seat').concat(stations[room].map(([id,x,y,w,h,type])=>[x,y,w,h,'fixture',id,type]))
+ blocks.push(...sectionDoors[room].filter(d=>d.closed&&d.hp).map(d=>[...d.box,d.type==='Glass'?'clearDoor':'door']))
+ if(room===0&&done[1]&&!state.omit?.includes('0-1'))blocks.push([204,441,120,57,'car'])
+ if(room===0&&done[2]&&!state.omit?.includes('0-2'))blocks.push([827,449,118,58,'car'])
+ if(room===2&&done[0]&&!state.omit?.includes('2-0'))blocks.push([125,278,76,18,'shut'])
+ if(room===2&&done[1]&&!state.omit?.includes('2-1'))blocks.push([1080,278,76,18,'shut'])
+
+ return blocks
+}
+function active(i){
+ if(room!==4)return true
+ return i===0||(i===1?done[1]&&!picks[3][5]:done[3])
+}
+
+let foundation=0,obstacleKey='',guardTick=0
+let state,room=0,picks,done,exit,spots=[],baseSpot,paintKey='',clock=0
+const point=([x,y])=>({x,y})
+const ends=[4,9,14,22,27]
+const boundary=()=>!!state&&w===ends[room]
+const exitReady=()=>room===4&&done[4]===true
+const ready=()=>[done[3],done[0]&&done[1]&&done[2],done[0]&&done[1],done[4],done[4]][room]
+const open=()=>entries[room].map((_,i)=>i).filter(i=>active(i)&&!doors[i].remaining)
+function entry(i,n){
+ const list=open(),priority=room===1&&state.alerts?.[i],j=list.includes(priority)?priority:list[(i+n)%list.length]??0
+ return j===3?4:j
+}
+function use(s){
+ state=s;room=s.room;picks=s.picks;done=picks[room]
+ for(const [i,d] of sectionDoors[room].entries()){
+  d.hp=s.panels[i]?.hp??doorHP[d.type];d.closed=!!s.panels[i]?.closed
+ }
+}
+function init(){
+ use({room:0,panels:[],picks:rooms.map(()=>Array(6).fill(false)),progress:Array(6).fill(0),moving:false,gross:0,loaded:0,packed:0})
+ base.caseId=null;base.freight=0;clock=0;build()
+}
+function repaint(){
+ paintKey=JSON.stringify([picks,state.panels])
+ const prior=c;c=bg.getContext('2d');c.save()
+ try{paint()}finally{c.restore();c=prior}
+}
+// Stations use the closest reachable tile on the working side of the fixture.
+function near(p,origin,others=[]){
+ for(let r=0;r<=256;r+=6)for(let j=0;j<(r?24:1);j++){
+  const a=j*Math.PI/12,q={x:p.x+Math.round(r*Math.cos(a)),y:p.y+Math.round(r*Math.sin(a))}
+  if(floor(q)&&!others.some(v=>dist(q,v)<26)&&(!origin||route(origin,q).length))return q
+ }
+ return origin||p
+}
+function build(){
+ weakWalls=[];solids.length=0;barriers.length=positions.length=0
+ for(const b of geometry().slice(0,rooms[room][6].filter(b=>b[4]!=='seat').length+stations[room].length)){
+  const [x,y,width,height,k]=b
+  block(x,y,width,height,!opaque(b),!['wall','void','glass','shut','partition'].includes(k))
+  if(!opaque(b))solids.at(-1).flat=true
+ }
+ foundation=fixedCount=solids.length;obstacleKey='';guardTick=0
+ techObstacles.splice(0,techObstacles.length,...solids,{l:-80,r:-70,u:0,d:1},{l:-60,r:-50,u:0,d:1})
+ sightVersion++;fogShown=null;splits.clear();tried={}
+ const start=near(point(starts[room]))
+ for(let i=0;i<3;i++)Object.assign(corners[i],start)
+ buildGraph()
+ exit=near(point(gates[room]),start)
+ spots=[]
+ for(const p of rooms[room][5])spots[p[3]]=near(point(p),start)
+ baseSpot=room===0?spots[3]:room===1?spots[1]:room===2?near({x:641,y:418},start):room===3?spots[2]:spots[0]
+ Object.assign(vaultFront,baseSpot);Object.assign(safeSpot,baseSpot)
+ Object.assign(vestSpot,near({x:start.x-72,y:start.y},start))
+ spawns.length=doors.length=entries[room].length
+ entries[room].forEach(([x,y,name],i)=>{
+  const p=near({x,y},start)
+  spawns[i]=[p.x,p.y]
+  doors[i]??={};Object.assign(doors[i],p,{name});clearDoor(doors[i])
+  if(i<3)Object.assign(corners[i],p)
+ })
+ buildGraph();updateGeometry(true);repaint()
+}
+function routes(){
+ return [...spots.filter(Boolean),exit,...crew].every(p=>floor(p)&&route(p,baseSpot).length)
+}
+function updateGeometry(force=false){
+ const extras=geometry().slice(foundation)
+ const key=JSON.stringify(extras)
+ if(!force&&obstacleKey===key)return
+ const old=solids.slice(foundation,fixedCount)
+ solids.splice(foundation,fixedCount-foundation)
+ for(const [x,y,width,height,k] of extras)block(x,y,width,height,k==='clearDoor',true)
+ const fresh=solids.splice(foundation+barriers.length)
+ for(let i=0;i<fresh.length;i++)if(extras[i][4]==='clearDoor')fresh[i].flat=true
+ solids.splice(foundation,0,...fresh)
+ sightVersion++;buildGraph()
+ if(!force&&(!routes()||!base.lost&&!floor(base)||[...devices,...cameras].some(a=>!clear(a))||!spawns.every(([x,y])=>route({x,y},baseSpot).length)||cops.some(a=>!clear(a)||!route(a,baseSpot).length))){
+  solids.splice(foundation,fresh.length,...old);buildGraph();return false
+ }
+ fixedCount=foundation+fresh.length
+ techObstacles.splice(foundation,old.length,...fresh);tried={};obstacleKey=key
+ if(!force){craneRoutes();settleDrops()}
+ return true
+}
+function doorAt(p){
+ return sectionDoors[room].findIndex(({box:[x,y,width,height]})=>p.x>=x&&p.x<=x+width&&p.y>=y&&p.y<=y+height)
+}
+function door(i){
+ if(!Number.isInteger(i))return
+ const d=sectionDoors[room][i]
+ if(!d||!d.hp)return note('An Engineer can repair a broken door')
+ if(d.closed&&room===1&&d.type==='Security'&&!done[0])return note('Override Access first')
+ d.closed=!d.closed
+ if(updateGeometry()===false){d.closed=!d.closed;return note('Keep the doorway clear and every objective reachable')}
+ state.panels[i]={closed:d.closed,hp:d.hp}
+ repaint()
+}
+function guardDoors(){
+ for(const [i,d] of sectionDoors[room].entries()){
+  const [x,y,w,h]=d.box,p={x:x+w/2,y:y+h/2}
+  const hit=d.closed&&running&&cops.some(a=>a.life>0&&dist(a,p)<64)
+  const repair=!hit&&d.hp<doorHP[d.type]&&crew.some(a=>a.k==='engineer'&&dist(a,p)<120&&!incapacitated(a))
+  if(!hit&&!repair)continue
+  d.hp=Math.max(0,Math.min(doorHP[d.type],d.hp+(hit?-50:25)))
+  if(!d.hp){d.closed=false;updateGeometry()}
+  state.panels[i]={closed:d.closed,hp:d.hp}
+  repaint()
+ }
+}
+function spawn(){
+ if(!base.lost)Object.assign(base,baseSpot,{path:[],caseId:null,freight:0})
+ const used=[baseSpot],start=near(point(starts[room]),baseSpot)
+ for(const a of crew){
+  const q=near(start,baseSpot,used);used.push(q)
+  Object.assign(a,q,{path:[],toVan:false,toSafe:false,recovering:false,helping:false,want:null,lead:null})
+  delete a.view
+ }
+ delete base.view
+}
+function purge(){
+ hazards=[];clouds=[];packs=[];devices=[];cameras=[];effects=[];pings=[];downed=[];loose=[];cache=null;mode=aim=null
+ if(sel?.k==='cam')sel=null
+}
+function transition(){
+ purge()
+ scanKey='';scanned=null;state.room++;state.panels=[];use(state);state.moving=false;state.progress.fill(0)
+ build();spawn();clock=0;forecast=previewWave(w+1)
+ note(hint())
+}
+function pay(n){
+ const sum=Math.round(n*vaultLimit/12000)
+ state.gross+=sum;packLoot(sum)
+}
+function finishWave(){
+ state.alerts={};scanKey=''
+ const local=w-(ends[room-1]||0)
+ if(w<=8){money+=lockPay();for(const p of friends())p.money+=lockPay()}
+ if(room===0){
+  done[local-1]=true
+  if(w===2||w===3)lockRoute(local-1)
+  if(w===4)pay(500)
+ }
+ if(room===4)done[local-1]=true
+ repaint()
+ return hint()
+}
+function hint(){
+ const prefix=rooms[room][0]+' · '+Math.min(w+(running?0:1),ends[room])+' / '+ends[room]+' · '
+ if(state.moving)return 'Regrouping at '+transitions[room]+' · Deployed gear stays behind'
+ if(!crew.length&&!base.lost&&!ready()&&room>0&&room<4)return 'Select the safecracker and click each gold station, or hire more crew'
+ if(!running&&boundary()&&ready())return room===4?'Commander down · Start extraction and haul bags from Lift F1':'Ready to regroup at '+transitions[room]+' · Finish optional tasks first'
+ return prefix+[
+  'Hold the gate reader for 4 waves · Send crew to the blue radio and supplies',
+  'Stand by all three gold desks · 20s each or 10s with a Hacker · Servers take 30s',
+  'Collect both cards · Take optional prototypes to Gate C3',
+  done[2]?'Collect bags at the vault and carry them to Lift F1 · '+state.loaded+' / '+state.packed:'Hold both keypads together · A lone survivor can latch each in turn',
+  'Hold five waves · Defeat the commander on wave 27'
+ ][room]
+}
+function order(p,a){
+ if(state.moving)return true
+ const fixture=stations[room].find(([,x,y,w,h])=>p.x>=x&&p.x<=x+w&&p.y>=y&&p.y<=y+h)
+ const target=rooms[room][5].find(q=>dist(point(q),p)<24||q[3]===fixture?.[0]||Math.abs(q[0]-p.x)<q[2].length*4+4&&Math.abs(q[1]+24-p.y)<12)
+ const dest=target?spots[target[3]]:dist(p,point(gates[room]))<40?exit:null
+ if(!dest)return false
+ const path=route(a,dest)
+ if(path.length){a.path=path;a.lead=null;a.toSafe=a.helping=a.recovering=false;a.want=null}
+ return true
+}
+function lockRoute(i){
+ if(updateGeometry()!==false)return
+ // A new roadblock cannot land on a unit or seal an objective behind gear.
+ state.omit??=[];state.omit.push(room+'-'+i)
+}
+function complete(i){
+ if(done[i])return
+ done[i]=true
+ if(room===0&&i===5)for(const a of crew){heal(a,50);a.armor=(a.armor||0)+50;a.armorTop=Math.max(a.armorTop||0,a.armor)}
+ if(room===1&&i<3){
+  if(ready())pay(1000)
+  if(running&&left>0){
+   state.alerts??={}
+   for(let k=left;k>Math.max(0,left-3);k--)state.alerts[k]=i
+   scanKey='';timer=Math.min(timer,.4)
+   announce('SECURITY ALERT',entries[room][i][2]+' · Reinforcements redirected')
+  }
+ }
+ if(room===2&&i<2){lockRoute(i);if(ready())pay(1500)}
+ repaint()
+}
+function cross(){
+ votes={}
+ if(running||state.moving)return
+ if(!ready())return note(hint())
+ if(room===4){startEscape();return}
+ for(const a of base.lost?crew:[...crew,base]){
+  a.path=route(a,exit);a.lead=null;a.want=null
+  if(!a.path.length&&dist(a,exit)>20)return note('Clear a route to '+transitions[room])
+ }
+ state.moving=true;hazards=[]
+}
+function tick(dt){
+ if(!base.lost&&base.path?.length&&!incapacitated(base))walk(base,runnerSpeed()*dt)
+ if(state.moving){
+  if((base.lost||dist(base,exit)<22)&&crew.every(a=>dist(a,exit)<22))transition()
+  else for(const a of crew)if(!a.path?.length&&dist(a,exit)>=22)a.path=route(a,exit)
+  return
+ }
+ if(!w)return
+ if((guardTick-=dt)<=0){guardTick=2;guardDoors()}
+ clock-=dt
+ if(clock<=0&&running){
+  clock=3
+  if(room>=2&&!picks[1][4]){
+   const cam=point([[656,537],[174,279],[308,94]][room-2])
+   for(const a of crew)if(dist(a,cam)<255&&lineClear(cam,a))markCrew(a,'takeover')
+  }
+  if(room===2&&!picks[1][3])for(const x of [433,855]){
+   const a=crew.find(a=>a.y>161&&Math.abs(a.x-x)<(a.y-161)*.28&&dist(a,{x,y:161})<138)
+   if(a){effects.push({x:a.x,y:a.y,s:'TURRET',time:.8});if(hurtCrew(a,12)){crew.splice(crew.indexOf(a),1);if(sel===a)sel=null;jailed++;arrested(a)}}
+  }
+ }
+ if(base.lost){base.caseId=null;base.freight=0}
+ const workers=crew.length&&!base.freight&&base.caseId==null||base.lost?crew:[...crew,base]
+ const at=i=>workers.find(a=>!incapacitated(a)&&dist(a,spots[i])<28)
+ for(const [x,y,name,i,opt] of rooms[room][5]){
+  if(done[i]||room===4||room===0&&!opt||room===3&&!opt)continue
+  const a=at(i)
+  if(!a)continue
+  const duration=room===1?(i===5?30:20):2
+  state.progress[i]=Math.min(1,state.progress[i]+dt*(a.k==='hacker'&&room===1&&i!==5?2:1)/duration)
+  if(state.progress[i]<1)continue
+  if(room===2&&i>=2&&i<=4){
+   if(a.caseId!=null||[...crew,base].some(b=>b.caseId===i))continue
+   a.caseId=i;a.path=route(a,exit);a.lead=null
+  }else complete(i)
+ }
+ if(room===2)for(const a of workers)if(a.caseId!=null&&dist(a,exit)<28){
+  const i=a.caseId;a.caseId=null
+  if(!done[i]){complete(i);const sum=Math.round([1000,1500,2500][i-2]*rewardScale(jobParty));bonusLoot+=sum;packLoot(sum)}
+ }
+ if(room!==3)return
+ if(!done[2]){
+  for(const i of [0,1]){
+   if(!at(i)||crew.length>1&&!at(1-i))continue
+   state.progress[i]=Math.min(1,state.progress[i]+dt/(picks[2][5]?8:10))
+   if(state.progress[i]>=1)complete(i)
+  }
+  if(done[0]&&done[1]){
+   complete(2);pay(9000);state.packed=lootBags.length;complete(3)
+  }
+ }else if(!done[4]){
+  for(const a of workers){
+   if(incapacitated(a))continue
+   if(a.freight&&dist(a,exit)<28){
+    state.loaded+=a.freight;a.freight=0
+    if(state.loaded===state.packed){complete(4);break}
+    a.path=route(a,baseSpot)
+   }else if(!a.freight&&dist(a,baseSpot)<30){
+    const n=state.packed-state.loaded-[...crew,base].reduce((v,u)=>v+(u.freight||0),0)
+    if(n>0){a.freight=Math.min(carryMax,n);a.path=route(a,exit);a.lead=null}
+   }
+  }
+ }
+}
+function draw(){
+ if(!escape&&!base.lost)drawRunner()
+ c.save()
+ for(const [x,y,name,i,opt] of rooms[room][5]){
+  const col=done[i]?mint:opt?blue:gold
+  if(room===4&&i===5&&escape)continue
+  const pos=spots[i]
+  c.beginPath();c.arc(pos.x,pos.y,12,0,Math.PI*2);c.lineWidth=2;c.strokeStyle=col;c.stroke()
+  const progress=state.progress[i]
+  panel(done[i]?'✓ '+name:progress&&progress<1?name+' '+Math.floor(progress*100)+'%':name,x,y+29,col)
+ }
+ for(const d of sectionDoors[room])if(d.closed||d.hp<doorHP[d.type]){
+  const [x,y,w,h]=d.box
+  panel(d.hp+' HP',x+w/2,y+h/2,d.closed?red:mint)
+ }
+ if(room<4&&ready())panel(transitions[room],exit.x,exit.y,mint)
+ for(const a of [...crew,base])if((a!==base||!base.lost)&&(a.freight||a.caseId!=null))panel(a.freight?'×'+a.freight:'CASE',a.x,a.y+34,gold)
+ c.restore()
+}
+function sync(s){
+ const changed=room!==s.room
+ use(s)
+ if(changed){purge();build()}
+ else if(paintKey!==JSON.stringify([picks,state.panels])){updateGeometry(true);repaint()}
+}
+return {init,spawn,draw,tick,hint,door,doorAt,routes,order,entry,open,finishWave,cross,boundary,exitReady,sync,
+ pack:()=>state,gross:()=>state.gross,prize:()=>[2,3,4].every(i=>picks[2][i]),
+ busy:()=>state.moving,delay:()=>room===1&&picks[0][4]||room===2&&picks[1][5]?1/.85:1,
+ status:()=>rooms[room][0]+' · '+cashText(netLoot())+' net',
+ button:()=>state.moving?'Regrouping…':!ready()?'Finish tasks':room===4?'Load the van':'Go to '+rooms[room+1][0]}
+})(entries)
+
+
 function startMission(i,boost=teamLoot(),party=partySize()){
  jobParty=policeFor=party;vaultBoost=boost
  // The host picks between tied doors and tells everyone.
  parking=loadout.has('park')?oneOf(parkLeaders()):null
  vaultLimit=vaultMax(i,boost,party);bagCount=Math.ceil(vaultLimit/capacity())
  setupKit()
- mission=i;setArea(...mapSize(i));solids.length=0;c=bg.getContext('2d');bankFloor();planTacticalEntry();if(loadout.has('decoy'))block(decoy.x-17,decoy.y-18,34,35,true);c=ctx;fixedCount=solids.length
+ mission=i;setArea(...mapSize(i));solids.length=0;c=bg.getContext('2d');if(i===10)blacksite.init();else{bankFloor();planTacticalEntry()}if(i!==10&&loadout.has('decoy'))block(decoy.x-17,decoy.y-18,34,35,true);c=ctx;fixedCount=solids.length
  techObstacles.splice(0,techObstacles.length-2,...solids);delete base.view
  cracks=[]
  // The second vault has the same two pillars beside its door.
@@ -8709,7 +9870,7 @@ function startMission(i,boost=teamLoot(),party=partySize()){
  batteryLife=(loadout.has('cells')?75:45)+(partyHas('workshop')?15:0)
  $('#cam small').textContent=cameraText()
  siteTitle()
- reset();if(!isGuest())cracks=pickCracks();drillLeft=loadout.has('drill')?lockSkip():0;tip=side().task+' · Wave '+sideWave()+' · Select crew and click the gold marker during a wave';until=9;if(i===7){tip='Two floors · Click the pictures under the map or press E to look around · The keycard is in the basement';until=12}if(i===3){tip='Count room safe from wave '+sideWave()+' · Click the gold 777 to bet job cash from wave 1';until=9}if(i===4){tip='Bigger map · Some police come through the rooms instead of the main route';until=9}if(i===6){tip='Hold the gaps between carriages · Some police walk round the trains';until=9}if(i===5){tip='Biggest map · Three police routes from every door';until=9}if(i==='custom'){tip=(sandbox?.editor?'Playtest · Nothing you win or lose here is kept':'Custom map · Escape to add your winnings to your map cash')+' · Start the wave when you are ready';until=9}if(i===9){tip='The crane drops a container on a random pad at wave 1, then every 30 seconds · Stay off the pads when it moves';until=12}inJob=true;$('#hub').hidden=true;$('#play').hidden=false;smoothMap();draw(0)
+ reset();if(i===10)blacksite.spawn();if(!isGuest()&&i!==10)cracks=pickCracks();drillLeft=loadout.has('drill')?lockSkip():0;tip=side().task+' · Wave '+sideWave()+' · Select crew and click the gold marker during a wave';until=9;if(i===7){tip='Two floors · Click the pictures under the map or press E to look around · The keycard is in the basement';until=12}if(i===3){tip='Count room safe from wave '+sideWave()+' · Click the gold 777 to bet job cash from wave 1';until=9}if(i===4){tip='Bigger map · Some police come through the rooms instead of the main route';until=9}if(i===6){tip='Hold the gaps between carriages · Some police walk round the trains';until=9}if(i===5){tip='Biggest map · Three police routes from every door';until=9}if(i==='custom'){tip=(sandbox?.editor?'Playtest · Nothing you win or lose here is kept':'Custom map · Escape to add your winnings to your map cash')+' · Start the wave when you are ready';until=9}if(i===9){tip='The crane drops a container on a random pad at wave 1, then every 30 seconds · Stay off the pads when it moves';until=12}if(i===10)tip='Click a station to send crew · Click a striped doorway to open or close it';inJob=true;$('#hub').hidden=true;$('#play').hidden=false;smoothMap();draw(0)
  const intro=!isGuest()&&introDue()
  startStream(intro);if(intro)playIntro()
 }
@@ -10129,7 +11290,7 @@ updateBar.lastElementChild.onclick=()=>location.replace(location.pathname+'?buil
 checkUpdate();setInterval(checkUpdate,120000)
 addEventListener('focus',checkUpdate)
 // Raise this when old and new builds cannot play together. Rooms compare it before anything else.
-const netVersion=71
+const netVersion=72
 // The room code is a short alias for the normalized name. Neither is a password.
 const roomBytes=s=>new TextEncoder().encode(s)
 async function roomAlias(name){
@@ -10366,6 +11527,7 @@ function act(kind,p,id){
 const ownTag=seat=>'g'+seat+'-'
 const unanswered=(id,did)=>!!id?.startsWith(ownTag(room.seat))&&Number(id.slice(3))>did
 function perform(kind,p,id=acting?.hit){
+ if(kind==='sectionDoor')return mission===10&&!escape&&!blacksite.busy()&&blacksite.door(id)
  if(kind==='autoGo'){
   if(id===w&&autoAllowed()&&approve('go'))nextWave()
   return
@@ -10393,7 +11555,7 @@ function perform(kind,p,id=acting?.hit){
  if(kind==='go'&&w&&!running&&!escape&&approve(kind))nextWave()
  if(kind==='force'&&canForce())nextWave()
  if(kind==='escape'&&denied())return note('Extraction denied · Clear the wave first')
- if(kind==='escape'&&!escape&&w&&approve(kind))startEscape()
+ if(mission!==10&&kind==='escape'&&!escape&&w&&approve(kind))startEscape()
  if(kind==='back'&&!w&&approve(kind))leaveSetup()
  if(kind==='board'&&escape)everyoneToVan()
  if(kind==='recover'&&escape)recoverDropped()
@@ -10438,11 +11600,11 @@ const told_=()=>shared?.n
 const near=v=>Math.round(v*10)/10
 const points=path=>path?.map(p=>({x:near(p.x),y:near(p.y),...p.stop?{stop:1}:{}}))||[]
 const some=(a,keys)=>Object.fromEntries(keys.map(k=>[k,a[k]]))
-const crewKeys=['downUntil','steadyUntil','wanted','lead','form','num','bomb','facing','id','k','lv','life','top','armor','armorTop','dir','blind','gassed','markUntil','bags','toVan','helping','toSafe','cargo']
+const crewKeys=['caseId','freight','downUntil','steadyUntil','wanted','lead','form','num','bomb','facing','id','k','lv','life','top','armor','armorTop','dir','blind','gassed','markUntil','bags','toVan','helping','toSafe','cargo']
 const copKeys=['plate','swag','laser','rally','id','k','role','shield','facing','kits','life','max','dir','slowUntil','frozenUntil','spotUntil','scanTime']
 const camKeys=['by','paid','phase','wide','swaps','nvg','upgraded','id','k','lv','heading','life','power','glitch','x','y']
 const gearKeys=['by','paid','phase','upgraded','id','k','heading','charge','ready','alert','x','y']
-const baseKeys=['cargo','dir','blind','gassed','armor','markUntil','defending','bags','aboard','toVan','helping','lost']
+const baseKeys=['freight','caseId','cargo','dir','blind','gassed','armor','markUntil','defending','bags','aboard','toVan','helping','lost']
 const whoKey=m=>(m.seat||1)+m.k
 // What only this guest needs. Crew files go out only when something in them changes.
 function packFor(p,files){
@@ -10505,6 +11667,7 @@ function patched(a,news){
 function packState(){
  const at=a=>({x:near(a.x),y:near(a.y)})
  return {
+  sector:mission===10?blacksite.pack():null,
   slots,slotReady,slotRecap,
   ops,seizedUntil,cracks,fallen,fall,blockadeWarning,
   t,batteryLife,empUntil,allFunded,votes,earned,committedCut,hp,w,running,left,work,bonusLoot,jailed,vests,backupTime,forecast,waveTime,jammed,
@@ -10613,6 +11776,7 @@ function merge(list,rows,held,did,fill){
  return next
 }
 function applyState(r,d){
+ if(mission===10&&d.sector)blacksite.sync(d.sector)
  send({type:'ack',seq:d.seq})
  const now=performance.now(),held=d.did<r.orders&&now-r.sentAt<1500
  // Glide a little longer than the usual gap, so a late update does not leave everyone standing still.
@@ -10686,7 +11850,7 @@ function applyState(r,d){
  Object.assign(base,rest);orders(base,d.base);glide(base,x,y)
  Object.assign(countSafe,d.safe,{busy:byId(d.safe.busy)})
  if(d.second)Object.assign(second,d.second)
- escape=d.escape&&{...d.escape,zone:exits[d.escape.side],door:doors[d.escape.side],aboard:d.escape.aboard.map(({id,k,num,seat})=>({id,k,num,who:{k,seat}}))}
+ escape=d.escape&&{...d.escape,zone:mission===10?{x:540,y:482}:exits[d.escape.side],door:mission===10?{x:540,y:548,name:'Hangar'}:doors[d.escape.side],aboard:d.escape.aboard.map(({id,k,num,seat})=>({id,k,num,who:{k,seat}}))}
  // Select whoever this player just sent back out, once the host has let them go.
  if(r.pick){const a=crew.find(a=>a.id===r.pick);if(a){sel=a;r.pick=null}}
  if(r.greet){const a=crew.find(mine);if(a){if(!sel&&!mode&&!aim)sel=a;r.greet=false}}
