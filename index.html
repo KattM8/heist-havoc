@@ -829,9 +829,10 @@ body.partyWaits #hub{padding-bottom:84px}dialog:has(>#waiting:not([hidden])):aft
 #play header #fpSwap{flex:none;width:auto;min-width:0;min-height:0;padding:7px 12px;font:600 12px system-ui,sans-serif;white-space:nowrap}#play header #fpSwap[hidden]{display:none}@media(max-width:1000px){#play header #fpSwap{display:none}}
 </style><script>
 // release.ps1 counts this up with every release. Do not change it by hand.
-const buildNumber=143
+const buildNumber=144
 // The Updates tab, newest first. Every release adds a line here for its own build number, in plain words for players.
 const updates=[
+ [144,'Safecracker down',['On Blacksite, a fallen safecracker stops firing and police change targets. The surviving crew can keep working.','Medical supplies and stations no longer heal a fallen safecracker.']],
  [143,'Blacksite mission guide',['Hover over any station to see its purpose and progress. The safecracker enters with your crew. Click a gold station to get to work.','Required tasks now span multiple waves. All work pauses between waves. Keep fighting if you need extra time.','Operate doors from within 3 steps. Police can break into sealed rooms. The vault and lift show bag counts.']],
  [142,'Blacksite side tasks',['The radio, supplies, lab cases, credentials and motor pool breaker now take 8 to 16 seconds. Hover over each blue marker for its timing.']],
  [141,'Blacksite objectives and movement',['Blue optional objectives only progress during waves. You can still finish required tasks between waves.','Hover over blue markers or their equipment to see what they do.','Select the safecracker to move them or send them to a station, even with other crew around.']],
@@ -1274,10 +1275,10 @@ function advance(a,b,dt){
  if(a.reserve){
   if(a.path.length){walk(a,speed);return}
   a.hold=(a.hold??2.5)-dt
-  if(a.hold>0&&visible(a,b))return
+  if(a.hold>0&&b&&visible(a,b))return
   a.reserve=null;a.path=a.resume
  }
- if(a.shield||b===base||dist(a,b)>46||gasAt(a))walk(a,speed)
+ if(!b||a.shield||b===base||dist(a,b)>46||gasAt(a))walk(a,speed)
 }
 // Added to x while one section of a linked map is being built.
 let floorShift=0
@@ -1361,7 +1362,7 @@ function cone(a){
  return halfView
 }
 function watching(a){
- return a.k==='light'&&onlineGear('light')||a.k==='mirror'&&(crew.some(p=>!incapacitated(p)&&visible(p,a))||hp>0&&!incapacitated(base)&&visible(base,a))
+ return a.k==='light'&&onlineGear('light')||a.k==='mirror'&&(crew.some(p=>!incapacitated(p)&&visible(p,a))||crackerActive()&&!incapacitated(base)&&visible(base,a))
 }
 function canSpot(a,p){
  if(incapacitated(a))return false
@@ -1435,7 +1436,7 @@ function specialOrders(a){
  }
 }
 function aimLaser(a,b,dt){
- if(!visible(a,b)||a.cd>0){a.target=null;return false}
+ if(!b||!visible(a,b)||a.cd>0){a.target=null;return false}
  if(a.target!==b){a.target=b;a.aimTime=0}
  a.aimTime+=dt
  if(a.aimTime>=1.5){a.target=null;return false}
@@ -1461,6 +1462,7 @@ function supportOfficer(a,b,dt){
   }
  }
  if(a.k!=='drone')return
+ if(!b){a.lock=null;a.scanTime=0;return}
  if(protectedByJammer(b)){a.scanTime=0;return}
  if(b!==a.lock){a.lock=b;a.scanTime=0}
  if(b.k==='cam'||!visible(a,b)){a.scanTime=0;return}
@@ -1487,7 +1489,7 @@ function spotted(p){
  return seen
 }
 function inSight(p){
- return devices.some(a=>watching(a)&&canSpot(a,p))||cameras.some(a=>cameraOn(a)&&canSpot(a,p))||crew.some(a=>canSpot(a,p))||(hp>0&&canSpot(base,p))||gunnerSees(p)
+ return devices.some(a=>watching(a)&&canSpot(a,p))||cameras.some(a=>cameraOn(a)&&canSpot(a,p))||crew.some(a=>canSpot(a,p))||(crackerActive()&&canSpot(base,p))||gunnerSees(p)
 }
 // The same answers as sightDistance for many directions from one place. Obstacles are measured once and
 // sorted nearest first, so each line can stop as soon as everything left is further away than its first hit.
@@ -1566,7 +1568,7 @@ function drawVisibility(){
  for(const a of cameras)if(cameraOn(a))views.push(visionPath(a))
  for(const a of devices)if(watching(a))views.push(visionPath(a))
  for(const a of crew)if(!incapacitated(a))views.push(visionPath(a))
- if(hp>0&&!base.aboard&&!incapacitated(base))views.push(visionPath(base))
+ if(crackerActive()&&!incapacitated(base))views.push(visionPath(base))
  if(gunnerOn())views.push(gunnerView())
  const now=[!!backupTime,viewX(),beams.length,...beams,...views],clock=performance.now()
  if(!fogShown||clock-fogAt>1000||now.length!==fogShown.length||now.some((v,i)=>v!==fogShown[i])){
@@ -3039,7 +3041,7 @@ function gunStats(m,a={k:m.k,who:m},delay=baseDelay(a)*fxMul(m,'fire')*fxMul(m,'
 }
 // Who a crew member shoots at.
 function targetOf(a){
- const focus=a.k==='shotgun'?a:base
+ const focus=a.k==='shotgun'||!crackerActive()?a:base
  return cops.filter(b=>b.life>0&&visible(a,b)).sort((u,v)=>dist(u,focus)-dist(v,focus))[0]
 }
 // DPS of someone placed, with every boost they have at this moment. now is against the officer they are shooting, or null.
@@ -4184,7 +4186,17 @@ const secondBags=()=>Math.max(0,Math.min(second.count,Math.floor((second.work-24
 const siteDone=(at=siteAt())=>isData()?hack.work>=hackDue()-1e-6:at==='deep'?secondBags()===second.count:packedBags()===bagCount
 const secondGross=()=>Math.min(second.limit,secondBags()*capacity())
 // Where police are heading: whichever vault the safecracker is at, or the safecracker on the move.
-const goalSpot=()=>inVault()?siteFront():{x:base.x,y:base.y}
+const crackerActive=()=>!base.lost&&!base.aboard&&hp>0
+function goalSpot(officer){
+ if(!base.lost)return inVault()?siteFront():{x:base.x,y:base.y}
+ // Movement only. Shooting still requires sight and respects concealment.
+ let best=null,range=Infinity
+ for(const a of crew){
+  const gap=officer?dist(officer,a):0
+  if(a.life>0&&gap<range){best=a;range=gap}
+ }
+ return best?{x:best.x,y:best.y}:vaultFront
+}
 function resetSecond(){
  const limit=mission===7?Math.round(secondPay*(vaultBoost?1.15:1)*rewardScale(jobParty)):0
  second={at:'main',to:'main',from:'main',x:0,y:0,wait:null,key:0,work:0,limit,count:limit?Math.ceil(limit/capacity()):0,bags:[],retarget:0}
@@ -4527,7 +4539,7 @@ function policeEvents(dt){
  if(breach&&!breach.open&&waveTime>=3)openWall()
  const next=planned[0]
  if(next&&waveTime>=nextThrow&&!hazards.some(h=>!h.lastWave||h.delay>0)){
-  const target=crew.concat(base).find(p=>!incapacitated(p)&&cops.some(a=>a.k!=='drone'&&dist(a,p)<275&&visible(a,p)))
+  const target=(crackerActive()?crew.concat(base):crew).find(p=>!incapacitated(p)&&cops.some(a=>a.k!=='drone'&&dist(a,p)<275&&visible(a,p)))
   if(target){
    planned.shift();nextThrow=waveTime+(stage(w)<11?6.8:5.5)
    // The safecracker is stationary. Aim at the floor outside the vault.
@@ -4601,7 +4613,7 @@ function followShield(a,dt){
  return false
 }
 function coordinatedAdvance(a,b,mark,dt){
- if(escape)return chase(a,b,dt)
+ if(escape||base.lost)return chase(a,b,dt)
  if(followShield(a,dt))return
  if(a.followed){
   a.followed=false;a.via=null;a.path=route(a,headFor(a))
@@ -5100,6 +5112,7 @@ function takePacks(){
  }
 }
 function heal(a,amount){
+ if(a===base&&!crackerActive())return
  const got=Math.ceil(Math.min(amount,a===base?100-hp:a.top-a.life))
  if(a===base)hp=Math.min(100,hp+amount);else a.life=Math.min(a.top,a.life+amount)
  if(!isGuest())effects.push({x:a.x,y:a.y,s:'+'+got+' HP',time:1})
@@ -5184,17 +5197,23 @@ const boarded=()=>escape?escape.aboard.length+(base.aboard&&!base.lost?1:0):0
 // Surviving crew can escape even from a locked vault. `lost` goes with `aboard`,
 // so police, drawing and healing already leave them out.
 function loseCracker(){
- if(mission===10&&!escape&&crew.length){
-  base.path=[];base.caseId=null;base.freight=0
-  base.lost=base.aboard=true;hp=0;jailed++;if(sel===base)sel=null
-  note('Safecracker down · Your crew can finish the job');return true
- }
  if(!crew.length&&!escape?.aboard.length)return false
+ const continueJob=mission===10&&!escape
  base.lost=true;hp=0;jailed++;votes={}
- if(!escape)startEscape()
+ if(!continueJob&&!escape)startEscape()
  dropBags(base)
- Object.assign(base,{aboard:true,path:[],toVan:false,helping:false,recovering:false,defending:false,x:480,y:-2000});delete base.view
+ Object.assign(base,{aboard:true,path:[],toVan:false,helping:false,recovering:false,defending:false,
+  markUntil:0,blind:0,gassed:0,downUntil:0,armor:0,caseId:null,freight:0,want:null,x:480,y:-2000})
+ delete base.view
  if(sel===base)sel=null
+ for(const a of cops){
+  if(a.lock===base){a.lock=null;a.scanTime=0}
+  if(a.target===base){a.target=null;a.laser=null;a.aimTime=0}
+  if(a.grab||a.swag!=null)continue
+  a.reserve=a.resume=a.pursuit=a.via=null;a.replan=0
+  a.path=route(a,objective(a))
+ }
+ if(continueJob){note('Safecracker down · Your crew can finish the job');return true}
  announce(isData()?'HACKER DOWN':'SAFECRACKER DOWN',(escape.waiting?(isData()?'Take the drive to the ':'Haul the bags to the '):'Get your crew to the ')+escape.door.name.toLowerCase()+' door before the van leaves',true)
  return true
 }
@@ -5374,7 +5393,7 @@ function haulBags(){
 }
 // Police chase the bags first, then whoever is closest.
 function objective(a){
- if(!escape)return {...goalSpot()}
+ if(!escape)return {...goalSpot(a)}
  if(backupTime&&a){
   const seen=[...crew,...(base.aboard?[]:[base])].filter(p=>visible(a,p))
   return seen.sort((u,v)=>(v.bags||0)-(u.bags||0)||dist(a,u)-dist(a,v))[0]||escape.zone
@@ -6314,7 +6333,7 @@ function resetSafe(){
  const o=side();safeSpot.x=o.x;safeSpot.y=o.y;safePay=o.pay;safeTime=o.time
  safeBags=[];safeRoom=0;countSafe={work:0,parts:0,bags:0,open:!!o.none,busy:null,threat:false,raids:0,alarm:false}}
 const atSafe=()=>second.at==='safe'&&!escape?base:crew.find(a=>(mission===3||a.toSafe)&&!a.path?.length&&dist(a,safeSpot)<16)
-const headFor=a=>a.raid?raidPoint:goalSpot()
+const headFor=a=>a.raid?raidPoint:goalSpot(a)
 // Bigger maps have other ways in from each door: left, right, front. Officers sent that way pass the points in order.
 const backWays={
  4:[[[[425,325]]],[[[1145,400],[820,455]]],[[[455,525],[425,400],[425,325]]]],
@@ -6587,7 +6606,7 @@ function updateDevices(dt){
    }
   }else if(d.k==='aid'&&t>=d.ready){
    const health=p=>p===base?hp:p.life
-   const p=[base,...crew].filter(p=>health(p)<=(p===base?100:p.top)-20&&reaches(d,p)).sort((a,b)=>health(a)-health(b))[0]
+   const p=[base,...crew].filter(p=>(p!==base||crackerActive())&&health(p)<=(p===base?100:p.top)-20&&reaches(d,p)).sort((a,b)=>health(a)-health(b))[0]
    if(p){
     if(p===base)hp+=20;else p.life+=20
     d.ready=t+(d.upgraded?2:3);d.charge--
@@ -7781,7 +7800,7 @@ dlg.oncancel=e=>e.preventDefault()
 function move(a,b,d){let l=dist(a,b)||1;a.x+=(b.x-a.x)*d/l;a.y+=(b.y-a.y)*d/l}
 function enterOfficer({i,escort,k,role,life,x,y,harbor}){
  const strength=policeStrength(w)
- const goal=objective()
+ const goal=objective({x,y})
  let path=route({x,y},goal)
  if(harbor&&x===480&&y===473){
   const lane={x:i%2?375:581,y:254}
@@ -7887,6 +7906,7 @@ if(!running){
  if(gasDuringBreak()){
   gasExposure(dt)
   if(hp<=0&&!base.lost&&!loseCracker()){hp=0;jailed++;finish(true)}
+  else if(base.lost&&!crew.length)finish(true)
  }
  return
 }
@@ -7911,7 +7931,7 @@ if(left&&!waitingForBreach&&(timer-=dt)<=0&&policeRoom()>0){
  timer=entryDelay(w)*(mission===10?blacksite.delay():1)
 }
 // The safecracker only reacts to a threat he can see himself.
-const threat=cops.filter(a=>a.life>0&&!(a.frozenUntil>t)&&dist(a,base)<=125&&canSpot(base,a))
+const threat=crackerActive()&&cops.filter(a=>a.life>0&&!(a.frozenUntil>t)&&dist(a,base)<=125&&canSpot(base,a))
  .sort((a,b)=>dist(a,base)-dist(b,base))[0]
 base.defending=!!threat
 base.cd-=dt
@@ -7921,7 +7941,7 @@ if(threat){
   base.cd=firingDelay(base,.53)
   if(shoot(base,threat)){hitOfficer(threat,base,21);if(threat.life<=0)dropCash(base,threat)}
  }
-}else if(!escape&&!incapacitated(base)&&isData())hackFor(dt)
+}else if(!escape&&crackerActive()&&!incapacitated(base)&&isData())hackFor(dt)
 crackSafe(dt)
 
 policeBags()
@@ -7964,15 +7984,15 @@ const wanted=crew.find(p=>p.wanted&&visible(a,p)&&(p.k!=='assassin'||p.markUntil
 const heavyTarget=a.role==='piercer'&&(wanted?wanted.k==='jugger'&&wanted:crew.filter(p=>p.k==='jugger'&&visible(a,p)).sort(nearest)[0])
 // A second grenade on someone who has just been knocked down does nothing, so Grenadiers look for a fresh target.
 const fresh=a.role==='grenadier'&&crew.filter(p=>p.k!=='assassin'&&!(p.steadyUntil>t)&&visible(a,p)).sort(nearest)[0]
-const b=wanted||heavyTarget||fresh||(mark&&visible(a,mark)?mark:crew.filter(p=>(p.k!=='assassin'||p.markUntil>t||dist(a,p)<=spotRange(p))&&visible(a,p)).sort((u,v)=>targetRank(u)-targetRank(v)||nearest(u,v))[0]||detected.sort(nearest)[0]||base)
+const b=wanted||heavyTarget||fresh||(mark&&visible(a,mark)?mark:crew.filter(p=>(p.k!=='assassin'||p.markUntil>t||dist(a,p)<=spotRange(p))&&visible(a,p)).sort((u,v)=>targetRank(u)-targetRank(v)||nearest(u,v))[0]||detected.sort(nearest)[0]||(crackerActive()?base:null))
 if(a.shield){
- const face=visible(a,b)?b:a.path[0]
+ const face=b&&visible(a,b)?b:a.path[0]
  if(face)a.facing=Math.atan2(face.y-a.y,face.x-a.x)
 }
 supportOfficer(a,b,dt)
-seekCover(a,b)
+if(b)seekCover(a,b)
 if(a.role==='sniper'&&aimLaser(a,b,dt))continue
-if(a.cd<=0&&visible(a,b)){
+if(b&&a.cd<=0&&visible(a,b)){
  const scoped=a.role==='sniper'
  const near=a.role==='firearms'&&dist(a,b)<=shotgunReach
  a.cd=officerDelay(a.role,near)*(a.rally>t?.85:1)
@@ -8002,7 +8022,7 @@ if(hp<=0&&!base.lost&&!loseCracker()){hp=0;jailed++;finish(true)}
 else if(base.lost&&!crew.length&&!escape?.aboard.length)finish(true)
 else if(!escape&&!left&&!cops.length){const vaultText=vaultWave();packHidden();for(const d of openings())d.remaining=Math.max(0,(d.remaining||0)-1);base.defending=false;for(const p of [...crew,base])p.blind=p.gassed=p.downUntil=0;hazards=hazards.filter(h=>h.lastWave>w&&h.delay<=0);downed=[];clouds=[];sightVersion++;running=false;backupTime=0;clearEvents();if(mission===0&&w>=10&&!hidden.open){hidden.open=true;announce('HIDDEN VAULT','A second vault is open in the top right · Leave someone beside it to pack',true)}for(let a of crew)waveSurvived(a)
  save()
- if(loadout.has('med'))for(const a of [...crew,base]){const short=a===base?80-hp:a.top*.8-a.life;if(short>0)heal(a,short)}
+ if(loadout.has('med'))for(const a of crackerActive()?[...crew,base]:crew){const short=a===base?80-hp:a.top*.8-a.life;if(short>0)heal(a,short)}
  policeFor=partySize()
  nextWall=pickWall(w+1);forecast=previewWave(w+1)
  note('Wave clear · '+(isData()?driveFull()?'Hard drive full · '+cashText(netLoot())+' · Escape with it':cashText(netLoot())+' on the hard drive · Escape with it to get paid':vaultText||(siteDone()?'Vault empty · Escape when ready':'Safecracker was away from the vault · No progress there')))
@@ -8173,6 +8193,7 @@ put($('#go'),'disabled',!!(escape?base.aboard?!canHaul()&&(sittingOut()||!canDri
 if(mission===10&&w&&!escape){put($('#out'),'disabled',true);put($('#go'),'disabled',running||sittingOut()||blacksite.busy())}
 const outText=mission===10&&w&&!escape?blacksite.vanLabel():escape&&base.aboard&&!base.lost&&!crew.length&&escape.ground.length?'Recover bag':escape?(coop()?'My crew to van':'Crew to van'):denied()?'Escape blocked':w?actionLabel('escape','Escape'):actionLabel('back','Leave setup')
 if($('#out').textContent!==outText)$('#out').textContent=outText
+put($('#tech'),'disabled',!!base.aboard)
 put($('#up'),'disabled',!sel||sel===base||!upgradeFee(sel)||money<upgradeFee(sel))
 }
 function coverArt(v,i,type,key){
@@ -11461,7 +11482,7 @@ updateBar.lastElementChild.onclick=()=>location.replace(location.pathname+'?buil
 checkUpdate();setInterval(checkUpdate,120000)
 addEventListener('focus',checkUpdate)
 // Raise this when old and new builds cannot play together. Rooms compare it before anything else.
-const netVersion=75
+const netVersion=76
 // The room code is a short alias for the normalized name. Neither is a password.
 const roomBytes=s=>new TextEncoder().encode(s)
 async function roomAlias(name){
