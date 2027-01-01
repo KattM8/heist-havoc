@@ -818,9 +818,10 @@ body.partyWaits #hub{padding-bottom:84px}dialog:has(>#waiting:not([hidden])):aft
 
 </style><script>
 // release.ps1 counts this up with every release. Do not change it by hand.
-const buildNumber=134
+const buildNumber=135
 // The Updates tab, newest first. Every release adds a line here for its own build number, in plain words for players.
 const updates=[
+ [135,'XP for support work',['Support classes now earn XP for doing their own job, on top of takedowns and surviving waves.','Medics earn it by healing and reviving. Engineers by repairing, servicing gear and strengthening barricades. Shield Specialists by blocking shots.','Hackers earn it by destroying drones, clearing marks and cracking side safes. Juggernauts by soaking up hits with their armour.','Each crew member can earn up to 100 XP a wave this way, before the difficulty bonus. Class cards show what counts.']],
  [134,'Union Bank intro',['Union Bank now opens with a short film the first time you start it. Skip it with Space, Enter, Esc or the Skip button.','Watch it again any time with Watch intro on the Union Bank card. In co-op, everyone sees it together and can skip their own.']],
  [133,'K9 bites',['A K9 within 2 steps can bite one crew member and stun them for 0.8 seconds. Each K9 and each target have a 3-second bite cooldown.']],
  [132,'Stronger opening waves',['On Medium and above, Union Bank sends police in faster. Every map starts with tougher squads.','Bonus objectives unlock on wave 3 on Medium, 5 on Hard, 7 on Insane and 10 on Nightmare. Send someone early and they will wait.','Easy keeps its usual timing and police.']],
@@ -1451,6 +1452,7 @@ function shoot(a,b){
  const blocker=a.max&&barriers.length?{}:null
  const roll=Math.random(),openChance=accuracy(a,b,0),miss=roll>=openChance*(1-covered(a,b,blocker))
  // Damage only the barricade that actually stopped a police shot.
+ if(miss&&roll<openChance&&a.max)creditBlock(a,b,blocker?.box)
  if(miss&&roll<openChance&&blocker?.box)damageBarrier(blocker.box,a.role==='sniper'?30:15)
  a.dir=b.x>a.x?1:-1
  effects.push({x:a.x,y:a.y,k:a.k,b:{x:b.x,y:b.y,max:b.max},guard:miss&&roll<openChance,miss,time:miss?.33:.105})
@@ -1809,6 +1811,7 @@ function drawParking(){
 }
 function damage(unit,amount,pierce=0){
  const absorbed=Math.min(unit.armor||0,pierce?Math.floor(amount*(1-pierce)):amount)
+ if(unit.k==='jugger')jobXp(unit,Math.max(0,Math.min(absorbed,unit.armor||0))/4)
  unit.armor=(unit.armor||0)-absorbed
  if(unit===base)hp-=amount-absorbed
  else unit.life-=amount-absorbed
@@ -2893,6 +2896,34 @@ function gainXp(a,n){
  }
  if(m.level>=maxLevel)m.xp=0
 }
+// XP for a class doing its own job. It builds up in tens, and each unit has a limit per wave so nobody can stall for it.
+const jobXpCap=100
+const jobXpFor={
+ medic:'Healing, reviving and giving armour',
+ engineer:'Repairs, servicing gear and barricades that stop shots near them',
+ shieldman:'Blocking shots, for themselves and the crew behind them',
+ hacker:'Destroying drones, clearing marks and cracking side safes',
+ jugger:'Hits soaked up by their armour'
+}
+function jobXp(a,n){
+ if(!a.who||!(running||escape)||!(n>0))return
+ if(a.jobXpWave!==w){a.jobXpWave=w;a.jobXpGot=0}
+ n=Math.min(n,jobXpCap-a.jobXpGot)
+ a.jobXpGot+=n;a.jobXpPool=(a.jobXpPool||0)+n
+ const whole=Math.floor((a.jobXpPool+1e-6)/10)*10
+ if(whole){a.jobXpPool-=whole;gainXp(a,whole)}
+}
+// A shot that would have hit was stopped by a shield, or by a barricade an Engineer is strengthening.
+function creditBlock(from,target,box){
+ if(box){
+  const helper=target.who&&crew.find(p=>p.k==='engineer'&&onDuty(p)&&inReach(p,box,engReach(p)))
+  if(helper)jobXp(helper,3)
+  return
+ }
+ const found={}
+ shieldCover(from,target,found)
+ if(found.by)jobXp(found.by,8)
+}
 function power(a,b){
  return (b.k==='drone'?traitMul(a.who,'drone'):1)*(dist(a,b)>250?traitMul(a.who,'far'):1)*fxMul(a.who,'dmg')*(dist(b,base)<170?fxMax(a.who,'overwatch')||1:1)*huntPower(a.who,a,b)
 }
@@ -3032,7 +3063,7 @@ function moreStats(m){
   ['Takedowns',m.takedowns],['Long-range takedowns',m.longshots],['Drones shot down',m.drones],
   ['Jobs',m.jobs],['Arrests',m.arrests]].filter(([name,v])=>v!==''&&v!==false&&!(v===0&&/chance|Healing/.test(name)))
 }
-const roleText=k=>'<p class="role"><b>Good at</b> '+classRoles[k][0]+'<br><i>Weak at</i> '+classRoles[k][1]+'</p>'
+const roleText=k=>'<p class="role"><b>Good at</b> '+classRoles[k][0]+'<br><i>Weak at</i> '+classRoles[k][1]+(jobXpFor[k]?'<br><b>Extra XP</b> '+jobXpFor[k]:'')+'</p>'
 function classCards(cards){
  for(const k of [...classIds].sort((a,b)=>classPrice[a]-classPrice[b])){
   const m=profile.classes[k],mineNow=owns(k),card=document.createElement('article'),gun=gunStats(m)
@@ -5869,17 +5900,18 @@ function engineerCover(box){
  const list=crew.filter(p=>p.k==='engineer'&&onDuty(p)&&inReach(p,box,engReach(p)))
  return list.length?.15+Math.max(...list.map(a=>fxMax(a.who,'brace'))):0
 }
-function shieldCover(from,target){
+function shieldCover(from,target,found=null){
  let chance=0
  for(const a of crew){
   if(a.k!=='shieldman'||!onDuty(a)||!lineClear(a,from))continue
   const angle=Math.atan2(from.y-a.y,from.x-a.x)
   if(Math.cos(angle-(a.facing||0))<.45)continue
-  const bonus=fxMax(a.who,'block')
+  const bonus=fxMax(a.who,'block'),before=chance
   if(a===target)chance=Math.max(chance,.4+bonus)
   else if(dist(from,a)<dist(from,target)&&dist(a,target)<=80+fxSum(a.who,'reach')&&
    Math.abs((target.x-a.x)*Math.sin(angle)-(target.y-a.y)*Math.cos(angle))<24)
    chance=Math.max(chance,.55+bonus)
+  if(found&&chance>before)found.by=a
  }
  return chance
 }
@@ -5890,7 +5922,7 @@ function rescue(p){
   (a.rescueWave!==w||a.usedRescues<1+fxMax(a.who,'revives')))
  if(!a)return false
  a.usedRescues=a.rescueWave===w?a.usedRescues+1:1;a.rescueWave=w
- p.savedWave=w
+ p.savedWave=w;jobXp(a,30)
  p.life=fxMax(a.who,'fullRevive')?p.top:Math.ceil(p.top*.45)
  effects.push({x:p.x,y:p.y,s:'REVIVED',time:1})
  return true
@@ -5899,21 +5931,24 @@ function rescue(p){
 function repairGear(a){
  const amount=fxMax(a.who,'repair')||1,all=fxMax(a.who,'workshop'),weld=fxMax(a.who,'weld')
  let fixed=false
- if(weld)for(const p of crew)if((p.armor||0)<30&&inReach(a,p,engReach(a))){p.armor=Math.min(30,(p.armor||0)+weld);p.armorTop=Math.max(p.armorTop||0,30);fixed=true}
+ if(weld)for(const p of crew)if((p.armor||0)<30&&inReach(a,p,engReach(a))){jobXp(a,Math.min(weld,30-(p.armor||0))/2);p.armor=Math.min(30,(p.armor||0)+weld);p.armorTop=Math.max(p.armorTop||0,30);fixed=true}
  for(const d of [...barriers,...cameras,...devices]){
   if(!inReach(a,d,engReach(a)))continue
   let lift=25
   if(d.barrier){
    if(!(d.life>0&&d.life<barrierHP(d)))continue
+   jobXp(a,Math.min(barrierHP(d)-d.life,(d.reinforced?25:15)*amount)/2)
    d.life=Math.min(barrierHP(d),d.life+(d.reinforced?25:15)*amount)
    lift=32+Math.abs(d.sin)*24
   }else if(d.k==='cam'){
    if(d.life<=0||d.life>=cameraMax(d)&&d.power>=batteryLife&&!(d.glitch>t))continue
+   jobXp(a,4)
    d.life=Math.min(cameraMax(d),d.life+15*amount)
    d.power=Math.min(batteryLife,d.power+8*amount);d.glitch=0
   }else{
    const cap=gearCap(d)
    if(!Number.isFinite(cap)||d.charge>=cap||d.charge<=0&&d.k!=='jam')continue
+   jobXp(a,4)
    d.charge=Math.min(cap,d.charge+Math.ceil(cap*.2)*amount)
   }
   const y=Math.max(16,d.y-lift)
@@ -5950,7 +5985,11 @@ function specialistStep(a,dt){
  const k=a.k,m=a.who
  if(a.bomb&&a.bomb.at<=t)detonate(a)
  if(!onDuty(a))return
- if(k==='hacker'&&fxMax(m,'scrub'))for(const p of [base,...crew])if(p.markUntil>t&&p.markUntil>(p.trailUntil||0)&&inReach(a,p,210+fxSum(m,'reach')))p.markUntil=p.trailUntil>t?p.trailUntil:0
+ if(k==='hacker'&&fxMax(m,'scrub'))for(const p of [base,...crew])if(p.markUntil>t&&p.markUntil>(p.trailUntil||0)&&inReach(a,p,210+fxSum(m,'reach'))){
+  p.markUntil=p.trailUntil>t?p.trailUntil:0
+  // A searchlight marks them again every frame, so only count it now and then.
+  if(!(p.scrubbedAt>t-3)){p.scrubbedAt=t;jobXp(a,8)}
+ }
  if(k==='shieldman'){
   const target=cops.filter(o=>o.life>0&&visible(a,o)).sort((u,v)=>dist(u,a)-dist(v,a))[0]
   if(target)a.facing=Math.atan2(target.y-a.y,target.x-a.x)
@@ -5967,8 +6006,9 @@ function specialistStep(a,dt){
   for(const p of hurt){
    const amount=Math.min(tune.heal+fxSum(m,'heal'),medicRoom(p))
    if(p.k==='medic'){p.medHealed=(p.medWave===w?p.medHealed:0)+Math.min(amount,p.top-p.life);p.medWave=w}
+   jobXp(a,Math.min(amount,p===base?100-hp:p.top-p.life)/2)
    heal(p,amount)
-   if(plates&&p!==base&&(p.armor||0)<25){p.armor=Math.min(25,(p.armor||0)+plates);p.armorTop=Math.max(p.armorTop||0,25)}
+   if(plates&&p!==base&&(p.armor||0)<25){jobXp(a,Math.min(plates,25-(p.armor||0))/2);p.armor=Math.min(25,(p.armor||0)+plates);p.armorTop=Math.max(p.armorTop||0,25)}
   }
   a.readyAt=t+3-interval
  }else if(k==='engineer'){
@@ -5976,7 +6016,7 @@ function specialistStep(a,dt){
  }else if(k==='hacker'){
   const reach=210+fxSum(m,'reach')
   for(const o of cops)if(o.k==='drone'&&o.life>0&&inReach(a,o,reach)){
-   strike(a,o,o.life,true)
+   strike(a,o,o.life,true);jobXp(a,15)
    a.readyAt=t+8-interval
   }
  }else if(k==='demo'){
@@ -6284,6 +6324,7 @@ function crackSafe(dt){
  const parts=mission===0||isData()?3:mission===5?2:1
  while(countSafe.parts<parts&&countSafe.work+1e-8>=safeTime*(countSafe.parts+1)/parts){
   countSafe.parts++
+  if(a.k==='hacker')jobXp(a,60/parts)
   const target=Math.round(sideValue()*countSafe.parts/parts)
   if(!isData())collect(Math.max(0,target-bonusLoot),safeSpot.x,safeSpot.y)
   if(isData())hack.servers=countSafe.parts
