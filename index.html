@@ -237,7 +237,7 @@ body:has(#hub:not([hidden])){background:radial-gradient(ellipse at 52% 28%,#2031
 <button id="partyFriends" hidden>Invite friends</button>
 </div>
 <p id="netStatus" role="status" aria-live="polite">Everyone needs the same game version.</p>
-<button id="chooseJob" hidden>Choose mission ▶</button>
+<button id="loftEnter">Enter hideout</button><button id="chooseJob" hidden>Choose mission ▶</button>
 <button id="cancelRoom">Back</button>
 <small>Up to four players. Stay together for multiple jobs. Each player spends their own cash and gets an equal share of the loot. Only play with friends you trust. A direct connection can reveal your IP address.</small>
 </dialog>
@@ -340,7 +340,31 @@ body:has(#hub:not([hidden])){background:radial-gradient(ellipse at 52% 28%,#2031
 <header><h1>HEIST <em>HAVOC</em></h1><input class="myName" aria-label="Your name" title="Your name in co-op" maxlength="12" placeholder="Your name" autocomplete="off" spellcheck="false"><button id="account" hidden>Log in</button><button id="friendsBtn" hidden>Friends</button><button id="online">Online co-op</button><button class="soundToggle">♫ Sound</button><button id="saveSlotBtn" aria-haspopup="dialog" title="Choose a save slot">Slot 1 ▾</button><div><small>STASH</small><b id="stash"></b></div></header>
 <div id="alerts" role="status"></div>
 <div id="update" role="status" hidden><span></span><button>Refresh</button></div>
-<nav><button>Missions</button><button>Crew</button><button>Classes</button><button>Specials</button><button>Hideout</button><button>Party</button><button>Career</button><button>Police Deck</button><button>Updates</button><button>Custom Maps</button></nav>
+<style>
+#loftMap{display:block;width:100%;height:auto;aspect-ratio:2;image-rendering:pixelated;cursor:crosshair;touch-action:manipulation}
+#loftHouse{max-width:min(100%,max(660px,calc(200dvh - 340px)));margin:auto;background:#0d1b2a;border:1px solid #3b5269;border-radius:10px;overflow:hidden}
+#loftBar,#loftControls{display:flex;align-items:center;gap:12px}
+#loftBar{margin:0 0 8px}
+#loftControls{padding:6px 12px;color:#ffcf65;font:700 13px monospace}
+#loftTitle{font:800 14px monospace;color:#89eada;letter-spacing:1px}
+#loftBar button,#loftUse{font:bold 14px system-ui;padding:6px 14px;background:#152639;color:#edf6ff;border:1px solid #47617b;border-radius:7px}
+#loftBar button:hover,#loftUse:hover{border-color:#ffcb55;color:#ffcb55}
+#loftQuick,#loftUse{margin-left:auto;flex:none;width:auto}
+#hub.atHome{padding-top:12px}
+#hub.atHome :is(#heading,#intro,#cards){display:none}
+#hub.atHome nav{margin-bottom:8px}
+#loftBack{flex:none;width:auto}
+#hub:not(.atHome) #loftBar{position:sticky;top:0;z-index:4;width:fit-content}
+#hub:not(.atHome){isolation:isolate}
+#hub:not(.atHome) #loftHouse{position:fixed;inset:0;z-index:-1;pointer-events:none;max-width:none;border:none;border-radius:0;background:transparent;opacity:.35}
+#hub:not(.atHome) #loftMap{height:100%;object-fit:contain}
+#hub:not(.atHome) #loftControls{display:none}
+#hub:not(.atHome) #cards article{background-color:rgba(19,32,49,.80)}
+#hub:not(.atHome) :is(#intro,#heading,#message){text-shadow:0 1px 4px #030b16}
+</style>
+<div id="loftBar"><button id="loftBack">‹ Back to hideout</button><span id="loftTitle">CRIMINAL HIDEOUT</span><button id="loftQuick" aria-expanded="false">Quick menu ▾</button></div>
+<nav hidden><button>Missions</button><button>Crew</button><button>Classes</button><button>Specials</button><button>Upgrades</button><button>Party</button><button>Career</button><button>Police Deck</button><button>Updates</button><button>Custom Maps</button></nav>
+<div id="loftHouse" hidden><canvas id="loftMap" width="1120" height="560" aria-label="Hideout. Click a station or use the Quick menu."></canvas><div id="loftControls"><span id="loftHint">WASD or click to walk · E to interact</span><button id="loftUse">E · Interact</button></div></div>
 <h2 id="heading"></h2><p id="intro"></p><section id="modePicker" aria-label="Mission difficulty" hidden></section><section id="budget" hidden>
  <div><label for="stake">BRING FROM STASH</label><div class="cashField">$<input type="number" min="0" step="1" id="stake" value="0"></div></div>
  <div class="presets"><button data-funds="0">Clear</button><button data-funds="250">+$250</button><button data-funds="500">+$500</button><button data-funds="all">All</button></div>
@@ -829,9 +853,12 @@ body.partyWaits #hub{padding-bottom:84px}dialog:has(>#waiting:not([hidden])):aft
 #play header #fpSwap{flex:none;width:auto;min-width:0;min-height:0;padding:7px 12px;font:600 12px system-ui,sans-serif;white-space:nowrap}#play header #fpSwap[hidden]{display:none}@media(max-width:1000px){#play header #fpSwap{display:none}}
 </style><script>
 // release.ps1 counts this up with every release. Do not change it by hand.
-const buildNumber=144
+const buildNumber=147
 // The Updates tab, newest first. Every release adds a line here for its own build number, in plain words for players.
 const updates=[
+ [147,'On the planning board',['Pick a job to pin its picture and difficulty in the hideout. Physical upgrades appear on the briefing table.','Your solo plan stays on the board while you visit other stations. Go back to Missions to clear it.']],
+ [146,'Hideout menus',['Watch your party move around behind the menus. The main tabs only appear when you open Quick menu in the hideout. Use Back to hideout or Esc to leave a station.']],
+ [145,'Welcome home',['Walk around your hideout with WASD or click a station to open its menu. Press E nearby to interact.','Meet your party at home between jobs. Use the planning board to choose a mission or review the host’s plan.','Use Quick menu for direct access. Press Esc to return to the hideout.']],
  [144,'Safecracker down',['On Blacksite, a fallen safecracker stops firing and police change targets. The surviving crew can keep working.','Medical supplies and stations no longer heal a fallen safecracker.']],
  [143,'Blacksite mission guide',['Hover over any station to see its purpose and progress. The safecracker enters with your crew. Click a gold station to get to work.','Required tasks now span multiple waves. All work pauses between waves. Keep fighting if you need extra time.','Operate doors from within 3 steps. Police can break into sealed rooms. The vault and lift show bag counts.']],
  [142,'Blacksite side tasks',['The radio, supplies, lab cases, credentials and motor pool breaker now take 8 to 16 seconds. Hover over each blue marker for its timing.']],
@@ -8336,6 +8363,9 @@ stakeField.onchange=()=>{stakeField.value=stake}
 // The host picks the mission and keeps the list of upgrades. Guests add theirs through it.
 const seesPlan=()=>!!room?.ready&&!room.host&&!!room.plan
 let hubTab=0
+// A solo or host plan belongs to this profile only. Guests always read the host's plan.
+let planOwner=null
+const hasPin=()=>!inJob&&(room&&!room.host?seesPlan():planOwner===profile)
 // A custom map counts as a new pick whenever the map or its saved version changes.
 const siteKey=()=>(mission==='custom'?maker.key():mission)+'/'+difficulty
 // Each guest gets a custom map once, just before the plan that uses it.
@@ -8344,7 +8374,8 @@ function sendPlan(p,plan){
  sendTo(p,{type:'plan',plan})
 }
 function sharePlan(tab,editing){
- if(!room?.host||!room.ready)return
+ if(!room?.host)return
+ if(!room.ready){room.planText='';return}
  const open=tab===1||editing
  // Another mission, or none, means everyone readies up again.
  if(!open||room.prepSite!==siteKey())clearPrep(room)
@@ -8484,9 +8515,9 @@ function takePlan(r,plan){
  if((!plan||fresh)&&(r.site==null||r.settled))stake=0
  if(r.settled||r.site!=null||inJob)return
  if(!plan){if(hubTab===1)hub(3,playerName(1)+' is choosing a mission.');return}
- // A new mission brings everyone here. Later changes only refresh the screen if it is open.
- const busy=[...document.querySelectorAll('dialog[open]')].some(v=>v.id!=='lobby')
- if(hubTab===1||fresh&&!busy){
+ // The waiting bar lets a guest review the plan without interrupting another station.
+
+ if(hubTab===1){
   if(fresh)$('#lobby').close()
   hub(1)
  }else if(fresh)$('#message').textContent=playerName(1)+' picked '+jobs[plan.site][0]+'. Open Missions to see it.'
@@ -8537,11 +8568,22 @@ function hub(tab=0,msg='',editing=false){
  if(tab!==4)showResearch=false
  if(tab===0&&seesPlan())tab=1
  else if(tab===1&&room?.ready&&!room.host&&!room.plan)tab=0
- // The host can look around while a job is open. Only the mission list closes it.
- const keep=!!room?.host&&room.ready&&!!room.planText&&room.planText!=='null'&&tab!==0
+ if(tab===0||room&&!room.host||planOwner!==profile)planOwner=null
+ if(tab===1&&(!room||room.host))planOwner=profile
+ const keep=tab!==1&&hasPin()&&(!room||room.host)
  if(keep&&tab===3)editing=true
  if(keep&&tab!==1)trimOwn()
+ loft.stop()
  hubTab=tab
+ const home=tab===12
+ $('#hub').classList.toggle('atHome',home)
+ $('#loftQuick').hidden=$('#loftTitle').hidden=!home
+ $('#loftHouse').hidden=false
+ $('#loftHouse').inert=!home
+ $('#hub nav').hidden=true
+ $('#loftBack').hidden=home
+ $('#loftQuick').setAttribute('aria-expanded','false')
+ if(home)window.scrollTo(0,0)
  const viewer=tab===1&&seesPlan(),party=!!room?.ready
  if(seesPlan())trimPicks()
  if(viewer){
@@ -8606,10 +8648,11 @@ function hub(tab=0,msg='',editing=false){
  $('#message').textContent=(msg||'')+(persistent?'':' Progress is only available for this session.')
  document.querySelectorAll('#hub nav button').forEach((b,i)=>{const target=[0,3,2,4,6,8,7,11,5,10][i]
   b.classList.toggle('active',target===tab||tab===1&&i===0)
-  b.onclick=()=>target===0&&hubTab!==1&&room?.host&&room.ready&&planOpen(room)?hub(1):hub(target,'',target===3&&(tab===1||editing))})
+  b.onclick=()=>target===0&&hubTab!==1&&hasPin()?hub(1):hub(target,'',target===3&&(tab===1||editing))})
  // The intro's sound takes a moment to make, so start on it while they get ready.
  if(tab===1&&introDue())cinema.tracks().catch(()=>{})
  const cards=$('#cards');cards.replaceChildren();cards.classList.remove('maps','oneMap')
+ if(home)return
  if(tab===10)return maker.page(cards)
  if(own){maker.lobby(cards);return refreshVaultCards()}
  if(tab===6)return hideoutPage(cards)
@@ -10048,6 +10091,7 @@ return {init,spawn,draw,tick,hint,hover,beginWave,finalWave,summary,overtime,dis
 
 
 function startMission(i,boost=teamLoot(),party=partySize()){
+ planOwner=null
  jobParty=policeFor=party;vaultBoost=boost
  // The host picks between tied doors and tells everyone.
  parking=loadout.has('park')?oneOf(parkLeaders()):null
@@ -10708,6 +10752,7 @@ function dropPlayer(p){
  const r=room
  if(!r?.players?.includes(p))return
  const live=inJob&&!done,name=playerName(p.seat)
+ if(r.loft)delete r.loft[p.seat]
  r.players.splice(r.players.indexOf(p),1);p.link.close()
  const fewer=dropPicks(seat=>seat===p.seat)
  if(live)votes={}
@@ -10797,7 +10842,7 @@ $('#online').onclick=()=>{
 }
 $('#cancelRoom').onclick=()=>endRoom()
 $('#lobby').oncancel=e=>{if(room?.ready||room?.open)return;e.preventDefault();endRoom()}
-$('#chooseJob').onclick=()=>{$('#lobby').close();hub(room?.host&&planOpen(room)?1:room?.host||room?.plan?0:3)}
+$('#chooseJob').onclick=()=>{$('#lobby').close();hub(hasPin()?1:room?.host?0:3)}
 $('#copyRoom').onclick=async()=>{
  try{await navigator.clipboard.writeText($('#roomTag').textContent);netText('Code copied. Your friends also need the password.')}
  catch{netText('Select the code and copy it.')}
@@ -10888,7 +10933,7 @@ function switchSave(source,action){
  if(acct)saveOnline()
  slotBox.close()
  stake=0;buyers.clear();loadout.clear();parkVotes={};mission=0
- hub(0,slotLabel(profile)+' active · '+cashText(profile.cash)+' in your stash')
+ hub(12,slotLabel(profile)+' active · '+cashText(profile.cash)+' in your stash')
 }
 $('#saveSlotBtn').onclick=()=>{
  const source=profile,active=source.saveSlot===2?2:1,wrap=$('#slotChoices'),reason=slotBlock()
@@ -10928,7 +10973,7 @@ function useSave(p,undo=false){
  if(acct)p.name=acct.name
  profile=p;settleEffects();save()
  for(const box of document.querySelectorAll('.myName'))box.value=p.name
- hub(0);showSaves('Done · '+aboutSave(p)+'.')
+ hub(12);showSaves('Done · '+aboutSave(p)+'.')
 }
 $('#openSaves').onclick=()=>{showSaves();savesBox.showModal()}
 $('#closeSaves').onclick=()=>savesBox.close()
@@ -11053,7 +11098,7 @@ async function getLatest(){
   // new save even if the account and browser have the same revision.
   if(online?.reset){a.n=online.n;a.w='';saveOnline()}
   else if(!online||online.n<a.n){a.n=online?.n||0;a.dirty=true}
-  else if(online.n>a.n&&!a.dirty&&!inJob&&!room&&!sandbox){takeOnline(online);hub(0,online.reset?freshText:'Loaded your latest progress.')}
+  else if(online.n>a.n&&!a.dirty&&!inJob&&!room&&!sandbox){takeOnline(online);hub(12,online.reset?freshText:'Loaded your latest progress.')}
  }catch(e){if(acct===a){failed=true;if(e.message==='newer')checkUpdate()}}
  finally{sending=false;if(acct===a)keepAcct()}
 }
@@ -11106,7 +11151,7 @@ function pickSave(online){
   try{localStorage.setItem(oldSaveKey,JSON.stringify(c.online.p))}catch{}
   acct.n=c.online.n;acct.w='';profile.name=acct.name;save()
  }
- failed=false;keepAcct();loginBox.close();hub(0,'Welcome, '+acct.name+'.')
+ failed=false;keepAcct();loginBox.close();hub(12,'Welcome, '+acct.name+'.')
 }
 async function enterAccount(){
  const fresh=!$('#repeatRow').hidden,name=cleanName($('#loginName').value),password=$('#loginPass').value
@@ -11138,7 +11183,7 @@ async function enterAccount(){
    if(hasProgress(profile)&&JSON.stringify({...readSave(profile),name:''})!==JSON.stringify({...online.p,name:''})){choice={online,acct:next};return showChoice()}
    acct=next;takeOnline(online)
   }
-  failed=false;lastSync=Date.now();keepAcct();loginBox.close();hub(0,'Welcome, '+acct.name+'.')
+  failed=false;lastSync=Date.now();keepAcct();loginBox.close();hub(12,'Welcome, '+acct.name+'.')
  }catch(e){loginNote(e.message==='newer'?'Your account was saved with a newer build. Refresh the page first.':'Could not reach the save service. Check your internet and try again.')}
  finally{$('#enter').disabled=$('#playGuest').disabled=false;$('#loginPass').value=$('#loginRepeat').value=''}
 }
@@ -11154,7 +11199,7 @@ $('#logOut').onclick=async()=>{
  if(acct?.dirty||sending)return loginNote('Your latest progress is not saved online yet. Check your internet and try again.')
  goOffline();backUp();acct=social=null;friendNote();drawFriends(true)
  try{localStorage.removeItem(acctKey)}catch{}
- profile=freshSave();save();hub(0);showLogin()
+ profile=freshSave();save();hub(12);showLogin()
 }
 function drawLogin(){
  const g=$('#loginArt').getContext('2d'),box=(x,y,w,h,f)=>{g.fillStyle=f;g.fillRect(x,y,w,h)}
@@ -11482,7 +11527,7 @@ updateBar.lastElementChild.onclick=()=>location.replace(location.pathname+'?buil
 checkUpdate();setInterval(checkUpdate,120000)
 addEventListener('focus',checkUpdate)
 // Raise this when old and new builds cannot play together. Rooms compare it before anything else.
-const netVersion=76
+const netVersion=77
 // The room code is a short alias for the normalized name. Neither is a password.
 const roomBytes=s=>new TextEncoder().encode(s)
 async function roomAlias(name){
@@ -11577,6 +11622,7 @@ async function connectRoom(host,ticket){
    })
    function connected(){
     clearTimeout(r.timeout);r.ready=true;r.last=Date.now()
+    if(planOwner){planOwner=null;hub(12)}
     r.pulse=setInterval(()=>{if(Date.now()-r.last>30000)fail();else send({type:'ping'})},4000)
     showParty(r);refreshVaultCards()
    }
@@ -11589,7 +11635,8 @@ async function connectRoom(host,ticket){
     r.pending.delete(p);r.players.push(p)
     link.send({type:'ready',seat:p.seat,loot:lootBeside(p)})
     shareParty()
-    if(r.planText)sendPlan(p,JSON.parse(r.planText))
+    if(!inJob&&hasPin()&&!planOpen(r))sharePlan(1,false)
+    else if(r.planText)sendPlan(p,JSON.parse(r.planText))
     else if(!inJob&&!$('#hub').hidden)sharePlan(hubTab,false)
    }
    // Exchange fresh proofs before sharing either player's crew or job state.
@@ -11637,6 +11684,7 @@ async function connectRoom(host,ticket){
 $('#hostRoom').onclick=()=>connectRoom(true)
 $('#joinRoom').onclick=()=>connectRoom(false)
 function receive(r,d,p){
+ if(d.type==='loft')return loft.receivePosition(r,d,p)
  if(r.host){
   if(d.type==='wallet'&&inJob&&!w&&!p.away&&!p.funded&&Number.isSafeInteger(d.amount)&&d.amount>=0){
    p.stake=p.money=d.amount;p.funded=true;allFunded=r.players.every(p=>p.funded);return
@@ -11895,14 +11943,14 @@ function returnToParty(msg=''){
  // The real profile must be back before the crew is sent to the host again.
  const own=sandbox&&!sandbox.editor
  if(own)maker.endTest()
- if(!room?.ready)return hub(own?10:0,msg)
+ if(!room?.ready)return hub(12,msg)
  const r=room
  if(!r.host){
-  if(!r.settled&&r.site==null)return hub(3,msg)
+  if(!r.settled&&r.site==null)return hub(12,msg)
   r.site=null;r.live=false;r.settled=false
   send({type:'returned',crew:myTeam(),tools:packedTools(),card:myCard()})
  }
- hub(r.host&&own?10:r.host||r.plan?0:3,msg||(r.host?'Party connected · Pick your next job.':'Party connected · Pick your crew while the host chooses a job.'))
+ hub(12,msg||(r.host?'Party connected · Pick your next job.':'Party connected · Pick your crew while the host chooses a job.'))
 }
 function startStream(intro=false){
  if(!isHost())return
@@ -12129,7 +12177,374 @@ function takeResult(r,d){
  else returnToParty('The host ended this job. '+(paidIn&&totalCost()?'Total loss '+cashText(totalCost())+'. ':'')+'Choose your crew for the next one.')
 }
 
-hub(0,freshStart?freshText:'')
+// Shared walkable lobby. Only positions travel over the party link.
+const loft=(()=>{
+const $=q=>document.querySelector(q),map=$('#loftMap'),g=map.getContext('2d'),bg=document.createElement('canvas')
+bg.width=1120;bg.height=560
+let c=bg.getContext('2d'),seed=71
+const R=n=>Math.floor(((seed=seed*16807%2147483647)/2147483647)*n),ink='#08121d',gold='#ffcd5a',mint='#62f3c5',ice='#8cddff',white='#e3eeff',rust='#c37851'
+function box(x,y,w,h,col){c.fillStyle=col;c.fillRect(Math.round(x),Math.round(y),w,h)}
+function text(v,x,y,col=white,n=14){c.textAlign='center';c.fillStyle=col;c.font='bold '+n+'px monospace';c.fillText(v,x,y)}
+function glow(x,y,r,col){let l=c.createRadialGradient(x,y,1,x,y,r);l.addColorStop(0,col);l.addColorStop(1,col.slice(0,7)+'00');c.fillStyle=l;c.fillRect(x-r,y-r,2*r,2*r)}
+function trim(x,y,w,h,col,edge='#435974'){box(x-3,y-3,w+6,h+6,ink);box(x,y,w,h,col);box(x,y,w,3,edge)}
+const walls=[]
+function solid(x,y,w,h){walls.push({x,y,w,h});box(x+3,y+6,w+4,h+4,'#03091480')}
+function hazard(x,y,w){box(x,y,w,7,ink);for(let i=x;i<x+w-6;i+=13)for(let j=0;j<7;j++)box(i+6-j,y+j,6,1,'#e2a548')}
+function plant(x,y){solid(x-13,y-12,26,28);box(x-12,y,24,17,rust);box(x-15,y,30,6,'#f7ae7a');for(let i=0;i<19;i++)box(x+R(37)-22,y-R(28)-2,9,12,['#18675f','#388f71','#75b65c'][R(3)])}
+function chair(x,y,w,h,col,edge){solid(x,y,w,h);trim(x,y,w,h,col,edge);box(x+6,y+8,w-12,h-15,'#07132165');for(let i=x+14;i<x+w-12;i+=36)box(i,y+10,32,h-19,col);box(x,y,10,h-5,edge);box(x+w-10,y,10,h-5,edge)}
+function skyline(x,w){trim(x,12,w,83,'#162f51');for(let i=x;i<x+w-10;i+=12){let h=R(47)+13;box(i,95-h,13,h,'#0a1729');for(let j=99-h;j<90;j+=7)if(R(3))box(i+R(2)*5,j,3,3,R(2)?'#daaa70':'#498dba')}
+for(let i=x;i<x+w;i+=47)box(i,12,5,85,ink);box(x,45,w,4,ink);box(x-5,95,w+10,6,'#45647d');glow(x+w/2,75,107,'#489cff38')}
+function table(x,y,w,h){solid(x,y,w,h);trim(x,y,w,h,'#87573f','#d19262');for(let j=y+9;j<y+h;j+=11)box(x,j,w,2,'#694632');box(x,y+h-5,w,5,'#453237')}
+function screen(x,y,w,h,col){trim(x,y,w,h,'#0c2637');for(let i=0;i<6;i++)box(x+5,y+6+i*4,5+R(w-14),2,col);box(x+w/2-3,y+h,6,7,ink);glow(x+w/2,y+h/2,56,col+'36')}
+function paper(x,y,col='#c6d1cb'){box(x+2,y+3,19,15,'#12182775');box(x,y,19,15,col);for(let i=0;i<3;i++)box(x+3,y+4+3*i,7+R(8),1,'#657885')}
+function brick(x,y,w,h){box(x,y,w,h,'#232131');for(let j=0;j<h-8;j+=10)for(let i=j%20?0:15;i<w-28;i+=30)box(x+i,y+j,28,8,['#553e40','#47383f','#49353b','#584042'][R(4)])}
+function wall(x,y,w,h){solid(x,y,w,h);trim(x,y,w,h,'#26364a','#627894');box(x,y+h-4,w,4,'#142033');for(let i=x+8;i<x+w;i+=29)box(i,y+6,5,3,ink)}
+// Wide plank floor in the loft, concrete in the garage and rubber tiles in the gym.
+box(0,0,1120,560,ink)
+for(let y=104;y<550;y+=16)for(let x=10;x<1110;x+=110){box(x,y,109,15,['#4f3e40','#534140','#483a3d','#483739'][R(4)]);for(let i=0;i<8;i++)box(x+R(91),y+R(13),R(18),1,'#13152530')}
+for(const [x,y,w,h,col] of [[805,106,305,444,'#3b4651'],[10,313,286,237,'#243443'],[10,106,286,201,'#354052']]){
+ box(x,y,w,h,ink);for(let i=x;i<x+w-20;i+=32)for(let j=y;j<y+h-10;j+=32)box(i,j,31,31,col)
+}
+for(let i=0;i<8400;i++)box(R(1120),105+R(450),R(3)+1,1,R(2)?'#08121d26':'#edf5ff0d')
+brick(8,5,1104,104);box(5,103,1110,8,ink)
+for(let x of [0,1107])trim(x,0,13,560,'#253244')
+skyline(313,116);skyline(690,105)
+for(let x of [292,797]){wall(x,0,14,161);wall(x,267,14,89);wall(x,465,14,84)}
+wall(12,289,282,16);wall(811,289,299,16)
+for(let x of [302,806])for(let y of [160,352,464]){trim(x-10,y-5,20,15,'#314154');box(x-6,y,12,3,'#84c9d1')}
+wall(13,546,467,14);wall(633,546,474,14)
+for(let i=0;i<5;i++)box(483,531+i*6,148,4,'#27364a')
+hazard(484,526,147)
+// Crew lockers
+for(let i=0;i<5;i++){
+ const x=30+49*i,color=[gold,mint,'#c099ff','#ff8585','#98b7d0'][i]
+ solid(x,38,44,103);trim(x,38,44,103,'#3b536a','#7992a1')
+ box(x+3,49,37,80,'#22344a');for(let j=0;j<3;j++)box(x+9,56+j*5,23,2,ink)
+ box(x+7,78,29,16,color);text('0'+(i+1),x+21,90,ink,12);box(x+32,102,5,12,'#a4bac2')
+}
+chair(67,238,158,23,'#ad7450','#e5a365')
+for(let x of [87,172]){trim(x,231,31,20,'#28374a');box(x+5,229,19,3,'#899bb4');box(x+14,232,4,16,'#1a2030')}
+// Planning wall
+trim(442,15,236,117,'#a66e4a','#e5b580');solid(442,107,236,25)
+box(448,22,224,104,'#704b3c')
+box(490,32,132,81,'#bdc6b2')
+for(let i=0;i<24;i++)box(495+R(106),35+R(65),5+R(16),6+R(6),'#84958c')
+for(let i=0;i<4;i++)box(502+i*30,33,4,77,'#e2e0c8')
+for(let i=0;i<3;i++)box(491,45+i*27,130,3,'#e2e0c8')
+for(let x of [459,638])for(let y of [32,61,93]){paper(x,y);box(x+7,y,4,4,'#df4944')}
+c.strokeStyle='#ac302f';c.lineWidth=3;c.beginPath();for(const [x,y] of [[465,39],[534,82],[580,51],[648,99],[613,74]]){c.lineTo(x,y);box(x-3,y-3,7,7,'#c43536')}c.stroke()
+box(479,9,165,7,'#ffe4a2');glow(561,50,154,'#ffd07143')
+plant(353,137);plant(754,137)
+// Workshop
+for(let i=0;i<14;i++)for(let j=0;j<6;j++)box(844+i*17,26+j*12,3,3,'#111b2c')
+for(let i=0;i<9;i++){let x=857+i*24;box(x,38,5,32,'#a9bcc6');box(x-2,55,9,18,i%2?rust:gold);box(x-3,31,11,7,'#cedae1')}
+table(832,88,249,61);screen(852,76,52,35,mint)
+for(let x of [924,990,1025]){trim(x,101,35,32,'#344962');box(x+5,114,25,5,ink);box(x+14,112,8,8,gold)}
+for(let x of [850,1036])trim(x,234,44,29,'#9e513c','#e5875b')
+hazard(840,193,223)
+// Central rug and briefing table
+trim(411,227,299,149,'#6b3537','#c47e51')
+for(let j of [5,12,137,143])box(417,227+j,287,2,'#d2985c')
+for(let x of [420,697])box(x,235,2,133,'#ce8551')
+for(let i=0;i<13;i++)for(let y of [248,354])box(431+i*21,y,8,3,'#b4744d')
+table(462,263,196,72);box(479,271,97,48,'#306281')
+for(let i=0;i<6;i++){let x=486+R(60),y=277+R(22);box(x,y,18,16,ice);box(x+2,y+2,14,12,'#306281')}
+paper(594,294);paper(614,275,gold);box(642,316,8,9,'#ddd8c5')
+for(let x of [493,600])chair(x,345,39,23,'#35516c','#688197')
+// Lounge, radio desk and trophy shelf
+chair(347,438,116,54,'#276160','#53968b');plant(335,509)
+table(361,388,86,29);paper(372,392);box(422,394,9,12,'#cd5739')
+table(652,457,116,55);screen(659,440,49,37,ice);screen(714,440,44,37,mint);box(685,486,58,9,'#273346')
+trim(339,215,31,92,'#735134');solid(339,215,31,92)
+for(let y of [223,250,277]){box(344,y,21,10,gold);box(351,y+10,7,8,gold);box(346,y+18,17,3,'#b88746')}
+// Training room
+for(const x of [65,231]){
+ solid(x-24,342,48,92);trim(x-24,342,48,92,'#16273a')
+ for(let j=0;j<4;j++){let y=352+j*22;box(x-16,y,32,4,'#7b91a8');for(let i of [-19,10])box(x+i,y-5,9,14,'#465a75')}
+}
+solid(100,457,104,61);trim(134,457,36,61,'#913e41','#dd6262');box(98,470,109,5,'#adb6bd')
+for(let x of [104,114,183,193])box(x,460,9,24,ink)
+for(let i=0;i<2;i++){box(46+i*214,322,4,205,'#7d8190');box(853+i*204,331,4,192,'#b0ab8a')}
+// Van in service bay
+hazard(843,525,232)
+solid(894,347,127,154)
+for(let x of [887,1007])for(let y of [369,449])trim(x,y,21,36,'#151e28')
+trim(897,345,120,153,'#b2babc','#f5f0d9');box(903,372,108,39,'#16273b');box(909,378,93,21,'#365372');box(916,378,12,21,'#456783')
+for(let x of [907,987])box(x,350,18,8,'#ffed9b')
+for(let x of [901,1008])box(x,478,6,14,'#fc605e')
+trim(910,416,94,54,'#8799a9','#d2d4cd');for(let x=920;x<1000;x+=14)box(x,422,4,42,'#708597')
+box(903,496,109,6,ink)
+for(let y of [368,399,430]){trim(1069,y,27,24,'#2e3b4b');box(1074,y+5,17,4,rust)}
+for(let [x,y,hue] of [[152,90,'#7abfff32'],[550,255,'#ffb05630'],[398,393,'#ef976133'],[970,83,'#58efb938'],[960,407,'#a2cdff27'],[126,375,'#63aaff25'],[690,440,'#499bff40']])glow(x,y,176,hue)
+for(let x of [59,877]){box(x,14,173,5,'#c0eeff');glow(x+85,22,103,'#7ff4ff40')}
+const stations=[
+ ['Planning board',560,130,560,201],
+ ['Crew lockers',151,136,151,188],
+ ['Training',150,371,150,414],
+ ['Workshop',955,139,955,181],
+ ['Lounge',403,438,403,511],
+ ['Intel desk',711,440,711,402],
+ ['Garage',956,398,862,412],
+ ['Trophies',355,241,392,309]
+]
+c=g
+const me={x:560,y:442,name:'YOU',col:gold},pages=[0,3,2,4,8,11,6,7]
+let route=[],target=null,hover=null,keys=new Set()
+const distance=(a,b)=>Math.hypot(a.x-b.x,a.y-b.y)
+const walkable=(x,y)=>x>25&&x<1094&&y>=128&&y<=530&&!walls.some(b=>x>b.x-12&&x<b.x+b.w+12&&y>b.y-10&&y<b.y+b.h+12)
+const spot=s=>({x:s[3],y:s[4]})
+function path(dest,start=me){
+ const grid=8,encode=(x,y)=>y*144+x,decode=k=>({x:(k%144)*grid,y:Math.floor(k/144)*grid})
+ const root=encode(Math.round(start.x/grid),Math.round(start.y/grid)),queue=[root],prev=new Map([[root,null]])
+ let best=root,bestD=Infinity
+ for(let i=0;i<queue.length;i++){
+  let k=queue[i],p=decode(k),d=distance(p,dest)
+  if(d<bestD){best=k;bestD=d;if(d<6)break}
+  for(let step of [-1,1,-144,144]){
+   const n=k+step,q=decode(n)
+   if(!prev.has(n)&&walkable(q.x,q.y)){prev.set(n,k);queue.push(n)}
+  }
+ }
+ let list=[]
+ for(let k=best;k!=null;k=prev.get(k))list.push(decode(k))
+ return list.reverse()
+}
+function stop(){keys.clear();route=[];target=hover=null}
+function visit(tab){
+ stop()
+ if(tab===0&&hasPin())tab=1
+ hub(tab)
+ window.scrollTo(0,0)
+}
+function open(s){visit(pages[stations.indexOf(s)])}
+function go(s){target=s;route=path(spot(s))}
+const nearby=()=>stations.find(s=>distance(me,spot(s))<47)
+function interact(){const s=nearby();if(s)open(s)}
+$('#loftUse').onclick=interact
+$('#loftBack').onclick=()=>visit(12)
+$('#loftQuick').onclick=()=>{
+ const nav=$('#hub nav')
+ nav.hidden=!nav.hidden
+ $('#loftQuick').setAttribute('aria-expanded',String(!nav.hidden))
+}
+$('#loftEnter').onclick=()=>{$('#lobby').close();visit(12)}
+function coords(e){let b=map.getBoundingClientRect();return {x:(e.clientX-b.left)*1120/b.width,y:(e.clientY-b.top)*560/b.height}}
+function station(p){
+ if(hasPin()&&p.x>=460&&p.x<=660&&p.y>=261&&p.y<=336)return stations[0]
+ if(p.y<144)return p.x<292?stations[1]:p.x>810?stations[3]:p.x>422&&p.x<697?stations[0]:null
+ return stations.find((s,i)=>Math.abs(p.x-s[1])<[95,83,108,92,66,66,75,47][i]&&Math.abs(p.y-s[2])<[49,48,78,47,57,67,102,56][i])
+}
+map.onpointermove=e=>{hover=station(coords(e));map.style.cursor=hover?'pointer':'crosshair'}
+map.onpointerleave=()=>hover=null
+map.onpointerdown=e=>{if(e.button!==0)return;document.activeElement?.blur?.();let p=coords(e),s=station(p);if(s)go(s);else{target=null;route=path(p)}}
+addEventListener('keydown',e=>{
+ if(inJob||e.defaultPrevented||typing(e.target)||e.ctrlKey||e.altKey||e.metaKey||document.querySelector('dialog[open]'))return
+ if(hubTab!==12){
+  if(e.key==='Escape'&&!e.repeat)visit(12)
+  return
+ }
+ const k=e.key.toLowerCase()
+ if(k==='e'&&!e.repeat)return interact()
+ if(['w','a','s','d','arrowup','arrowdown','arrowleft','arrowright'].includes(k)){keys.add(k);e.preventDefault();target=null;route=[]}
+})
+addEventListener('keyup',e=>keys.delete(e.key.toLowerCase()));addEventListener('blur',()=>keys.clear())
+function move(dt){
+ const held=(k,arrow)=>Number(keys.has(k)||keys.has('arrow'+arrow))
+ let x=held('d','right')-held('a','left'),y=held('s','down')-held('w','up'),speed=dt*204
+ if(x||y){
+  speed/=Math.hypot(x,y)
+  if(walkable(me.x+x*speed,me.y))me.x+=x*speed
+  if(walkable(me.x,me.y+y*speed))me.y+=y*speed
+ }
+ while(route.length){
+  let p=route[0],d=distance(me,p)
+  if(d>speed){me.x+=(p.x-me.x)*speed/d;me.y+=(p.y-me.y)*speed/d;return}
+  me.x=p.x;me.y=p.y;speed-=d;route.shift()
+ }
+ if(target&&distance(me,spot(target))<25)open(target)
+}
+function avatar(a,t){
+ let {x,y,col,name}=a
+ y+=Math.round(Math.sin(t/360+x)*1.2)
+ box(x-15,y+9,31,6,'#0007')
+ for(let i of [-1,1]){box(x+i*7-4,y+3,9,10,ink);box(x+i*7-3,y+4,6,5,'#364862')}
+ box(x-14,y-9,29,15,ink);box(x-11,y-8,23,11,col);box(x-6,y-6,13,9,'#26334c')
+ box(x-14,y-29,29,22,ink);box(x-11,y-31,23,5,ink);box(x-11,y-26,23,16,col);box(x-8,y-29,16,4,col)
+ box(x-12,y-22,25,9,ink);box(x-8,y-20,5,4,white);box(x+4,y-20,5,4,white)
+ const half=Math.max(24,Math.ceil(name.length*4.3)+6),cx=Math.max(half,Math.min(1120-half,x))
+ let tag=y-58
+ const clash=()=>labels.some(([l,r,u,b])=>cx+half>l&&cx-half<r&&tag+18>u&&tag<b)
+ if(clash())tag=y+17
+ while(clash()&&tag<536)tag+=20
+ if(tag>540){tag=y-58;while(clash()&&tag>20)tag-=20}
+ labels.push([cx-half,cx+half,tag,tag+18])
+ box(cx-half,tag,half*2,18,ink);text(name,cx,tag+13,col,13)
+ if(a===me)for(let j=0;j<6;j++)box(x-5+j,y-39+j,11-j*2,1,col)
+}
+const labels=[]
+function spawn(seat){return {x:[0,560,496,560,624][seat],y:seat===1?442:520}}
+function receivePosition(r,d,p){
+ if(inJob||!r.ready)return
+ const seat=r.host?p.seat:d.seat
+ if(!Number.isInteger(seat)||!r.party.includes(seat)||seat===mySeat()||
+    !Number.isInteger(d.x)||!Number.isInteger(d.y)||!walkable(d.x,d.y))return
+ const a=(r.loft??={})[seat]??=spawn(seat)
+ a.toX=d.x;a.toY=d.y
+}
+let current=null,seat=1,next=0,lastSent={},group=''
+function sync(now){
+ const r=room?.ready?room:null,n=mySeat()
+ if(current!==r||n!==seat){
+  current=r;seat=n;stop();lastSent={};group=''
+  if(r)Object.assign(me,spawn(n))
+ }
+ if(!r)return
+ if(group!==r.party.join()){
+  group=r.party.join();lastSent={}
+  for(const id of Object.keys(r.loft||{}))if(!r.party.includes(+id))delete r.loft[id]
+ }
+ if(now<next)return
+ next=now+65
+ const list=r.host?r.party:[n]
+ for(const id of list){
+  const a=id===n?me:r.loft?.[id]||spawn(id)
+  const x=Math.round(a.toX??a.x),y=Math.round(a.toY??a.y)
+  if(lastSent[id]===y*1120+x)continue
+  lastSent[id]=y*1120+x
+  const point={type:'loft',seat:id,x,y}
+  if(r.host){for(const p of r.players)if(p.seat!==id)sendTo(p,point)}
+  else send(point)
+ }
+}
+// The board is a cached still life. Repaint only when the job or the shopping list changes.
+const photo=document.createElement('canvas'),display=document.createElement('canvas')
+display.width=1120;display.height=560
+let pictureKey='',displayKey='',boardHint=''
+const paperwork=new Map([['loyal','CREW'],['escapeIntel','INTEL'],['park','PARK']])
+function prop(k,x,y,scale){
+ c.save();c.translate(Math.round(x),Math.round(y));c.scale(scale,scale)
+ const steel='#8ba7bb',dark='#34475c',red='#e95446',light='#f7eace'
+ box(-12,7,26,4,'#090e18aa')
+ switch(k){
+ case 'drill':
+  trim(-10,-6,14,9,'#e88420',gold);box(-8,-3,3,4,ink);box(4,-5,4,7,steel)
+  box(8,-3,9,3,white);box(11,-3,2,3,steel);box(-7,2,6,7,ink);box(-10,7,11,3,gold);break
+ case 'bags':
+  trim(-11,-4,22,12,'#276855','#6abe8f');box(-5,-9,10,4,ink)
+  for(const i of [-7,5])box(i,-5,3,14,'#103831')
+  text('$',0,5,gold,10);break
+ case 'tools':case 'med':
+  box(-6,-10,12,6,ink);trim(-11,-5,22,13,k==='tools'?red:'#278472',light)
+  if(k==='tools'){box(-11,0,22,2,ink);for(const i of [-7,5])box(i,-1,3,5,steel)}
+  else{box(-2,-3,4,10,white);box(-5,0,10,4,white)}break
+ case 'cool':
+  trim(-7,-6,14,14,'#2a8ab4',ice);box(-6,-10,6,4,steel);box(0,-9,7,3,ink);box(-3,-2,6,7,white);box(-1,0,2,4,ice);break
+ case 'scan':
+  trim(-7,-6,14,14,dark,steel);box(-6,-13,3,8,ink);box(-4,-3,8,4,mint);box(-4,3,8,2,ink);box(-4,6,8,1,ink);break
+ case 'cells':case 'spares':
+  for(const i of [-9,1]){box(i-1,-7,9,16,ink);box(i+1,-9,5,3,steel);box(i,-6,7,12,k==='cells'?mint:gold);box(i,-3,7,5,dark)}break
+ case 'power':
+  trim(-11,-7,22,15,'#d38028',gold);box(-9,-4,11,10,dark)
+  for(let j=-3;j<6;j+=3)box(-8,j,9,1,steel)
+  box(5,-3,4,4,ink);box(5,3,4,2,mint);break
+ case 'doors':
+  trim(-9,-7,18,15,dark,steel);for(let j=-6;j<9;j+=6)box(j,-7,2,15,steel);box(-10,-1,20,3,gold);break
+ case 'vest':
+  for(const i of [-8,4])box(i,-10,5,5,steel)
+  trim(-8,-5,16,14,'#36578a',ice);box(-5,-3,10,3,steel);for(const i of [-6,-1,4])box(i,2,3,5,ink);break
+ case 'decoy':
+  trim(-9,-8,18,17,dark,steel);box(-6,-5,12,11,ink);box(-3,-3,6,7,gold);box(-1,-1,2,3,ink);break
+ }
+ c.restore()
+}
+function brief(){
+ if(!hasPin())return bg
+ const plan=seesPlan()?room.plan:null,site=plan?.site??mission,level=levels[plan?.difficulty??difficulty]
+ const key=JSON.stringify([site,level.name,site==='custom'?maker.key():'',jobs[site][0]])
+ const picks=plan?.loadout??[...loadout],next=key+'|'+picks.join(',')
+ if(displayKey===next)return display
+ if(pictureKey!==key){
+  if(site==='custom')maker.photo(photo)
+  else coverArt(photo,site,0)
+  pictureKey=key
+ }
+ const chosen=perks.filter(([k])=>picks.includes(k)),gear=chosen.filter(([k])=>!paperwork.has(k))
+ const shownJob=jobs[site][0]
+ boardHint=[shownJob,level.name,...chosen.map(p=>p[1])].join(' · ')
+ c=display.getContext('2d')
+ try{
+  c.drawImage(bg,0,0)
+  box(448,22,224,104,'#754c38')
+  box(463,32,145,83,'#34231e');box(459,28,145,82,'#fff2d5')
+  c.drawImage(photo,463,32,137,71)
+  box(527,24,9,8,'#9d2931');box(528,24,6,5,'#ff6954')
+  box(612,30,55,35,'#f8d688');box(634,27,7,6,'#c62731')
+  text('JOB',640,46,ink,10);text(site==='custom'?'MAP':'#'+String(site+1).padStart(2,'0'),640,60,ink,13)
+  box(611,70,57,19,ink);text(level.name.toUpperCase(),640,83,level.color,10)
+  text(gear.length===1?'1 ITEM':gear.length+' ITEMS',640,104,white,11)
+  box(445,108,230,23,ink);text(shownJob.toUpperCase(),560,125,gold,Math.min(16,345/shownJob.length))
+  const notes=chosen.filter(([k])=>paperwork.has(k))
+  if(notes.length){
+   notes.forEach(([k],i)=>{const x=465+i*65;box(x,130,57,18,'#f2dbac');box(x+25,128,6,5,'#cf5541');text(paperwork.get(k),x+28,143,ink,11)})
+  }
+  if(gear.length){
+   box(465,267,190,63,'#533625')
+   for(let j=0;j<4;j++)box(466,268+15*j,188,13,j%2?'#955942':'#a2684c')
+   const cols=gear.length>6?Math.ceil(gear.length/2):gear.length,rows=gear.length>6?2:1
+   const scale=Math.min(rows===1?2:1,180/(cols*34))
+   gear.forEach(([k],i)=>{
+    const row=Math.floor(i/cols),n=Math.min(cols,gear.length-row*cols)
+    prop(k,560+(i%cols-(n-1)/2)*Math.min(60,182/n),rows===1?299:284+row*30,scale)
+   })
+  }
+  displayKey=next
+ }finally{c=g}
+ return display
+}
+let nextBackdrop=0
+function frame(dt,now){
+ sync(now)
+ if(hubTab===12){
+  if(document.querySelector('dialog[open]')||typing(document.activeElement))keys.clear()
+  else move(dt)
+ }else if(now<nextBackdrop)return
+ const home=hubTab===12
+ nextBackdrop=home?0:now+65
+ labels.length=0
+ const scene=brief(),pinned=scene===display
+ c.drawImage(scene,0,0)
+ const near=nearby()
+ if(home)for(const s of stations){
+  if(pinned&&s===stations[0]){
+   labels.push([442,678,18,164])
+   if(hover===s||target===s||near===s)box(445,106,230,2,mint)
+   continue
+  }
+  let active=hover===s||target===s||near===s,col=active?mint:s===stations[0]?gold:white,x=s[1],y=s[2],w=10*s[0].length+22
+  labels.push([x-w/2,x+w/2,y-18,y+16]);if(active)glow(x,y,77,'#60ffe947')
+  box(x-w/2-2,y-17,w+4,29,ink);box(x-w/2,y-15,w,24,active?'#10493d':'#112134');box(x-w/2,y+8,w,3,col)
+  text(s[0].toUpperCase(),x,y+2,col,16)
+  for(let i=0;i<5;i++)box(x-5+i,y+12+i,11-2*i,1,col)
+ }
+ route.forEach((p,i)=>{if(i%3===0)box(p.x-2,p.y-2,5,5,mint)})
+ if(current)for(const id of current.party){
+  if(id===seat)continue
+  const a=(current.loft??={})[id]??=spawn(id)
+  if(a.toX!=null){a.x+=(a.toX-a.x)*Math.min(1,dt*16);a.y+=(a.toY-a.y)*Math.min(1,dt*16)}
+  a.name=playerName(id);a.col=seatColor[id];avatar(a,now)
+ }
+ me.col=current?seatColor[seat]:gold
+ avatar(me,now)
+ if(!home)return
+ const focus=target||hover||near
+ const hint=focus?(target?'Walking to ':hover?'Click to visit ':'E · ')+focus[0]+' · '+(pinned&&focus===stations[0]?boardHint:['Missions','Crew','Classes','Specials','Party','Police Deck','Hideout upgrades','Career'][stations.indexOf(focus)]):'WASD or click to walk · E to interact'
+ if($('#loftHint').textContent!==hint)$('#loftHint').textContent=hint
+ $('#loftUse').disabled=!near
+}
+return {frame,receivePosition,stop}
+})()
+
+hub(12,freshStart?freshText:'')
 startAccounts()
 let prev=performance.now();function frame(now){
  const dt=Math.min(.05,(now-prev)/1000);prev=now
@@ -12140,6 +12555,7 @@ let prev=performance.now();function frame(now){
   window.fp?.offer()
  }
  // Outside the check above, so the view also closes itself when a job ends.
+ if(!inJob)loft.frame(dt,now)
  window.fp?.render(dt)
  requestAnimationFrame(frame)
 }requestAnimationFrame(frame)
@@ -12928,7 +13344,7 @@ async function page(cards){
  p.textContent=trouble||(good.length?'':'Nothing saved yet. ')+'Maps stay in this browser. Clearing its site data deletes them, so back them up. The website and the PC copy each keep their own list. Map files include your player name.'
  cards.append(p)
 }
-return {page,open,create,save,frame,key,nameJob,pickMap,take,begin,lobby,testCash,packChosen:()=>packMap(chosen),packMaps,unpackMaps,receive,analyse,playtest,endTest,
+return {page,open,create,save,frame,key,nameJob,pickMap,take,begin,lobby,testCash,photo:v=>thumbnail(v,chosen.objects,sizes[chosen.size]),packChosen:()=>packMap(chosen),packMaps,unpackMaps,receive,analyse,playtest,endTest,
  mapSize:()=>[test.size.w,test.size.h,test.size.d],floor:()=>{laid=test.size;lay(test.list,test.size,test.name)},thirdWall:()=>laid.third,vanTime:()=>test.size.van,judge,boxOf,snapEnds,readMap,seen,free,kinds,sizes,stored,paint,drawOn,
  get state(){return {doc,size,objs,undo,redo,pick,tool,turn,cam,eye,at,drag,notice,dirty:dirty(),hint:hintLine.textContent}}}
 })()
